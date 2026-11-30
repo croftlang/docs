@@ -31,6 +31,8 @@ context Scoring {
 
 Inside `Scoring`, the event is now called `EnemyDefeated`. The alias takes the place of its own name, so `Room.EnemyDefeated` no longer works there.
 
+An aggregate is never exported, nor is anything inside it except its events. Other contexts know it by its identity, and its errors through an enum its own context exports, as [Handling failure](17-handling-failure.md) shows.
+
 ## Braces or a header
 
 A context can be written in braces, as above. It can also be opened with a header line at the top of a file, which claims the rest of the file.
