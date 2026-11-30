@@ -15,7 +15,7 @@ fn heal(amount: Int where Range(1, 50)): Int where Range(0, 100) = ...
 The same kind of constraints kept out of a long signature, in the contract:
 
 ```croft
-fn attack(damage: Int, target: EnemyId): Result<Room, Room.Error> {
+fn attack(damage: Int, target: Room.Enemy): Result<Room, Room.Error> {
     damage where Range(1, 20)
     target where Alive
 } = ...
