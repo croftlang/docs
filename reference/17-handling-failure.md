@@ -9,10 +9,19 @@ A body that can fail names its error type, usually an enum that includes the [er
 ```croft
 enum GameError {
     include Room.Error
-    include Scoreboard.Error
+    include ScoringError
     include StorageError
     KeyboardUnavailable
-    ScoreboardUnavailable
+    RoomUnavailable
+}
+```
+
+An aggregate's errors stay inside its own context, like the aggregate. The scoreboard lives in the Scoring context, so Scoring shares its errors through an enum it exports, and `GameError` includes that enum.
+
+```croft
+// in context Scoring, which exports ScoringError
+enum ScoringError {
+    include Scoreboard.Error
 }
 ```
 
@@ -33,10 +42,10 @@ If `GameError` left out `Room.Error`, both lines would fail with:
 
 ## Failing with a specific error using `or`
 
-`or` replaces the failure with an error you choose. This is handy when the caller doesn't care why the scoreboard went wrong, only that it did.
+`or` replaces the failure with an error you choose. This is handy when the caller doesn't care why the move went wrong, only that it did.
 
 ```croft
-issue Reset on Scoreboard(MAIN_SCOREBOARD) or GameError.ScoreboardUnavailable
+issue Move(direction: Direction.North) on Room(room_id) or GameError.RoomUnavailable
 ```
 
 `or` also works on an `Option`, failing when it is `None`, and on a `Bool` check, failing when it is false.
