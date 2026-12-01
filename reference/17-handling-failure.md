@@ -37,8 +37,10 @@ issue Attack(enemy_id: target, damage: 5) on Room(room_id)?
 If `GameError` left out `Room.Error`, both lines would fail with:
 
 ```croft
-// `GameError` does not include `Room.Error`, so it cannot be passed up here
+// `GameError` doesn't include `Room.Error`, so it can't be passed up here
 ```
+
+An enum passed up through another enum must fit in it. An enum with only `include`s, such as `ScoringError`, fits in any error type that takes every error it includes. An enum with variants of its own, such as `GameError` with `RoomUnavailable`, fits only in an error type that includes that enum, since nothing else can hold those variants.
 
 ## Failing with a specific error using `or`
 
