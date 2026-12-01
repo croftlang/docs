@@ -29,6 +29,14 @@ Leave an import out and the compiler tells you which one you need.
 // `Files` needs `calls { Files } from Std.Files`
 ```
 
+`Map`, `Set` and `Decimal` can also be written with their standard context in front. They still need their import.
+
+```croft
+import { Map } from Std.Collections
+
+let stock: Std.Collections.Map<String, Int> = ["sword": 1]
+```
+
 ## Std.Console
 
 Printing, to the normal output or the error output.
