@@ -71,3 +71,13 @@ loop (let n where Range(1, 200)) {
 ```
 
 A value only known while the program runs stops it with a message naming the service or function, as a parameter's does, such as `Build: let items must satisfy Length(0, 200)`. A target with `checks = false` skips that.
+
+A constraint's arguments are worked out once, when the `let` is made. Later `set`s are checked against those values, even if the names in them change.
+
+```croft
+let low: Int where Range(0, 99) = Arguments.all().length
+let score: Int where AtLeast(low) = 5
+set low = 50
+// still checked against the first `low`, so 10 passes when `low` started below 10
+set score = 10
+```
