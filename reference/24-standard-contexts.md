@@ -29,12 +29,11 @@ Leave an import out and the compiler tells you which one you need.
 // `Files` needs `calls { Files } from Std.Files`
 ```
 
-`Map`, `Set` and `Decimal` can also be written with their standard context in front. They still need their import.
+A standard name can also be written in full, with its context in front. Then it needs no import, as `Dungeon.Room` needs none.
 
 ```croft
-import { Map } from Std.Collections
-
 let stock: Std.Collections.Map<String, Int> = ["sword": 1]
+let due: Std.Time.Date = Std.Time.add_days(Std.Time.Date { year: 2026, month: 12, day: 2 }, 7)
 ```
 
 ## Std.Console
