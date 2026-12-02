@@ -29,6 +29,19 @@ When an error has fields, you fill them in where you name it, for example in a [
 enemies.contains(enemy_id) or EnemyMissing { enemy_id }
 ```
 
+## Reading an error's fields
+
+An error's fields are read with `.`, and `with` copies it with some of them changed, as on any value:
+
+```croft
+fn missing(error: Room.EnemyMissing): EnemyId = error.enemy_id
+
+fn elsewhere(error: Room.EnemyMissing, other: EnemyId): Room.EnemyMissing =
+    error with { enemy_id: other }
+```
+
+An enum of errors, such as `GameError`, can be any of its errors, so `match` on it first and read the fields in an arm, as `message` does below.
+
 ## Messages
 
 Messages shown to the player are not part of the domain. They live in the outer layer, which turns each error into text.
