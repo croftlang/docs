@@ -45,6 +45,30 @@ match kind {
 }
 ```
 
+Inside a variant's brackets, a plain name binds that field, and a pattern matches only what it names. Patterns go as deep as the value does, and arms are tried in order, so a later arm can take whatever the arms above it leave.
+
+```croft
+match found {
+    Some(Ok(Coins(count))) -> count     // coins, found without trouble
+    Some(Ok(other)) -> 1                // any other loot
+    Some(Err(NotFound)) -> 0            // one error, by name
+    Some(Err(error)) -> -1              // every other error
+    None -> 0
+}
+```
+
+Every value still has to be handled. Leave out `Some(Ok(other))` above and the compiler says:
+
+```croft
+// this match does not handle `Some(Ok(Flask))`, `Some(Ok(Key))`
+```
+
+An arm the arms above it already cover is an error too. Move `Some(Err(NotFound))` below `Some(Err(error))` and the compiler says:
+
+```croft
+// `Some(Err(NotFound))` is handled more than once
+```
+
 ## Lists, sets and maps
 
 Lists are written in brackets, `[a, b]`, or `[]` when empty.
