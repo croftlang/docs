@@ -8,7 +8,7 @@ For each target, croft.toml says:
 
 - the [adapter](28-adapters.md) that fills each [port](25-ports.md)
 - the C files holding the adapters' native functions
-- optionally, a `main` service to run instead of the domain, such as a test entry point
+- optionally, a `main` operation to run instead of the domain, such as a test entry point
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
@@ -35,11 +35,11 @@ Files = "DivmmcFiles"
 Rooms = "FileStorage"
 ```
 
-A test target can run a service of its own instead of the domain, with adapters written in Croft.
+A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters and can't be private.
 
 ```toml
 [target.test]
-main = "RunTests"
+main = "Tests.run"
 
 [target.test.adapters]
 Screen = "NullScreen"

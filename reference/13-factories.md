@@ -30,10 +30,10 @@ The aggregate is held to its invariants before it exists. If one breaks, the fac
 
 ## Calling a factory
 
-Services, policies and functions call a factory by the aggregate's name and its own. They get back a `Result` with the aggregate's errors.
+A service's operations, policies and functions call a factory by the aggregate's name and its own. They get back a `Result` with the aggregate's errors.
 
 ```croft
-// in a service
+// in a service's operation
 let room = Room.Open(id: FIRST_ROOM, player: player, exit: Position { x: 232, y: 168 })?
 rooms.save(room)?
 ```

@@ -304,12 +304,14 @@ Clock = "SystemClock"
 The `Files` port has `read`, `read_part`, `size`, `write`, `append`, `exists`, `remove`, `list`, `make_folder`, `copy` and `rename`.
 
 ```croft
-service Keep(): Result<Unit, FileError> {
-    calls { Files }
-} = {
-    Files.write("notes.txt", "first line".to_bytes())?
-    let data = Files.read("notes.txt", 4096)?
-    ...
+service Notes {
+    fn keep(): Result<Unit, FileError> {
+        calls { Files }
+    } = {
+        Files.write("notes.txt", "first line".to_bytes())?
+        let data = Files.read("notes.txt", 4096)?
+        ...
+    }
 }
 ```
 
@@ -348,12 +350,14 @@ Instead of an `import`, a service can bring the port in with `calls ... from`. H
 ```croft
 import { Response, HttpError } from Std.Http
 
-service Upload(save: Bytes): Result<Unit, HttpError> {
-    calls { Http } from Std.Http
-} = {
-    let response = Http.post("https://example.com/saves", ["Content-Type": "application/octet-stream"], save)?
-    let list = Http.get("https://example.com/saves", [:])?   // no headers
-    ...
+service Saves {
+    fn upload(save: Bytes): Result<Unit, HttpError> {
+        calls { Http } from Std.Http
+    } = {
+        let response = Http.post("https://example.com/saves", ["Content-Type": "application/octet-stream"], save)?
+        let list = Http.get("https://example.com/saves", [:])?   // no headers
+        ...
+    }
 }
 ```
 
@@ -376,9 +380,11 @@ A header fails the request with `Unreachable` before anything is sent if its nam
 ```croft
 import { Random } from Std.Random
 
-service Roll(): Int {
-    calls { Random }
-} = Random.between(1, 6)   // `Random.between(6, 1)` doesn't compile: it breaks `low <= high`
+service Dice {
+    fn roll(): Int {
+        calls { Random }
+    } = Random.between(1, 6)   // `Random.between(6, 1)` doesn't compile: it breaks `low <= high`
+}
 ```
 
 `SeededRandom` is a xorshift32 generator. It is seeded once from C's `time` the first time it is used, so each run gives different numbers, and a machine without a clock gives the same ones every run. It is fine for games and samples, and never for anything secret.
@@ -394,12 +400,14 @@ import { Date, Time, Clock, DayInMonth, is_leap_year, days_between, add_days } f
 The clock gives today's date and the time now.
 
 ```croft
-service Due(): Int {
-    calls { Clock }
-} = {
-    let today = Clock.today()   // Date { year: 2026, month: 11, day: 27 }
-    let now = Clock.now()       // Time { hour: 9, minute: 30, second: 0 }
-    ...
+service Loans {
+    fn due(): Int {
+        calls { Clock }
+    } = {
+        let today = Clock.today()   // Date { year: 2026, month: 11, day: 27 }
+        let now = Clock.now()       // Time { hour: 9, minute: 30, second: 0 }
+        ...
+    }
 }
 ```
 

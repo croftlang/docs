@@ -49,10 +49,11 @@ A port has nowhere to fail, so its contract lines can't end with `or` and an err
 
 ## Calling a port
 
-A [service](27-services.md) lists the ports it calls in `calls`, and calls each one by that name, or by the alias after `as`.
+A [service](27-services.md)'s operation lists the ports it calls in `calls`, and calls each one by that name, or by the alias after `as`.
 
 ```croft
-service Greet() {
+// in a service
+fn greet() {
     calls { Console as out }
 } = out.print("Welcome to the dungeon")
 ```
@@ -66,7 +67,7 @@ They have no adapter, so a broken contract on one of them names the port instead
 `Arguments` gives the command-line arguments, and is empty on machines without a command line.
 
 ```croft
-service Start(): Bool {
+fn start(): Bool {
     calls { Arguments }
 } = Arguments.all().contains("--demo")
 ```
@@ -74,7 +75,7 @@ service Start(): Bool {
 `Console` prints a line.
 
 ```croft
-service Greet() {
+fn greet() {
     calls { Console }
 } = Console.print("Welcome to the dungeon")
 ```
@@ -82,7 +83,7 @@ service Greet() {
 It also reads a line, and prints a line on the error output.
 
 ```croft
-service Echo() {
+fn echo() {
     calls { Console }
 } = match Console.read_line() {
     Some(line) -> Console.print(line)
@@ -99,7 +100,7 @@ A line is never cut short with checks on. One longer than a string stops the pro
 `Environment` gives an environment variable, or None when it isn't set.
 
 ```croft
-service Home(): String {
+fn home(): String {
     calls { Environment }
 } = Environment.get("HOME").unwrap_or("/")
 ```
@@ -111,7 +112,7 @@ A value is never cut short with checks on. One longer than a string stops the pr
 `Process` stops the program at once, with an exit code from 0 to 255.
 
 ```croft
-service Quit() {
+fn quit() {
     calls { Process }
 } = Process.exit(2)
 ```

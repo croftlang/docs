@@ -10,24 +10,24 @@ A domain body that tries gets this error:
 
 ## Looping until break
 
-`loop` runs until `break`. In a service, `set` can change the service's own `let` names, which is how each turn hands the room to the next.
+`loop` runs until `break`. In a service's operation, `set` can change the operation's own `let` names, which is how each turn hands the room to the next.
 
 ```croft
 // Plays turn after turn until the player quits or a turn fails.
-service PlayGame(): Result<Unit, GameError> {
-    calls { Keyboard, Screen }
+fn play(): Result<Unit, GameError> {
+    calls { Keyboard }
 } = {
     let room_id = FIRST_ROOM
     loop {
         if Keyboard.quit_pressed() {
             break
         }
-        set room_id = PlayTurn(room_id)?
+        set room_id = Turns.play(room_id)?
     }
 }
 ```
 
-A loop gives back `Unit`. A `?` inside it leaves the whole service, not only the loop.
+A loop gives back `Unit`. A `?` inside it leaves the whole operation, not only the loop.
 
 ## Counted loops
 
@@ -70,7 +70,7 @@ loop (let n where Range(1, 200)) {
 }
 ```
 
-A value only known while the program runs stops it with a message naming the service or function, as a parameter's does, such as `Build: let items must satisfy Length(0, 200)`. A target with `checks = false` skips that.
+A value only known while the program runs stops it with a message naming the operation or function, as a parameter's does, such as `Game.build: let items must satisfy Length(0, 200)`. A target with `checks = false` skips that.
 
 A constraint's arguments are worked out once, when the `let` is made. Later `set`s are checked against those values, even if the names in them change.
 

@@ -118,7 +118,7 @@ A value is known when it is:
 - a `let` name that nothing in the body changes with `set`
 - what a function or translation gives back for known arguments
 
-This holds for arguments to functions, services, commands and factories, for fields in records and `with`, for a value's invariants when all its fields are known, for single values, for enum variants, for the result of a function, and for the values a `let` with constraints starts with or is `set` to.
+This holds for arguments to functions, operations, commands and factories, for fields in records and `with`, for a value's invariants when all its fields are known, for single values, for enum variants, for the result of a function, and for the values a `let` with constraints starts with or is `set` to.
 
 ```croft
 constraint Overdose(mg: Int, max: Int) = mg <= max
