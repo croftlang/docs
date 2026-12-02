@@ -16,8 +16,8 @@ contexts {
 The contract also imports what the body needs, and names the [ports](25-ports.md) it calls, with the context they come from.
 
 ```croft
-import { SetUpRooms, PlayTurn, FIRST_ROOM } from Dungeon
-import { SetUpScoring } from Scoring
+import { Game, FIRST_ROOM } from Dungeon
+import { Scores } from Scoring
 
 calls { Keyboard as keyboard } from Dungeon
 ```
@@ -37,34 +37,36 @@ domain Game {
         Dungeon -> Platform
     }
 
-    import { SetUpRooms, PlayTurn, FIRST_ROOM } from Dungeon
-    import { SetUpScoring } from Scoring
+    import { Game, FIRST_ROOM } from Dungeon
+    import { Scores } from Scoring
 
     calls { Keyboard as keyboard } from Dungeon
 } = {
-    SetUpRooms()?
-    SetUpScoring()?
+    Game.set_up()?
+    Scores.set_up()?
     loop {
         let pressed = keyboard.pressed()
         if pressed == Some(Quit) {
             break
         }
-        PlayTurn(FIRST_ROOM, pressed)?
+        Game.play_turn(FIRST_ROOM, pressed)?
     }
 }
 ```
 
 ## Starting data
 
-The body only sees what contexts export, so each context sets up its own starting data. Dungeon exports a [service](27-services.md) for the domain to call.
+The body only sees what contexts export, so each context sets up its own starting data. Dungeon exports a [service](27-services.md) whose operation the domain calls.
 
 ```croft
 // in context Dungeon, exported for the domain
-service SetUpRooms(): Result<Unit, GameError> {
-    calls { Rooms }
-} = {
-    let player = Room.Player { id: 1, position: Position { x: 16, y: 16 }, lives: 3 }
-    let room = Room.Open(id: FIRST_ROOM, player: player, exit: Position { x: 232, y: 168 })?
-    Rooms.save(room)?
+service Game {
+    fn set_up(): Result<Unit, GameError> {
+        calls { Rooms }
+    } = {
+        let player = Room.Player { id: 1, position: Position { x: 16, y: 16 }, lives: 3 }
+        let room = Room.Open(id: FIRST_ROOM, player: player, exit: Position { x: 232, y: 168 })?
+        Rooms.save(room)?
+    }
 }
 ```

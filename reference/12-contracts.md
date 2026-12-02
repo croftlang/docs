@@ -68,11 +68,11 @@ aggregate Basket {
 
 ## Calls
 
-`calls` lists the [ports](25-ports.md) a [service](27-services.md) touches, and it can touch no others. The body calls each port by the name `calls` gives it.
+`calls` lists the [ports](25-ports.md) a [service](27-services.md)'s operation touches, and it can touch no others. The body calls each port by the name `calls` gives it.
 
 ```croft
-// called as `Screen.clear()` and `Rooms.find(id)`
-service PlayTurn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> {
+// in a service, called as `Screen.clear()` and `Rooms.find(id)`
+fn play_turn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> {
     calls { Screen, Rooms }
 } = ...
 ```
@@ -80,8 +80,8 @@ service PlayTurn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError>
 Like `import`, `calls` can bring a port in from another context and give it an alias with `as`.
 
 ```croft
-// called as `keys.pressed()`
-service ReadKey(): Option<Key> {
+// in a service, called as `keys.pressed()`
+fn read_key(): Option<Key> {
     calls { Keyboard as keys } from Dungeon
 } = keys.pressed()
 ```

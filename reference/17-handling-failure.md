@@ -62,12 +62,14 @@ amount <= 100 or TooMany
 To deal with one error and pass on the rest, `match` on the `Result`. Name the error inside `Err(...)`, plainly or with its enum's name, and bind the rest with a later arm.
 
 ```croft
-service SizeOrZero(path: String): Result<Int, FileError> {
-    calls { Files }
-} = match Files.size(path) {
-    Ok(size) -> Ok(size)
-    Err(NotFound) -> Ok(0)            // a missing file is empty
-    Err(error) -> Err(error)          // anything else fails as before
+service Sizes {
+    fn size_or_zero(path: String): Result<Int, FileError> {
+        calls { Files }
+    } = match Files.size(path) {
+        Ok(size) -> Ok(size)
+        Err(NotFound) -> Ok(0)            // a missing file is empty
+        Err(error) -> Err(error)          // anything else fails as before
+    }
 }
 ```
 
