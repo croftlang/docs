@@ -61,6 +61,14 @@ items.sum(i -> i.points)   items.min_by(i -> i.cost)   items.max_by(i -> i.cost)
 items.fold(0, (total, i) -> total + i.points)
 ```
 
+`split` cuts a list into groups at each item its lambda gives back `true` for, and drops those items. Every group is kept, empty ones too, so a list with nothing to split at comes back whole, as one group.
+
+```croft
+words.split(w -> w == "and")   // ["go", "and", "look"] gives [["go"], ["look"]]
+```
+
+Each group has room for the whole list, so splitting a list of 16 items keeps 17 lists of 16. More groups than the list of them has room for stops the program, unless the target sets `checks = false`, when the groups that fit are kept.
+
 ## Sorting
 
 `sort` puts numbers in order by size, and strings byte by byte. `sort_by` orders by the whole number its lambda gives. Items with the same key keep their order.
