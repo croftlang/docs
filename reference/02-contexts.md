@@ -31,6 +31,18 @@ context Scoring {
 
 Inside `Scoring`, the event is now called `EnemyDefeated`. The alias takes the place of its own name, so `Room.EnemyDefeated` no longer works there.
 
+An alias can be in any case, and is used just like the term's own name. Here `Parsing` exports a service called `Parser`, and `Reading` calls it `parser`:
+
+```croft
+context Reading {
+    import { Parser as parser } from Parsing
+
+    service Counts {
+        fn letters(): Int = parser.count("abc")
+    }
+}
+```
+
 An aggregate is never exported, nor is anything inside it except its events. Other contexts know it by its identity, and its errors through an enum its own context exports, as [Handling failure](17-handling-failure.md) shows. Its repository can't be exported either, and neither can anything whose fields or signature hold the aggregate. Export a service that works with it, and pass its identity instead.
 
 ## Braces or a header
