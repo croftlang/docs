@@ -139,14 +139,41 @@ So a value with a `Bool` and an `Int` takes 6 bytes there, and 5 on a target wit
 
 These settings only change what `croft size` reports. The C that Croft writes is the same, and the C compiler still lays it out its own way.
 
+## Will it fit?
+
+`croft size` starts with the whole program: its code, its static data and its deepest stack, added up. Two settings tell it how to measure the code and what the total has to fit in:
+
+- `cc`: the command that builds C for this target. `croft size` builds the program with it and reads back the code and static data, C library included. Put the options you build with in it too, as they change the size.
+- `memory`: the bytes free for the program on this target. `croft size` shows how many are left, or how far over the program is. A program that doesn't fit makes `croft size` fail, so a CI job can catch it.
+
+```toml
+[target.atari_st]
+cc = "m68k-atari-mint-gcc -O2"
+memory = 400000
+
+[target.spectrum_48k]
+cc = "zcc +zx -compiler=sdcc -SO3"
+memory = 32000
+```
+
+For a GCC or Clang build, `croft size` uses the `size` tool beside the compiler, so `m68k-atari-mint-gcc` needs `m68k-atari-mint-size`. For z88dk it reads the map file `zcc` writes. `cc` runs in the shell from the generated C's folder, so z88dk can run through Docker too:
+
+```toml
+cc = "docker run --rm -v \"$PWD\":/src -w /src z88dk/z88dk zcc +zx -compiler=sdcc"
+```
+
+Without `cc`, the code isn't measured, and static data counts only the generated C's own variables, so the total is less than the program needs.
+
+The deepest stack follows the chain of calls from `main` whose variables add up to the most. It doesn't count return addresses, so leave a little room. If a function calls itself, directly or through others, the stack has no limit, and `croft size` says which calls go round.
+
 ## Native C files
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
 
-`croft run` builds everything with the compiler named by `CC`, or `cc`, as optimised strict C89:
+`croft run` builds everything with the target's `cc`, or else the compiler named by `CC`, or else `cc`, as optimised strict C89:
 
 ```sh
 cc -std=c89 -pedantic -Wall -Wextra -Wdeclaration-after-statement -O2
 ```
 
-Every warning is an error in the C Croft writes, standard adapters included. In native files the warnings are shown, but don't stop the build.
+Every warning is an error in the C Croft writes, standard adapters included. In native files the warnings are shown, but don't stop the build. z88dk's `zcc` takes its own options, so it gets none of these.

@@ -54,7 +54,7 @@ The `croft` command checks, compiles, runs, measures and lays out a project, a f
 croft check .                        # compiler check
 croft compile .                      # check and compile to C
 croft run .                          # check, compile and run the C
-croft size . --target spectrum_48k   # memory each type and function takes
+croft size . --target spectrum_48k   # memory the program, its types and functions take
 croft fmt .                          # lay out the source files in the Croft style
 croft lsp                            # the language server, for editors
 ```
