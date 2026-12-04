@@ -26,7 +26,14 @@ Leave an import out and the compiler tells you which one you need.
 
 ```croft
 // `FileError` needs `import { FileError } from Std.Files`
-// `Files` needs `calls { Files } from Std.Files`
+// `Files` needs `from Std.Files`: add `calls { Files } from Std.Files` as a `calls` of its own, or write its full name, `Std.Files.Files`
+```
+
+A `from` after `calls { ... }` applies to every port in the list, so a standard port called beside others goes in a `calls` of its own.
+
+```croft
+calls { Console as console }
+calls { Files } from Std.Files
 ```
 
 A standard name can also be written in full, with its context in front. Then it needs no import, as `Dungeon.Room` needs none.
@@ -34,6 +41,12 @@ A standard name can also be written in full, with its context in front. Then it 
 ```croft
 let stock: Std.Collections.Map<String, Int> = ["sword": 1]
 let due: Std.Time.Date = Std.Time.add_days(Std.Time.Date { year: 2026, month: 12, day: 2 }, 7)
+```
+
+A standard port written in full can share a `calls` with the others.
+
+```croft
+calls { Console as console, Std.Files.Files }
 ```
 
 ## Std.Console
