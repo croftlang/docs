@@ -4,12 +4,38 @@ These functions and methods are in every program, with no import. Anything else 
 
 ## Functions
 
-`Some` and `None` make options, `Ok` and `Err` make results, and `Range` and `Length` are [constraints](09-constraints.md).
+`Some` and `None` make options, `Ok` and `Err` make results, and `Range` and `Length` are [constraints](09-constraints.md). `debug` and `debug_stop` [write a value out](#looking-at-a-value) while the program runs.
 
 ```croft
 Some(value)   None   Ok(value)   Err(error)
 Range(n, low, high)   Length(items, low, high)
+debug(value)   debug_stop(value)
 ```
+
+## Looking at a value
+
+`debug(value)` writes a value to the error output and gives it back, so it can go around any expression without changing what the program does. It works in any body: a function, a service, a command, a translation or the domain.
+
+```croft
+fn doubled(mg: Int): Int = debug(mg * 2) + 1
+
+let given = debug([dose, stronger, other])
+```
+
+Each value is written after its file, line and expression, as it would be written in Croft. One that doesn't fit in 80 characters puts each part on a line of its own.
+
+```
+ward.croft:31: mg * 2 = 40
+ward.croft:58: [dose, stronger, other] = [
+    Dose { mg: 250, name: "aspirin", given: true, checked: false },
+    Dose { mg: 500, name: "aspirin", given: true, checked: false },
+    Dose { mg: 250, name: "ibuprofen", given: true, checked: false }
+]
+```
+
+`debug_stop(value)` writes the value the same way, then stops the program with exit code 1.
+
+When the compiler works out a value to check a [constraint](09-constraints.md), `debug` gives back what it's given and writes nothing. A target with [`debug = false`](30-project-file.md#debugging) can't be built while the program calls either one. A function of the program's own named `debug` is called instead of the built-in.
 
 ## Strings and numbers
 
