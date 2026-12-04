@@ -59,7 +59,7 @@ croft fmt .                          # lay out the source files in the Croft sty
 croft lsp                            # the language server, for editors
 ```
 
-`croft lsp` is the language server the editor extensions use. It gives you errors as you type, hover, go to definition, completion and formatting.
+`croft lsp` is the language server the editor extensions use. It gives you errors as you type, hover, go to definition, completion, what a call takes while you type its arguments, and formatting. Hovering over a built-in method, such as `fold` or `split`, shows what it takes and what it does.
 
 ## A bigger program
 
