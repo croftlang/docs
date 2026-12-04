@@ -80,6 +80,23 @@ Rooms = "FileStorage"
 
 Constraints with `or` are part of what the program does, so they are checked either way.
 
+## Debugging
+
+[`debug` and `debug_stop`](23-built-ins.md#looking-at-a-value) work on every target. `debug = false` stops a target being built while the program calls either one, so a release can't go out with one left in.
+
+```toml
+[target.spectrum_48k]
+debug = false
+```
+
+Building it with a `debug` left in fails, naming where it is:
+
+```
+error: ward.croft:31:28: `debug` is turned off for target `spectrum_48k`: take it out, or remove `debug = false` from `[target.spectrum_48k]`
+```
+
+`croft check` still passes, since the program is fine on the targets that allow it.
+
 ## Room for bytes and strings
 
 A `Bytes` with no `Length` of its own keeps room for 64 values. `bytes_length` sets how many for a target, from 1 to 65535: fewer on a small machine, more where HTTP bodies are large.
