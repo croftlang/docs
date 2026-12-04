@@ -118,6 +118,27 @@ A longer value going into a string with no `Length` stops the program, or is cut
 
 A string parameter borrows what it is given, so it takes one of any length.
 
+## Sizes for `croft size`
+
+`croft size` reports how much memory each type and function takes. Out of the box it counts as an 8-bit compiler lays things out: 2-byte pointers and no padding. Three settings make it count as your target's C compiler does:
+
+- `pointer_size`: the bytes a pointer takes, 2, 4 or 8. The default is 2.
+- `alignment`: the most bytes a value is aligned to, 1, 2, 4 or 8. A number starts at a multiple of its own size, or of this if that's less. The default is 1.
+- `struct_alignment`: the least bytes a struct is aligned to, 1, 2, 4 or 8. The default is 1.
+
+On the Atari ST's 68000, pointers are 4 bytes, anything of 2 bytes or more starts at an even address, and every struct is an even size:
+
+```toml
+[target.atari_st]
+pointer_size = 4
+alignment = 2
+struct_alignment = 2
+```
+
+So a value with a `Bool` and an `Int` takes 6 bytes there, and 5 on a target with no padding.
+
+These settings only change what `croft size` reports. The C that Croft writes is the same, and the C compiler still lays it out its own way.
+
 ## Native C files
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
