@@ -34,8 +34,8 @@ let numbers = Pair { first: 1, second: "one" }   // a Pair<Int, String>
 let swapped = swap(numbers)                      // a Pair<String, Int>
 ```
 
-It also uses the type it must give back. Here the list must hold `RoomId`s, so this `first_or` gives back a `RoomId`:
+It also uses the type it must give back. Here the list must hold `VoyageId`s, so this `first_or` gives back a `VoyageId`:
 
 ```croft
-let ids: List<RoomId> = [first_or(rooms, FIRST_ROOM)]
+let ids: List<VoyageId> = [first_or(voyages, FIRST_VOYAGE)]
 ```

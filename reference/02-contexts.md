@@ -7,13 +7,13 @@ Everything in Croft is declared inside a context. A context is a bounded context
 A context exports the terms other contexts may import.
 
 ```croft
-// Rooms, the enemies in them, and moving between them.
-context Dungeon {
+// A ship on one voyage, and the containers it carries.
+context Shipping {
     export {
-        RoomId,
-        EnemyId,
+        VoyageId,
+        ContainerId,
         Position,
-        Room.EnemyDefeated
+        Voyage.ContainerEmptied
     }
 }
 ```
@@ -21,15 +21,15 @@ context Dungeon {
 Another context imports only what it needs, with `import { ... } from`. When another name reads better, give the term an alias with `as`.
 
 ```croft
-context Scoring {
+context Billing {
     import {
-        EnemyId,
-        Room.EnemyDefeated as EnemyDefeated
-    } from Dungeon
+        ContainerId,
+        Voyage.ContainerEmptied as ContainerEmptied
+    } from Shipping
 }
 ```
 
-Inside `Scoring`, the event is now called `EnemyDefeated`. The alias takes the place of its own name, so `Room.EnemyDefeated` no longer works there.
+Inside `Billing`, the event is now called `ContainerEmptied`. The alias takes the place of its own name, so `Voyage.ContainerEmptied` no longer works there.
 
 An alias can be in any case, and is used just like the term's own name. Here `Parsing` exports a service called `Parser`, and `Reading` calls it `parser`:
 
@@ -49,14 +49,14 @@ An aggregate is never exported, nor is anything inside it except its events. Oth
 
 A context can be written in braces, as above. It can also be opened with a header line at the top of a file, which claims the rest of the file.
 
-An `aggregate` header does the same for one aggregate. Here everything below the two header lines belongs to the `Room` aggregate in `Dungeon`:
+An `aggregate` header does the same for one aggregate. Here everything below the two header lines belongs to the `Voyage` aggregate in `Shipping`:
 
 ```croft
-// dungeon/room/commands.croft: a header claims the rest of the file
-context Dungeon
-aggregate Room
+// shipping/voyage/commands.croft: a header claims the rest of the file
+context Shipping
+aggregate Voyage
 
-command Move(direction: Direction) = {
+command Steer(direction: Direction) = {
     ...
 }
 ```
@@ -65,6 +65,6 @@ A context, or an aggregate, can be written in several parts. The compiler joins 
 
 ## Documenting a context
 
-A comment directly above `context` documents it, like the one above `Dungeon` earlier.
+A comment directly above `context` documents it, like the one above `Shipping` earlier.
 
 When a context is written in several files, the comment above the part with `export` is the context's doc. The comments above the other parts describe their own file.

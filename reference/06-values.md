@@ -8,16 +8,16 @@ Values can be declared at context level and shared.
 
 ```croft
 value Position {
-    x: Int where Range(0, SCREEN_WIDTH - 1)
-    y: Int where Range(0, SCREEN_HEIGHT - 1)
+    latitude: Int where Range(-90, 90)
+    longitude: Int where Range(-180, 180)
 }
 ```
 
 A value's fields can be other values and enums.
 
 ```croft
-value Treasure {
-    kind: TreasureKind
+value Sighting {
+    kind: Hazard
     at: Position
 }
 ```
@@ -27,7 +27,7 @@ value Treasure {
 Make a value with its type name and its fields.
 
 ```croft
-let start = Position { x: 10, y: 20 }        // make a new Position
+let start = Position { latitude: 51, longitude: 1 }    // make a new Position
 ```
 
 ## Starting values
@@ -35,21 +35,21 @@ let start = Position { x: 10, y: 20 }        // make a new Position
 A field can have a starting value, written after its type and constraints. A value made without that field holds it.
 
 ```croft
-value Treasure {
-    kind: TreasureKind
+value Sighting {
+    kind: Hazard
     at: Position
-    found: Bool = false
+    reported: Bool = false
 }
 
-let flask = Treasure { kind: Flask, at: start }    // found is false
+let iceberg = Sighting { kind: Iceberg, at: start }    // reported is false
 ```
 
 A starting value is worked out on its own, so it can name constants and variants but not the other fields. When it breaks the field's constraints, it's an error from `croft check`.
 
 ```croft
-value Lives {
-    // error: `Lives` starts with `12` for `count`, which breaks `Range(0, 9)`
-    count: Int where Range(0, 9) = 12
+value Crew {
+    // error: `Crew` starts with `50` for `count`, which breaks `Range(1, 40)`
+    count: Int where Range(1, 40) = 50
 }
 ```
 
@@ -60,7 +60,7 @@ The fields of entities, aggregates, [events](11-events.md), [errors](16-errors.m
 A value never changes, so to change one you copy it with `with`, giving the fields that are different. The original stays as it was.
 
 ```croft
-let moved = start with { x: start.x + 1 }    // copy it, changing x
+let moved = start with { longitude: start.longitude + 1 }    // copy it, changing longitude
 ```
 
 ## Invariants

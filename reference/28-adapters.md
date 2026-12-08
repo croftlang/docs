@@ -9,16 +9,16 @@ An adapter is a declaration, not a body: its fields and operations go straight i
 ```croft
 // platform/spectrum.croft
 context Platform {
-    import { Screen, Keyboard, Key } from Dungeon
+    import { Display, Radio } from Shipping
 
-    adapter SpectrumScreen for Screen {
+    adapter SpectrumDisplay for Display {
         fn clear() = native zx_cls()
-        fn draw_sprite(sprite, at) = native sprite_draw(sprite, at.x, at.y)
-        fn draw_text(text, at) = native zx_print_at(at.y / 8, at.x / 8, text)
+        fn mark(position) = native chart_mark(position.latitude, position.longitude)
+        fn show(text, row) = native zx_print_at(row, 0, text)
     }
 
-    adapter SpectrumKeyboard for Keyboard {
-        fn pressed() = native read_key()
+    adapter SpectrumRadio for Radio {
+        fn next_report() = native read_report()
     }
 }
 ```
@@ -52,18 +52,21 @@ void croft_files_read(croft_string_view path, croft_int most, croft_bytes_writer
 
 Adapters may hold state, changed with `set`. Every adapter field needs a [starting value](06-values.md#starting-values), written after its type and constraints, which it holds when the program starts.
 
-This one is written in Croft, for tests. It hands out a fixed list of keys, then says Quit.
+This one is written in Croft, for tests. It hands out a fixed list of position reports, then None.
 
 ```croft
-adapter ScriptedKeyboard for Keyboard {
-    keys: List<Key> where Length(0, 32) = [Right, Right, Fire]
+adapter ScriptedRadio for Radio {
+    reports: List<PositionReport> where Length(0, 8) = [
+        PositionReport { voyage_id: 12, position: Position { latitude: 51, longitude: 1 }, heading: Direction.East },
+        PositionReport { voyage_id: 12, position: Position { latitude: 52, longitude: 3 }, heading: Direction.North }
+    ]
 
-    fn pressed() = match keys.first {
+    fn next_report() = match reports.first {
         Some(next) -> {
-            set keys = keys.drop(1)
+            set reports = reports.drop(1)
             Some(next)
         }
-        None -> Some(Quit)
+        None -> None
     }
 }
 ```

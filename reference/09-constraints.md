@@ -7,14 +7,14 @@ A constraint is a named, pure check that returns `Bool`. You write a rule once, 
 The first parameter is the value being checked. Any others are the settings you pass when you use it.
 
 ```croft
-constraint Alive(enemy: Room.Enemy) = enemy.hit_points > 0
+constraint Loaded(container: Voyage.Container) = container.weight_kg > 0
 ```
 
 Constraints can call each other. Pass the value being checked as the first argument.
 
 ```croft
-constraint OnScreen(position: Position) =
-    Range(position.x, 0, SCREEN_WIDTH - 1) && Range(position.y, 0, SCREEN_HEIGHT - 1)
+constraint OnChart(position: Position) =
+    Range(position.latitude, -80, 80) && Range(position.longitude, -180, 180)
 ```
 
 Constraints can also be [generic](08-generics.md), as the built-in `Length` below is.
@@ -37,7 +37,7 @@ A constraint attaches to a field, a parameter, a `let`, each item of a list, or 
 On a field, with `where`:
 
 ```croft
-hit_points: Int where Range(0, 100)
+crew: Int where Range(1, 40)
 ```
 
 `Range` also sizes a number. This field is kept in one byte, and arithmetic on it is worked out in 16 bits where that is enough.
@@ -45,7 +45,7 @@ hit_points: Int where Range(0, 100)
 On a list, and on each of its items with `each`:
 
 ```croft
-enemies: List<Enemy> where Length(0, MAX_ENEMIES), each Alive
+containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
 ```
 
 `Length` also sizes a string. This field holds 12 characters, not 32:
@@ -59,7 +59,7 @@ So do the strings made from it, such as `title.trim()` or each part of a split. 
 On a parameter:
 
 ```croft
-command Heal(amount: Int where Range(1, 50)) { ... }
+command Unload(container_id: ContainerId, weight_kg: Int where Range(1, 5000)) { ... }
 ```
 
 A parameter's constraint can read the other parameters, and constants, as its arguments:
@@ -76,7 +76,7 @@ A field's or a result's constraint can't read parameters like this. Only a param
 On a `let`, which keeps its constraints whatever `set` changes it to:
 
 ```croft
-let visited: List<RoomId> where Length(0, MAX_ROOMS) = []
+let unloaded: List<ContainerId> where Length(0, MAX_CONTAINERS) = []
 ```
 
 A list or map that `set` changes needs a `Length`, which sizes it as a field's does.
@@ -99,10 +99,10 @@ value Span {
 A constraint can relate the fields of a whole aggregate too. Inside the aggregate it becomes an invariant, with the error it fails with, so a command that breaks it fails.
 
 ```croft
-constraint ExitClear(room: Room) = room.enemies.all(e -> e.position != room.exit)
+constraint DestinationCharted(voyage: Voyage) = OnChart(voyage.destination)
 
-aggregate Room {
-    invariant ExitClear or ExitBlocked
+aggregate Voyage {
+    invariant DestinationCharted or DestinationUncharted
 }
 ```
 

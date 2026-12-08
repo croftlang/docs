@@ -7,10 +7,10 @@ A constant is a named value fixed at compile time. Give a number or a string a n
 Constant names are in UPPER_SNAKE_CASE.
 
 ```croft
-const SCREEN_WIDTH: Int = 256
-const SCREEN_HEIGHT: Int = 192
-const MAX_ENEMIES: Int = 16
-const GAME_TITLE: String = "Dungeon"
+const MAX_LATITUDE: Int = 90
+const MAX_LONGITUDE: Int = 180
+const MAX_CONTAINERS: Int = 16
+const LINE_NAME: String = "North Sea Line"
 ```
 
 ## Using constants
@@ -19,7 +19,7 @@ A constant can be used anywhere an expression can. That includes the arguments o
 
 ```croft
 value Position {
-    x: Int where Range(0, SCREEN_WIDTH - 1)
-    y: Int where Range(0, SCREEN_HEIGHT - 1)
+    latitude: Int where Range(-MAX_LATITUDE, MAX_LATITUDE)
+    longitude: Int where Range(-MAX_LONGITUDE, MAX_LONGITUDE)
 }
 ```

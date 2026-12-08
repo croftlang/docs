@@ -7,7 +7,7 @@ This page lists everything a body can contain. A body is one expression or a blo
 `let` names a value. It never changes.
 
 ```croft
-let gap = distance(player.position, enemy.position)
+let gap = distance(vessel.position, destination)
 ```
 
 ## Guards instead of else
@@ -15,11 +15,11 @@ let gap = distance(player.position, enemy.position)
 There is no `else`. An `if` is a guard: when its condition holds, it returns its value and the body ends. When no guard matched, the last line of the body is the result.
 
 ```croft
-if hit_points == 0 {
-    Defeated
+if weight_kg == 0 {
+    Empty
 }
 
-Fighting
+Aboard
 ```
 
 A guard whose block only takes steps, such as `set`, `emit` or a port call, runs them and the body carries on.
@@ -30,9 +30,9 @@ A guard whose block only takes steps, such as `set`, `emit` or a port call, runs
 
 ```croft
 match kind {
-    Coins(count) -> count * 10
-    Flask -> 50
-    Key(door) -> 0
+    Bulk(tonnes) -> tonnes * 10
+    Mail -> 50
+    Boxed(container) -> 80
 }
 ```
 
@@ -40,7 +40,7 @@ A last arm of `_` handles every variant the arms above it don't.
 
 ```croft
 match kind {
-    Coins(count) -> count
+    Bulk(tonnes) -> tonnes
     _ -> 0          // every variant not handled above
 }
 ```
@@ -49,8 +49,8 @@ Inside a variant's brackets, a plain name binds that field, and a pattern matche
 
 ```croft
 match found {
-    Some(Ok(Coins(count))) -> count     // coins, found without trouble
-    Some(Ok(other)) -> 1                // any other loot
+    Some(Ok(Bulk(tonnes))) -> tonnes    // bulk freight, found without trouble
+    Some(Ok(other)) -> 1                // any other freight
     Some(Err(NotFound)) -> 0            // one error, by name
     Some(Err(error)) -> -1              // every other error
     None -> 0
@@ -60,7 +60,7 @@ match found {
 Every value still has to be handled. Leave out `Some(Ok(other))` above and the compiler says:
 
 ```croft
-// this match does not handle `Some(Ok(Flask))`, `Some(Ok(Key))`
+// this match doesn't handle `Some(Ok(Mail))`, `Some(Ok(Boxed))`
 ```
 
 An arm the arms above it already cover is an error too. Move `Some(Err(NotFound))` below `Some(Err(error))` and the compiler says:
@@ -74,31 +74,31 @@ An arm the arms above it already cover is an error too. Move `Some(Err(NotFound)
 Lists are written in brackets, `[a, b]`, or `[]` when empty.
 
 ```croft
-let corners = [Position { x: 0, y: 0 }, Position { x: 248, y: 184 }]
+let waypoints = [Position { latitude: 22, longitude: 114 }, Position { latitude: 51, longitude: 4 }]
 ```
 
 Sets are written the same way, wherever a set is expected. Maps are written as `[key: value]`, or `[:]` when empty. The `Map` and `Set` types come from [Std.Collections](24-standard-contexts.md).
 
 ## Lambdas
 
-A lambda is a parameter, `->` and a value: `e -> e.id`. List methods take them to do the iterating, since domain bodies have no [loops](22-loops.md).
+A lambda is a parameter, `->` and a value: `c -> c.id`. List methods take them to do the iterating, since domain bodies have no [loops](22-loops.md).
 
 ```croft
-enemies.filter(e -> e.hit_points < 10).map(e -> e.position)
+containers.filter(c -> c.weight_kg < 1000).map(c -> c.id)
 
-items.sum(item -> points_for(item))
+containers.sum(c -> fee_for(c))
 ```
 
 A lambda with two or more parameters puts them in brackets.
 
 ```croft
-items.fold(0, (total, item) -> total + points_for(item))
+containers.fold(0, (total, c) -> total + fee_for(c))
 ```
 
-A single parameter never takes brackets. `(e) -> e.id` is an error:
+A single parameter never takes brackets. `(c) -> c.id` is an error:
 
 ```croft
-// a lambda with one parameter is written without brackets: `e -> ...`
+// a lambda with one parameter is written without brackets: `c -> ...`
 ```
 
 The full set of list methods is in [built-ins](23-built-ins.md).
@@ -108,7 +108,7 @@ The full set of list methods is in [built-ins](23-built-ins.md).
 `with` gives a copy of a value with some fields changed.
 
 ```croft
-player with { lives: player.lives - 1 }
+vessel with { crew: vessel.crew - 1 }
 ```
 
 ## Passing a failure up
@@ -116,5 +116,5 @@ player with { lives: player.lives - 1 }
 `?` passes a failure up, as [handling failure](17-handling-failure.md) explains.
 
 ```croft
-let room = Rooms.find(room_id)?
+let voyage = Voyages.find(voyage_id)?
 ```

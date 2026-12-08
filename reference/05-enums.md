@@ -15,13 +15,13 @@ enum Direction { North, East, South, West }
 Variants can carry data, and each one can carry different data, or none. A variant's fields are given like arguments, so unlike other fields they have no [starting values](06-values.md#starting-values).
 
 ```croft
-enum TreasureKind {
-    Coins(count: Int where Range(1, 99))
-    Flask
-    Key(door: DoorId)
+enum Freight {
+    Bulk(tonnes: Int where Range(1, 999))
+    Mail
+    Boxed(container: ContainerId)
 }
 ```
 
 ## Writing a variant
 
-A variant is written with a dot after the enum's name: `Direction.North`, or `TreasureKind.Coins(count: 20)` for one that carries data.
+A variant is written with a dot after the enum's name: `Direction.North`, or `Freight.Bulk(tonnes: 20)` for one that carries data.

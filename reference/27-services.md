@@ -4,26 +4,26 @@ Services are the outer layer, where the program meets the world. A service is a 
 
 ## A service
 
-This one has a single operation. It applies one key press to the room, saves the room and redraws it. It finds the room through the `Rooms` [repository](26-repositories.md), which is a port too, so it goes in `calls` beside `Screen`.
+This one has a single operation. It applies one position report to the voyage, saves the voyage and marks the vessel on the display. It finds the voyage through the `Voyages` [repository](26-repositories.md), which is a port too, so it goes in `calls` beside `Display`.
 
 ```croft
-service Game {
-    // Applies one key press to the room, saves it and redraws it.
-    fn play_turn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> {
-        calls { Screen, Rooms }
+service Navigation {
+    // Applies one position report to the voyage, saves it and marks the vessel.
+    fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
+        calls { Display, Voyages }
     } = {
-        let room = Rooms.find(room_id)?
-        let moved = match pressed {
-            Some(key) -> issue Move(direction: direction_for(key)) on room?
-            None -> room
+        let voyage = Voyages.find(voyage_id)?
+        let moved = match report {
+            Some(received) -> issue Steer(direction: received.heading) on voyage?
+            None -> voyage
         }
-        Rooms.save(moved)?
-        Screen.draw_sprite(PLAYER_SPRITE, moved.player.position)
+        Voyages.save(moved)?
+        Display.mark(moved.vessel.position)
     }
 }
 ```
 
-The service never says which adapter fills `Screen` or `Rooms`. That's the [project file](30-project-file.md)'s job.
+The service never says which adapter fills `Display` or `Voyages`. That's the [project file](30-project-file.md)'s job.
 
 A service holds no state of its own, only its operations. Its name is in PascalCase and its operations' names are in snake_case.
 
@@ -32,7 +32,7 @@ A service holds no state of its own, only its operations. Its name is in PascalC
 An operation is called with its service in front, from another service's operation or from the [domain](29-domain.md).
 
 ```croft
-Game.play_turn(FIRST_ROOM, pressed)?
+Navigation.handle_report(FIRST_VOYAGE, report)?
 ```
 
 Inside a service, its operations call each other by their own names. Another context calls a service it imports, which the service's own context must export.
@@ -42,14 +42,14 @@ Inside a service, its operations call each other by their own names. Another con
 When most of a service's operations call the same ports, list them once, before the first operation. An operation that lists no `calls` of its own gets these.
 
 ```croft
-service Game {
-    calls { Screen, Rooms }
+service Navigation {
+    calls { Display, Voyages }
 
-    fn play_turn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> = ...
+    fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
 
-    fn redraw() {
-        calls { Screen }
-    } = Screen.clear()
+    fn clear_chart() {
+        calls { Display }
+    } = Display.clear()
 }
 ```
 
@@ -57,7 +57,7 @@ An operation that lists its own `calls` can only narrow them. Listing a port the
 
 ```croft
 fn greet() {
-    calls { Console }   // error: `greet` calls `Console`, which `Game` doesn't list in its `calls`
+    calls { Console }   // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
 } = Console.print("hello")
 ```
 
@@ -66,45 +66,45 @@ fn greet() {
 `fn private` makes an operation that only the other operations of its service can call.
 
 ```croft
-service Game {
+service Navigation {
     calls { Console }
 
-    fn start() = describe("A damp corridor.")
+    fn start() = describe("Fog in the Channel.")
 
     fn private describe(text: String) = Console.print(text)
 }
 ```
 
-Calling it from outside is an error: `` `describe` is private to `Game`, so only its own operations can call it ``.
+Calling it from outside is an error: `` `describe` is private to `Navigation`, so only its own operations can call it ``.
 
 ## Calling another operation of the same service
 
 An operation's `calls` say every port it can reach. So one that calls another operation of its own service lists every port that one calls.
 
 ```croft
-service Game {
+service Navigation {
     fn start() {
-        calls { Rooms }
+        calls { Voyages }
     } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
 
-    fn private describe(id: RoomId) {
+    fn private describe(id: VoyageId) {
         calls { Console }
-    } = Console.print("A damp corridor.")
+    } = Console.print("Fog in the Channel.")
 }
 ```
 
-Other services are their own business: calling `Scores.add(10)` doesn't add its ports to yours.
+Other services are their own business: calling `Invoicing.charge(10)` doesn't add its ports to yours.
 
 ## A service across files
 
-In a file with a context header, `service Game` as a header line claims the rest of the file, the way `aggregate` does. Its `calls`, if any, come on the next line.
+In a file with a context header, `service Navigation` as a header line claims the rest of the file, the way `aggregate` does. Its `calls`, if any, come on the next line.
 
 ```croft
-context Dungeon
-service Game
-calls { Screen, Rooms }
+context Shipping
+service Navigation
+calls { Display, Voyages }
 
-fn play_turn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> = ...
+fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
 ```
 
 A service can be split across files like this. Each file's `calls` apply only to the operations in that file, so what an operation can call is always written where it is.

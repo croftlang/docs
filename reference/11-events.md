@@ -7,10 +7,10 @@ An event is something that happened, named in the past tense. Other parts of the
 An event is declared inside the aggregate that raises it, with fields for what is worth knowing about it.
 
 ```croft
-aggregate Room {
-    event PlayerMoved { to: Position }
-    event EnemyDamaged { enemy_id: EnemyId  remaining: Int }
-    event EnemyDefeated { enemy_id: EnemyId  at: Position }
+aggregate Voyage {
+    event VesselMoved { to: Position }
+    event ContainerUnloaded { container_id: ContainerId  remaining_kg: Int }
+    event ContainerEmptied { container_id: ContainerId  at: Position }
 }
 ```
 
@@ -18,7 +18,7 @@ aggregate Room {
 
 Every event also carries its aggregate's identity as `event.source`, so the event needs no field of its own for it.
 
-From outside the aggregate, the event's name includes the aggregate's: `Room.EnemyDefeated`.
+From outside the aggregate, the event's name includes the aggregate's: `Voyage.ContainerEmptied`.
 
 ## When an event counts
 

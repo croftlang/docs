@@ -36,10 +36,10 @@ calls { Console as console }
 calls { Files } from Std.Files
 ```
 
-A standard name can also be written in full, with its context in front. Then it needs no import, as `Dungeon.Room` needs none.
+A standard name can also be written in full, with its context in front. Then it needs no import, as `Shipping.VoyageId` needs none.
 
 ```croft
-let stock: Std.Collections.Map<String, Int> = ["sword": 1]
+let stock: Std.Collections.Map<String, Int> = ["pallet": 1]
 let due: Std.Time.Date = Std.Time.add_days(Std.Time.Date { year: 2026, month: 12, day: 2 }, 7)
 ```
 
@@ -54,7 +54,7 @@ calls { Console as console, Std.Files.Files }
 Printing, to the normal output or the error output.
 
 ```croft
-Console.print("hello")   Console.print_error("no such room")
+Console.print("hello")   Console.print_error("no such voyage")
 ```
 
 Reading a line of input. It gives `None` at the end of the input.
@@ -109,7 +109,7 @@ Building strings. `join` is for a `List<String>`.
 
 ```croft
 html.replace("&", "&amp;")   "-".repeat(8)
-score.to_string().pad_left(5, "0")   name.pad_right(10, " ")
+weight.to_string().pad_left(5, "0")   name.pad_right(10, " ")
 names.join(", ")
 ```
 
@@ -190,16 +190,16 @@ import { Map, Set } from Std.Collections
 A map's `get` gives back an `Option`. `set` and `remove` give back a changed copy.
 
 ```croft
-let stock: Map<String, Int> = ["sword": 1, "key": 2]
-stock.get("key")            // Some(2)
-stock.set("map", 1)         // a copy with map added
-stock.remove("sword")       // a copy without sword
+let stock: Map<String, Int> = ["pallet": 1, "crate": 2]
+stock.get("crate")          // Some(2)
+stock.set("drum", 1)        // a copy with drum added
+stock.remove("pallet")      // a copy without pallet
 ```
 
 The rest read the map.
 
 ```croft
-stock.contains("key")   stock.length   stock.is_empty   stock.keys   stock.values
+stock.contains("crate")   stock.length   stock.is_empty   stock.keys   stock.values
 ```
 
 A set is written like a list, or `[]` when empty. An item listed twice is a mistake.
@@ -332,7 +332,7 @@ service Notes {
 
 ```croft
 let data = Files.read("notes.txt", 4096)?   // at most 4096 bytes
-let header = Files.read_part("save.bin", 16, 8)?   // up to 8 bytes, skipping the first 16
+let header = Files.read_part("manifest.bin", 16, 8)?   // up to 8 bytes, skipping the first 16
 let bytes = Files.size("logo.png")?
 ```
 
@@ -363,12 +363,12 @@ Instead of an `import`, a service can bring the port in with `calls ... from`. H
 ```croft
 import { Response, HttpError } from Std.Http
 
-service Saves {
-    fn upload(save: Bytes): Result<Unit, HttpError> {
+service Manifests {
+    fn upload(manifest: Bytes): Result<Unit, HttpError> {
         calls { Http } from Std.Http
     } = {
-        let response = Http.post("https://example.com/saves", ["Content-Type": "application/octet-stream"], save)?
-        let list = Http.get("https://example.com/saves", [:])?   // no headers
+        let response = Http.post("https://example.com/manifests", ["Content-Type": "application/octet-stream"], manifest)?
+        let list = Http.get("https://example.com/manifests", [:])?   // no headers
         ...
     }
 }
@@ -393,14 +393,15 @@ A header fails the request with `Unreachable` before anything is sent if its nam
 ```croft
 import { Random } from Std.Random
 
-service Dice {
-    fn roll(): Int {
+service Inspections {
+    // The bay a customs officer checks next.
+    fn pick_bay(): Int {
         calls { Random }
-    } = Random.between(1, 6)   // `Random.between(6, 1)` doesn't compile: it breaks `low <= high`
+    } = Random.between(1, 24)   // `Random.between(24, 1)` doesn't compile: it breaks `low <= high`
 }
 ```
 
-`SeededRandom` is a xorshift32 generator. It is seeded once from C's `time` the first time it is used, so each run gives different numbers, and a machine without a clock gives the same ones every run. It is fine for games and samples, and never for anything secret.
+`SeededRandom` is a xorshift32 generator. It is seeded once from C's `time` the first time it is used, so each run gives different numbers, and a machine without a clock gives the same ones every run. It's fine for spot checks and test data, and never for anything secret.
 
 ## Std.Time
 
@@ -453,8 +454,8 @@ A date past either end is an error from `croft check` when the date and the days
 ```croft
 constraint LeapYear(year: Int) = is_leap_year(year)
 
-value Games {
-    year: Int where LeapYear   // a `Games` given 2025 for `year` doesn't compile: it breaks `LeapYear`
-    opening: Date
+// 29 February, which only comes round in a leap year
+value LeapDay {
+    year: Int where LeapYear   // a `LeapDay` given 2025 for `year` doesn't compile: it breaks `LeapYear`
 }
 ```
