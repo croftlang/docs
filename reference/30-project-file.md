@@ -172,6 +172,8 @@ The deepest stack follows the chain of calls from `main` whose variables add up 
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
 
+So a native file can't share a name with a file Croft writes there: `program.c`, `program.h`, `croft.h`, `croft_runtime.c`, or a standard adapter's `croft_files.c`, `croft_http.c`, `croft_random.c` or `croft_time.c`. Case doesn't matter, since macOS and Windows don't tell `Program.c` from `program.c`. `croft check` reports a native file that would replace one of Croft's own, on its line in `croft.toml`.
+
 `croft run` builds everything with the target's `cc`, or else the compiler named by `CC`, or else `cc`, as optimised strict C89:
 
 ```sh
