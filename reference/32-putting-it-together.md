@@ -1,79 +1,81 @@
 # Putting it together
 
-This is the whole of the Dungeon context's room.croft file, in one piece. Each part has its own chapter; here you can see how they sit together.
+This is the whole of the Shipping context's voyage.croft file, in one piece. Each part has its own chapter; here you can see how they sit together.
 
-The file uses three things declared in other files of the same context: the `Alive` [constraint](09-constraints.md), and the `walkable` and `step` [functions](19-functions.md). A context can be split across files, and the compiler joins the parts before checking them.
+The file uses three things declared in other files of the same context: the `Loaded` [constraint](09-constraints.md), and the `step` and `navigable` [functions](19-functions.md). A context can be split across files, and the compiler joins the parts before checking them.
 
 ```croft
-// The room the player explores, one screen at a time.
-context Dungeon {
+// A ship on one voyage, and the containers it carries.
+context Shipping {
     import { max } from Std.Numbers
 
     export {
-        RoomId,
-        EnemyId,
+        VoyageId,
+        ContainerId,
         Position,
-        Room.EnemyDefeated
+        Voyage.ContainerEmptied
     }
 
-    const SCREEN_WIDTH: Int = 256
-    const SCREEN_HEIGHT: Int = 192
-    const MAX_ENEMIES: Int = 16
+    const MAX_CONTAINERS: Int = 16
+    const MAX_WEIGHT_KG: Int = 30000
 
-    identity RoomId for Room: Int where Range(1, 20)
-    identity PlayerId for Player: Int where Range(1, 2)
-    identity EnemyId for Enemy: Int where Range(0, MAX_ENEMIES - 1)
+    identity VoyageId for Voyage: Int where Range(1, 999)
+    identity VesselId for Vessel: Int where Range(1, 99)
+    identity ContainerId for Container: Int where Range(0, MAX_CONTAINERS - 1)
 
     enum Direction { North, East, South, West }
 
     // Values live at context level and are shared.
+    // Where a vessel is, in whole degrees.
     value Position {
-        x: Int where Range(0, SCREEN_WIDTH - 1)
-        y: Int where Range(0, SCREEN_HEIGHT - 1)
+        latitude: Int where Range(-90, 90)
+        longitude: Int where Range(-180, 180)
     }
 
-    aggregate Room {
-        id: RoomId
-        player: Player
-        enemies: List<Enemy> where Length(0, MAX_ENEMIES), each Alive
-        exit: Position
+    aggregate Voyage {
+        id: VoyageId
+        vessel: Vessel
+        containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
+        destination: Position
 
         // Entities live only inside their aggregate.
-        entity Player {
-            id: PlayerId
+        entity Vessel {
+            id: VesselId
             position: Position
-            lives: Int where Range(0, 9)
+            crew: Int where Range(1, 40)
         }
 
-        entity Enemy {
-            id: EnemyId
-            position: Position
-            hit_points: Int where Range(0, 100)
+        entity Container {
+            id: ContainerId
+            weight_kg: Int where Range(0, MAX_WEIGHT_KG)
         }
 
-        event PlayerMoved { to: Position }
-        event EnemyDamaged { enemy_id: EnemyId  remaining: Int }
-        event EnemyDefeated { enemy_id: EnemyId  at: Position }
+        event VesselMoved { to: Position }
+        event ContainerUnloaded { container_id: ContainerId  remaining_kg: Int }
+        event ContainerEmptied { container_id: ContainerId  at: Position }
 
-        // Moves the player one step, unless a wall is in the way.
-        command Move(direction: Direction) = {
-            let next = step(player.position, direction)
-            if walkable(next) {
-                set player = player with { position: next }
-                emit PlayerMoved { to: next }
+        // Moves the vessel one degree, unless the water there can't be sailed.
+        command Steer(direction: Direction) = {
+            let next = step(vessel.position, direction)
+            if navigable(next) {
+                set vessel = vessel with { position: next }
+                emit VesselMoved { to: next }
             }
         }
 
-        // Damages one enemy, and defeats it at zero hit points.
-        command Attack(enemy_id: EnemyId, damage: Int where Range(1, 20)) {
-            enemies.contains(enemy_id)
+        // Unloads part of one container, and takes it off the ship once it's empty.
+        command Unload(container_id: ContainerId, weight_kg: Int where Range(1, 5000)) {
+            containers.contains(container_id)
         } = {
-            let enemy = enemies.get(enemy_id)
-            let remaining = max(0, enemy.hit_points - damage)
-            set enemies = enemies.replace(enemy with { hit_points: remaining })
-            emit EnemyDamaged { enemy_id, remaining }
-            if remaining == 0 {
-                emit EnemyDefeated { enemy_id, at: enemy.position }
+            let container = containers.get(container_id)
+            let remaining_kg = max(0, container.weight_kg - weight_kg)
+            emit ContainerUnloaded { container_id, remaining_kg }
+            if remaining_kg == 0 {
+                set containers = containers.remove(container_id)
+                emit ContainerEmptied { container_id, at: vessel.position }
+            }
+            if remaining_kg > 0 {
+                set containers = containers.replace(container with { weight_kg: remaining_kg })
             }
         }
     }

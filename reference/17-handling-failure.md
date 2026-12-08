@@ -7,53 +7,53 @@ Issuing a command and finding an aggregate can both fail, so each gives back a `
 A body that can fail names its error type, usually an enum that includes the [error sets](16-errors.md) of the aggregates it works with, plus any errors of its own.
 
 ```croft
-enum GameError {
-    include Room.Error
-    include ScoringError
+enum ShippingError {
+    include Voyage.Error
+    include BillingError
     include StorageError
-    KeyboardUnavailable
-    RoomUnavailable
+    RadioUnavailable
+    VoyageUnavailable
 }
 ```
 
-An aggregate's errors stay inside its own context, like the aggregate. The scoreboard lives in the Scoring context, so Scoring shares its errors through an enum it exports, and `GameError` includes that enum.
+An aggregate's errors stay inside its own context, like the aggregate. The invoice lives in the Billing context, so Billing shares its errors through an enum it exports, and `ShippingError` includes that enum.
 
 ```croft
-// in context Scoring, which exports ScoringError
-enum ScoringError {
-    include Scoreboard.Error
+// in context Billing, which exports BillingError
+enum BillingError {
+    include Invoice.Error
 }
 ```
 
 ## Passing a failure up with `?`
 
-`?` hands the failure to whoever called this body. It works when the body's error type includes the aggregate's errors, as `GameError` includes `Room.Error` here.
+`?` hands the failure to whoever called this body. It works when the body's error type includes the aggregate's errors, as `ShippingError` includes `Voyage.Error` here.
 
 ```croft
-let room = Rooms.find(room_id)?
-issue Attack(enemy_id: target, damage: 5) on Room(room_id)?
+let voyage = Voyages.find(voyage_id)?
+issue Unload(container_id: target, weight_kg: 500) on Voyage(voyage_id)?
 ```
 
-If `GameError` left out `Room.Error`, both lines would fail with:
+If `ShippingError` left out `Voyage.Error`, both lines would fail with:
 
 ```croft
-// `GameError` doesn't include `Room.Error`, so it can't be passed up here
+// `ShippingError` doesn't include `Voyage.Error`, so it can't be passed up here
 ```
 
-An enum passed up through another enum must fit in it. An enum with only `include`s, such as `ScoringError`, fits in any error type that takes every error it includes. An enum with variants of its own, such as `GameError` with `RoomUnavailable`, fits only in an error type that includes that enum, since nothing else can hold those variants.
+An enum passed up through another enum must fit in it. An enum with only `include`s, such as `BillingError`, fits in any error type that takes every error it includes. An enum with variants of its own, such as `ShippingError` with `VoyageUnavailable`, fits only in an error type that includes that enum, since nothing else can hold those variants.
 
 ## Failing with a specific error using `or`
 
-`or` replaces the failure with an error you choose. This is handy when the caller doesn't care why the move went wrong, only that it did.
+`or` replaces the failure with an error you choose. This is handy when the caller doesn't care why steering went wrong, only that it did.
 
 ```croft
-issue Move(direction: Direction.North) on Room(room_id) or GameError.RoomUnavailable
+issue Steer(direction: Direction.North) on Voyage(voyage_id) or ShippingError.VoyageUnavailable
 ```
 
 `or` also works on an `Option`, failing when it is `None`, and on a `Bool` check, failing when it is false.
 
 ```croft
-let item = items.first or Missing
+let container = containers.first or ContainerMissing
 amount <= 100 or TooMany
 ```
 
@@ -76,7 +76,7 @@ service Sizes {
 An error with fields binds them in its own brackets, `Err(Blocked(reason, at))`, and patterns nest as deep as the value does: `Err(Wrapped(Inner.Gone))`. Naming every error does without the last arm; naming only some of them doesn't compile:
 
 ```croft
-// this match does not handle `Err(NoRoom)`, `Err(Unreadable)`
+// this match doesn't handle `Err(NoRoom)`, `Err(Unreadable)`
 ```
 
 ## Every Result is handled

@@ -7,16 +7,19 @@ A command is the only way to change an aggregate. A new one is made by a [factor
 A command is declared inside its aggregate. It can have a [contract](12-contracts.md), and it has a body.
 
 ```croft
-// Damages one enemy, and defeats it at zero hit points.
-command Attack(enemy_id: EnemyId, damage: Int where Range(1, 20)) {
-    enemies.contains(enemy_id) or EnemyMissing { enemy_id }
+// Unloads part of one container, and takes it off the ship once it's empty.
+command Unload(container_id: ContainerId, weight_kg: Int where Range(1, 5000)) {
+    containers.contains(container_id) or ContainerMissing { container_id }
 } = {
-    let enemy = enemies.get(enemy_id)
-    let remaining = max(0, enemy.hit_points - damage)
-    set enemies = enemies.replace(enemy with { hit_points: remaining })
-    emit EnemyDamaged { enemy_id, remaining }
-    if remaining == 0 {
-        emit EnemyDefeated { enemy_id, at: enemy.position }
+    let container = containers.get(container_id)
+    let remaining_kg = max(0, container.weight_kg - weight_kg)
+    emit ContainerUnloaded { container_id, remaining_kg }
+    if remaining_kg == 0 {
+        set containers = containers.remove(container_id)
+        emit ContainerEmptied { container_id, at: vessel.position }
+    }
+    if remaining_kg > 0 {
+        set containers = containers.replace(container with { weight_kg: remaining_kg })
     }
 }
 ```

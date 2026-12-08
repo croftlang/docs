@@ -4,25 +4,24 @@ An aggregate is the consistency boundary around its entities and values. Its inv
 
 ## The root and its entities
 
-An aggregate's own fields form the root. An entity is declared inside the aggregate that owns it, and lives only there. Outside the aggregate, an entity is known by its [identity](04-identities.md). Fields can have [starting values](06-values.md#starting-values), like a player's `lives` here, which a factory can leave out.
+An aggregate's own fields form the root. An entity is declared inside the aggregate that owns it, and lives only there. Outside the aggregate, an entity is known by its [identity](04-identities.md). Fields can have [starting values](06-values.md#starting-values), like a vessel's `crew` here, which a factory can leave out.
 
 ```croft
-aggregate Room {
-    id: RoomId
-    player: Player
-    enemies: List<Enemy> where Length(0, MAX_ENEMIES), each Alive
-    exit: Position
+aggregate Voyage {
+    id: VoyageId
+    vessel: Vessel
+    containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
+    destination: Position
 
-    entity Player {
-        id: PlayerId
+    entity Vessel {
+        id: VesselId
         position: Position
-        lives: Int where Range(0, 9) = 3
+        crew: Int where Range(1, 40) = 12
     }
 
-    entity Enemy {
-        id: EnemyId
-        position: Position
-        hit_points: Int where Range(0, 100)
+    entity Container {
+        id: ContainerId
+        weight_kg: Int where Range(0, MAX_WEIGHT_KG)
     }
 }
 ```
@@ -38,13 +37,13 @@ An aggregate declares its own [errors](16-errors.md), which are part of the ubiq
 Each invariant names the error it fails with. If a [command](14-commands.md) would break one, its changes are thrown away and the aggregate is left as it was.
 
 ```croft
-aggregate Room {
-    invariant ExitClear or ExitBlocked
-    invariant EnemiesApart or EnemiesOverlap
+aggregate Voyage {
+    invariant DestinationCharted or DestinationUncharted
+    invariant ContainersApart or ContainersOverlap
 
     error NotFound
-    error EnemyMissing
-    error ExitBlocked
-    error EnemiesOverlap
+    error ContainerMissing
+    error DestinationUncharted
+    error ContainersOverlap
 }
 ```

@@ -4,12 +4,52 @@ These functions and methods are in every program, with no import. Anything else 
 
 ## Functions
 
-`Some` and `None` make options, `Ok` and `Err` make results, and `Range` and `Length` are [constraints](09-constraints.md). `debug` and `debug_stop` [write a value out](#looking-at-a-value) while the program runs.
+`Some` wraps a value in an [`Option`](33-options.md). `Some(42)` is an `Option<Int>` with 42 inside.
 
 ```croft
-Some(value)   None   Ok(value)   Err(error)
-Range(n, low, high)   Length(items, low, high)
-debug(value)   debug_stop(value)
+Some(value)
+```
+
+`None` is an empty `Option`, for when there's nothing to give back.
+
+```croft
+None
+```
+
+`Ok` is the `Result` of something that worked, with its value inside.
+
+```croft
+Ok(value)
+```
+
+`Err` is the `Result` of something that failed, with the error inside. See [Handling failure](17-handling-failure.md).
+
+```croft
+Err(error)
+```
+
+`Range` is a [constraint](09-constraints.md) that keeps a number between `low` and `high`, including both ends. You'll mostly write it after `where` on a field or parameter, without the number: `where Range(0, 100)`.
+
+```croft
+Range(n, low, high)
+```
+
+`Length` does the same for how long a string or list is. Give it one number for an exact length, like `Length(4)`.
+
+```croft
+Length(items, low, high)
+```
+
+`debug` prints a value to the error output and hands it back, so you can wrap it around any expression. There's more in [Looking at a value](#looking-at-a-value).
+
+```croft
+debug(value)
+```
+
+`debug_stop` prints the value the same way, then stops the program with exit code 1.
+
+```croft
+debug_stop(value)
 ```
 
 ## Looking at a value
@@ -39,24 +79,104 @@ When the compiler works out a value to check a [constraint](09-constraints.md), 
 
 ## Strings and numbers
 
+`length` is how many characters a string has.
+
 ```croft
-name.length   name.is_empty   "dun" + "geon"   score.to_string()
+name.length
+```
+
+`is_empty` is `true` when a string has no characters at all.
+
+```croft
+name.is_empty
+```
+
+`+` joins two strings into one.
+
+```croft
+"Hong " + "Kong"   // "Hong Kong"
+```
+
+`to_string` writes a whole number out in digits, with a `-` in front if it's below zero.
+
+```croft
+count.to_string()
 ```
 
 ## Lists
 
-Reading a list. `first` and `last` give back an `Option`, since the list might be empty.
+`length` is how many items a list has.
 
 ```croft
-items.length   items.is_empty   items.first   items.last
-items.get(0)   items.contains(item)   items.index_of(item)
+items.length
 ```
 
-Making a new list from an old one.
+`is_empty` is `true` when a list has no items.
 
 ```croft
-items.add(item)   items.drop(1)   items.take(3)   items.reverse()
-items + more   [first] + rest
+items.is_empty
+```
+
+`first` is the first item. It's an `Option`, since the list might be empty.
+
+```croft
+items.first
+```
+
+`last` is the last item, and an `Option` for the same reason.
+
+```croft
+items.last
+```
+
+`get` gives the item at a place, counting from 0. You get `None` if the place is past the end.
+
+```croft
+items.get(0)
+```
+
+`contains` tells you whether an item is in the list.
+
+```croft
+items.contains(item)
+```
+
+`index_of` gives where an item first appears, counting from 0, or `None` if it isn't there.
+
+```croft
+items.index_of(item)
+```
+
+`add`, `drop`, `take`, `reverse`, `+`, `unique` and `insert` don't change the list. Each gives back a new one and leaves the old one as it was.
+
+`add` puts an item on the end.
+
+```croft
+items.add(item)
+```
+
+`drop` leaves out the first few items.
+
+```croft
+items.drop(1)
+```
+
+`take` keeps only the first few items.
+
+```croft
+items.take(3)
+```
+
+`reverse` turns the list back to front.
+
+```croft
+items.reverse()
+```
+
+`+` joins two lists. To put one item at the front, make it a list first: `[first] + rest`.
+
+```croft
+items + more
 ```
 
 `unique` keeps the first of each item, in order.
@@ -73,54 +193,174 @@ items.insert(0, item)
 
 A place known to be below 0 is a `croft check` error. One past either end stops the program, unless the target sets `checks = false`, when the item goes at the nearest end.
 
-Methods that take a lambda call it with each item.
+Methods that take a lambda call it with each item in turn.
+
+`filter` keeps the items the lambda says `true` to, in order.
 
 ```croft
-items.filter(i -> i.ready)   items.map(i -> i.name)   items.find(i -> i.ready)
-items.all(i -> i.ready)   items.any(i -> i.ready)   items.count(i -> i.ready)
-items.sum(i -> i.points)   items.min_by(i -> i.cost)   items.max_by(i -> i.cost)
+items.filter(i -> i.ready)
+```
+
+`map` changes each item into something else, and gives back a list of the results.
+
+```croft
+items.map(i -> i.name)
+```
+
+`find` gives the first item the lambda says `true` to, or `None` if there isn't one.
+
+```croft
+items.find(i -> i.ready)
+```
+
+`all` is `true` when the lambda says `true` to every item. An empty list counts as `true`.
+
+```croft
+items.all(i -> i.ready)
+```
+
+`any` is `true` when the lambda says `true` to at least one item. An empty list counts as `false`.
+
+```croft
+items.any(i -> i.ready)
+```
+
+`count` is how many items the lambda says `true` to.
+
+```croft
+items.count(i -> i.ready)
+```
+
+`sum` adds up the whole number the lambda gives for each item.
+
+```croft
+items.sum(i -> i.weight)
+```
+
+`min_by` gives the item with the smallest number from the lambda, or `None` if the list is empty.
+
+```croft
+items.min_by(i -> i.cost)
+```
+
+`max_by` gives the item with the largest number, and `None` for an empty list too.
+
+```croft
+items.max_by(i -> i.cost)
 ```
 
 `fold` builds a total from each item in turn. Its lambda takes two parameters, the total so far and the item, and gives back the next total. The total starts as the first argument.
 
 ```croft
-items.fold(0, (total, i) -> total + i.points)
+items.fold(0, (total, i) -> total + i.weight)
 ```
 
 `split` cuts a list into groups at each item its lambda gives back `true` for, and drops those items. Every group is kept, empty ones too, so a list with nothing to split at comes back whole, as one group.
 
 ```croft
-words.split(w -> w == "and")   // ["go", "and", "look"] gives [["go"], ["look"]]
+words.split(w -> w == "and")   // ["pack", "and", "ship"] gives [["pack"], ["ship"]]
 ```
 
 Each group has room for the whole list, so splitting a list of 16 items keeps 17 lists of 16. More groups than the list of them has room for stops the program, unless the target sets `checks = false`, when the groups that fit are kept.
 
 ## Sorting
 
-`sort` puts numbers in order by size, and strings byte by byte. `sort_by` orders by the whole number its lambda gives. Items with the same key keep their order.
+`sort` puts numbers in order by size, and strings byte by byte.
 
 ```croft
-scores.sort()   names.sort()   items.sort_by(i -> i.cost)
+prices.sort()
+```
+
+`sort_by` puts items in order of the whole number the lambda gives for each one. Items with the same number stay in the order they were in.
+
+```croft
+items.sort_by(i -> i.cost)
 ```
 
 ## Lists of entities
 
 A list of [entities](10-aggregates-and-entities.md) can also be looked up, replaced and removed by identity.
 
+`get` gives the entity with that identity. Check with `contains` first, because a missing one comes back with every field set to zero or empty.
+
 ```croft
-enemies.get(enemy_id)   enemies.contains(enemy_id)
-enemies.replace(enemy)   enemies.remove(enemy_id)
+lines.get(line_id)
+```
+
+`contains` tells you whether the entity with that identity is in the list.
+
+```croft
+lines.contains(line_id)
+```
+
+`replace` swaps out the entity that has the same identity as the one you pass in.
+
+```croft
+lines.replace(line)
+```
+
+`remove` gives back the list without the entity with that identity.
+
+```croft
+lines.remove(line_id)
 ```
 
 ## Options
 
+What an option is for, and when to use each of these, is in [Options](33-options.md).
+
+`is_some` is `true` when the option holds a value.
+
 ```croft
-found.is_some   found.is_none   found.map(e -> e.id)   found.unwrap_or(0)
+found.is_some
+```
+
+`is_none` is `true` when it's `None`.
+
+```croft
+found.is_none
+```
+
+`map` changes the value inside, if there is one. `None` stays `None`.
+
+```croft
+found.map(e -> e.id)
+```
+
+`unwrap_or` gives the value, or the fallback you pass in when it's `None`.
+
+```croft
+found.unwrap_or(0)
 ```
 
 ## Results
 
+`is_ok` is `true` when it worked.
+
 ```croft
-loaded.is_ok   loaded.is_err   loaded.map(r -> r.name)   loaded.unwrap_or(fallback)
-loaded.map_err(e -> GameError.SaveDamaged)
+loaded.is_ok
+```
+
+`is_err` is `true` when it failed.
+
+```croft
+loaded.is_err
+```
+
+`map` changes the value if it worked. A failure is passed on as it is.
+
+```croft
+loaded.map(r -> r.name)
+```
+
+`map_err` swaps the error for a different one if it failed. A success is passed on as it is.
+
+```croft
+loaded.map_err(e -> ShippingError.Unavailable)
+```
+
+`unwrap_or` gives the value, or the fallback you pass in when it failed.
+
+```croft
+loaded.unwrap_or(fallback)
 ```

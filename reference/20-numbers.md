@@ -88,17 +88,17 @@ A `pow` past 32 bits is a mistake, as `*` is. So are an exponent below zero and 
 Numbers can be written in hex or binary, and `_` can group the digits.
 
 ```croft
-const FIRE: Int = 1 << 4
+const REEFER: Int = 1 << 4
 const MASK: Int = 0b0001_1111
 const SCREEN: Int = 0x4000
 ```
 
-Bit operators work on `Int` and bind tighter than comparisons, so `keys & FIRE != 0` tests the bit, as you would hope.
+Bit operators work on `Int` and bind tighter than comparisons, so `flags & REEFER != 0` tests the bit, as you'd hope.
 
 ```croft
-fn fire_pressed(keys: Int): Bool = keys & FIRE != 0
+fn is_reefer(flags: Int): Bool = flags & REEFER != 0
 
-fn flip(keys: Int): Int = ~keys & MASK
+fn flip(flags: Int): Int = ~flags & MASK
 ```
 
 Shifts go from 0 to 31.

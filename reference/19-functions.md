@@ -7,22 +7,22 @@ A function is a pure domain service: a calculation that doesn't belong to one va
 A comment directly above a function documents it. A return type can carry `where` [constraints](09-constraints.md), just like a field.
 
 ```croft
-// Manhattan distance between two positions.
-fn distance(start: Position, end: Position): Int where Range(0, SCREEN_WIDTH + SCREEN_HEIGHT) =
-    abs(start.x - end.x) + abs(start.y - end.y)
+// Distance between two positions in whole degrees, counted along the grid.
+fn distance(start: Position, end: Position): Int where Range(0, 540) =
+    abs(start.latitude - end.latitude) + abs(start.longitude - end.longitude)
 ```
 
 With no return type, a function gives back `Unit`.
 
 ## Working on a list
 
-A body can be one expression spread over several lines. This one gives back the identity of the nearest enemy, or `None` when there are no enemies.
+A body can be one expression spread over several lines. This one gives back the identity of the nearest vessel, or `None` when there are no vessels.
 
 ```croft
-// The enemy closest to a position, or none if there are no enemies.
-fn nearest_enemy(start: Position, enemies: List<Room.Enemy>): Option<EnemyId> = enemies
-    .min_by(e -> distance(start, e.position))
-    .map(e -> e.id)
+// The vessel closest to a position, or none if there are no vessels.
+fn nearest_vessel(start: Position, vessels: List<Voyage.Vessel>): Option<VesselId> = vessels
+    .min_by(v -> distance(start, v.position))
+    .map(v -> v.id)
 ```
 
 ## With a contract

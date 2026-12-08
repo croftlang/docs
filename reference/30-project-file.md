@@ -18,7 +18,7 @@ The package comes first.
 
 ```toml
 [package]
-name = "dungeon"
+name = "shipping"
 version = "0.1.0"
 ```
 
@@ -29,10 +29,10 @@ Then each target, with its C files and its adapters.
 native = ["platform/spectrum.c"]
 
 [target.spectrum_48k.adapters]
-Screen = "SpectrumScreen"
-Keyboard = "SpectrumKeyboard"
+Display = "SpectrumDisplay"
+Radio = "SpectrumRadio"
 Files = "DivmmcFiles"
-Rooms = "FileStorage"
+Voyages = "FileStorage"
 ```
 
 A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters and can't be private.
@@ -42,9 +42,9 @@ A test target can run a service's operation instead of the domain, with adapters
 main = "Tests.run"
 
 [target.test.adapters]
-Screen = "NullScreen"
-Keyboard = "ScriptedKeyboard"
-Rooms = "MemoryStorage"
+Display = "NullDisplay"
+Radio = "ScriptedRadio"
+Voyages = "MemoryStorage"
 ```
 
 ## Without a project file
@@ -72,10 +72,10 @@ native = ["platform/spectrum.c"]
 checks = false
 
 [target.spectrum_48k_unchecked.adapters]
-Screen = "SpectrumScreen"
-Keyboard = "SpectrumKeyboard"
+Display = "SpectrumDisplay"
+Radio = "SpectrumRadio"
 Files = "DivmmcFiles"
-Rooms = "FileStorage"
+Voyages = "FileStorage"
 ```
 
 Constraints with `or` are part of what the program does, so they are checked either way.

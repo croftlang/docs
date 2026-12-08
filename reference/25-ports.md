@@ -1,24 +1,24 @@
 # Ports
 
-A port says what the domain needs from the outside world, such as a screen or a keyboard. It gives the signatures only, never how the work is done, so the domain stays the same whatever machine it runs on.
+A port says what the domain needs from the outside world, such as a display or a radio. It gives the signatures only, never how the work is done, so the domain stays the same whatever machine it runs on.
 
 ## Declaring a port
 
 Each operation is a signature with no body. An operation with no return type gives back Unit.
 
 ```croft
-port Screen {
+port Display {
     fn clear()
-    fn draw_sprite(sprite: SpriteId, at: Position)
-    fn draw_text(text: String where Length(0, 32), at: Position)
+    fn mark(position: Position)
+    fn show(text: String where Length(0, 32), row: Int where Range(0, 23))
 }
 ```
 
 An operation can give back a value, like any function.
 
 ```croft
-port Keyboard {
-    fn pressed(): Option<Key>
+port Radio {
+    fn next_report(): Option<PositionReport>
 }
 ```
 
@@ -26,12 +26,12 @@ The work itself is done by an [adapter](28-adapters.md), and the [project file](
 
 ## Contracts on operations
 
-An operation can have a [contract](12-contracts.md), with constraints on its parameters or lines such as `low <= high`. Every caller keeps it, whatever adapter fills the port.
+An operation can have a [contract](12-contracts.md), with constraints on its parameters or lines such as `first_day <= last_day`. Every caller keeps it, whatever adapter fills the port.
 
 ```croft
-port Dice {
-    fn roll(low: Int, high: Int): Int {
-        low <= high
+port Tides {
+    fn highest(first_day: Int, last_day: Int): Int {
+        first_day <= last_day
     }
 }
 ```
@@ -39,11 +39,11 @@ port Dice {
 Broken by known arguments, it is an error from `croft check`:
 
 ```croft
-// error: `Dice.roll(6, 1)` breaks `low <= high`
-let thrown = Dice.roll(6, 1)
+// error: `Tides.highest(6, 1)` breaks `first_day <= last_day`
+let highest = Tides.highest(6, 1)
 ```
 
-Otherwise the program stops when the adapter's operation starts, unless the target sets `checks = false`. The message names the adapter's operation, and uses the port's names for the parameters, whatever the adapter calls them: `SeededRandom.roll: low <= high must hold`.
+Otherwise the program stops when the adapter's operation starts, unless the target sets `checks = false`. The message names the adapter's operation, and uses the port's names for the parameters, whatever the adapter calls them: `TideTables.highest: first_day <= last_day must hold`.
 
 A port has nowhere to fail, so its contract lines can't end with `or` and an error. An operation that can fail gives back a `Result`.
 
@@ -55,7 +55,7 @@ A [service](27-services.md)'s operation lists the ports it calls in `calls`, and
 // in a service
 fn greet() {
     calls { Console as out }
-} = out.print("Welcome to the dungeon")
+} = out.print("Welcome aboard")
 ```
 
 ## Built-in ports
@@ -77,7 +77,7 @@ fn start(): Bool {
 ```croft
 fn greet() {
     calls { Console }
-} = Console.print("Welcome to the dungeon")
+} = Console.print("Welcome aboard")
 ```
 
 It also reads a line, and prints a line on the error output.

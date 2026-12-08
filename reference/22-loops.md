@@ -10,19 +10,19 @@ A domain body that tries gets this error:
 
 ## Looping until break
 
-`loop` runs until `break`. In a service's operation, `set` can change the operation's own `let` names, which is how each turn hands the room to the next.
+`loop` runs until `break`. In a service's operation, `set` can change the operation's own `let` names, which is how each report hands the voyage to the next.
 
 ```croft
-// Plays turn after turn until the player quits or a turn fails.
-fn play(): Result<Unit, GameError> {
-    calls { Keyboard }
+// Handles report after report until the radio signs off or a report fails.
+fn listen(): Result<Unit, ShippingError> {
+    calls { Radio }
 } = {
-    let room_id = FIRST_ROOM
+    let voyage_id = FIRST_VOYAGE
     loop {
-        if Keyboard.quit_pressed() {
+        if Radio.signed_off() {
             break
         }
-        set room_id = Turns.play(room_id)?
+        set voyage_id = Reports.apply(voyage_id, Radio.next_report())?
     }
 }
 ```
@@ -34,9 +34,9 @@ A loop gives back `Unit`. A `?` inside it leaves the whole operation, not only t
 A counted loop runs once for each value its counter's constraints allow, in order. `Range` includes both ends.
 
 ```croft
-// runs 24 times: rows 0 to 23
-loop (let row where Range(0, 23)) {
-    Screen.draw_text("", Position { x: 0, y: row * 8 })
+// runs 24 times: bays 0 to 23
+loop (let bay where Range(0, 23)) {
+    Console.print("Bay " + bay.to_string())
 }
 ```
 
@@ -70,14 +70,14 @@ loop (let n where Range(1, 200)) {
 }
 ```
 
-A value only known while the program runs stops it with a message naming the operation or function, as a parameter's does, such as `Game.build: let items must satisfy Length(0, 200)`. A target with `checks = false` skips that.
+A value only known while the program runs stops it with a message naming the operation or function, as a parameter's does, such as `Manifests.build: let weights must satisfy Length(0, 200)`. A target with `checks = false` skips that.
 
 A constraint's arguments are worked out once, when the `let` is made. Later `set`s are checked against those values, even if the names in them change.
 
 ```croft
 let low: Int where Range(0, 99) = Arguments.all().length
-let score: Int where AtLeast(low) = 5
+let load: Int where AtLeast(low) = 5
 set low = 50
 // still checked against the first `low`, so 10 passes when `low` started below 10
-set score = 10
+set load = 10
 ```

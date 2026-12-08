@@ -4,16 +4,16 @@ A translation is the anti-corruption layer. It maps one context's term to anothe
 
 ## Writing one
 
-A translation is written like a [function](19-functions.md): it takes the other context's term and gives back your own. Here Inventory turns Dungeon's treasure into one of its own items.
+A translation is written like a [function](19-functions.md): it takes the other context's term and gives back your own. Here Billing turns Shipping's consignment into one of its own charges.
 
 ```croft
-// in context Inventory
-translation TreasureToItem(treasure: Dungeon.Treasure): Item =
-    match treasure.kind {
-        Coins(count) -> Item.Gold(amount: count)
-        Flask -> Item.Potion(heal: 20)
-        Key(door) -> Item.Key(door: door)
+// in context Billing
+translation ConsignmentToCharge(consignment: Shipping.Consignment): Charge =
+    match consignment.goods {
+        General(count) -> Charge.Freight(containers: count)
+        Reefer -> Charge.Power(days: 20)
+        Hazardous(class) -> Charge.Surcharge(class: class)
     }
 ```
 
-Dungeon still talks about treasure and Inventory still talks about items. Only the translation needs to know both.
+Shipping still talks about consignments and Billing still talks about charges. Only the translation needs to know both.

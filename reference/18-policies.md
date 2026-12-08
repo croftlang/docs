@@ -7,20 +7,20 @@ A policy reacts to an [event](11-events.md) by issuing a [command](14-commands.m
 `when` names the event. Inside, `event` is the event that happened, and `event.source` is the identity of the aggregate that raised it.
 
 ```croft
-policy DropLootOnDefeat when Room.EnemyDefeated {
-    issue DropTreasure(at: event.at) on Room(event.source)
+policy RecordEmptyOnUnload when Voyage.ContainerEmptied {
+    issue RecordEmpty(at: event.at) on Voyage(event.source)
 }
 ```
 
 ## Reacting in another context
 
-From another context, the event's name starts with the context it comes from. Here the Scoring context gives points whenever an enemy in the Dungeon is defeated.
+From another context, the event's name starts with the context it comes from. Here the Billing context adds a charge whenever a container in Shipping is emptied.
 
 ```croft
-// in context Scoring
-policy ScoreOnDefeat when Dungeon.Room.EnemyDefeated {
-    issue AddPoints(amount: 100) on Scoreboard(MAIN_SCOREBOARD)
+// in context Billing
+policy ChargeOnEmptied when Shipping.Voyage.ContainerEmptied {
+    issue AddCharge(amount: 100) on Invoice(MAIN_INVOICE)
 }
 ```
 
-The Dungeon has to [export](02-contexts.md) `Room.EnemyDefeated` for Scoring to see it. Apart from that, the Dungeon doesn't know Scoring exists, which is rather the point.
+Shipping has to [export](02-contexts.md) `Voyage.ContainerEmptied` for Billing to see it. Apart from that, Shipping doesn't know Billing exists, which is rather the point.

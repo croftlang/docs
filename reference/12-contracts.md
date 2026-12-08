@@ -9,15 +9,15 @@ A contract sits in braces between the signature and `=`. Its [constraints](09-co
 Constraints on a parameter and on the result, inline:
 
 ```croft
-fn heal(amount: Int where Range(1, 50)): Int where Range(0, 100) = ...
+fn hire(sailors: Int where Range(1, 10)): Int where Range(1, 40) = ...
 ```
 
 The same kind of constraints kept out of a long signature, in the contract:
 
 ```croft
-fn attack(damage: Int, target: Room.Enemy): Result<Room, Room.Error> {
-    damage where Range(1, 20)
-    target where Alive
+fn unload(weight_kg: Int, container: Voyage.Container): Result<Voyage, Voyage.Error> {
+    weight_kg where Range(1, 5000)
+    container where Loaded
 } = ...
 ```
 
@@ -71,19 +71,19 @@ aggregate Basket {
 `calls` lists the [ports](25-ports.md) a [service](27-services.md)'s operation touches, and it can touch no others. The body calls each port by the name `calls` gives it.
 
 ```croft
-// in a service, called as `Screen.clear()` and `Rooms.find(id)`
-fn play_turn(room_id: RoomId, pressed: Option<Key>): Result<Unit, GameError> {
-    calls { Screen, Rooms }
+// in a service, called as `Display.clear()` and `Voyages.find(id)`
+fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
+    calls { Display, Voyages }
 } = ...
 ```
 
 Like `import`, `calls` can bring a port in from another context and give it an alias with `as`.
 
 ```croft
-// in a service, called as `keys.pressed()`
-fn read_key(): Option<Key> {
-    calls { Keyboard as keys } from Dungeon
-} = keys.pressed()
+// in a service, called as `radio.next_report()`
+fn read_report(): Option<PositionReport> {
+    calls { Radio as radio } from Shipping
+} = radio.next_report()
 ```
 
 The difference is that `import` only brings in names, while `calls` also lets the body call them.

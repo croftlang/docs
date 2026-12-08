@@ -22,9 +22,9 @@ StorageError and Storage are built in, and need no import.
 Written with no body, a repository has a find and a save.
 
 ```croft
-repository Rooms for Room
-// gives: find(id: RoomId): Result<Room, Room.Error or StorageError>
-//        save(room: Room): Result<Unit, StorageError>
+repository Voyages for Voyage
+// gives: find(id: VoyageId): Result<Voyage, Voyage.Error or StorageError>
+//        save(voyage: Voyage): Result<Unit, StorageError>
 ```
 
 ## With its own operations
@@ -54,7 +54,7 @@ One broken while the program runs stops it with a message naming the operation, 
 
 ## Issuing commands through a repository
 
-Issuing a command on `Room(id)` loads and saves through the repository, so the repository needs a find that fails with NotFound, and a save. The no-body repository above has both.
+Issuing a command on `Voyage(id)` loads and saves through the repository, so the repository needs a find that fails with NotFound, and a save. The no-body repository above has both.
 
 To issue commands on `Cargo(id)`, Cargos would need a find that fails when nothing is kept. Its error includes the aggregate's NotFound and StorageError:
 
@@ -80,7 +80,7 @@ adapter PostgresCargos for Cargos {
 }
 ```
 
-Or croft.toml can bind the repository to an adapter for the built-in Storage port. Storage keeps the bytes the compiler makes from each aggregate, under a key such as `rooms12`.
+Or croft.toml can bind the repository to an adapter for the built-in Storage port. Storage keeps the bytes the compiler makes from each aggregate, under a key such as `voyag12`.
 
 ```croft
 port Storage {
@@ -130,9 +130,9 @@ Each target in the [project file](30-project-file.md) picks how each repository 
 ```toml
 [target.spectrum_48k.adapters]
 Files = "DivmmcFiles"
-Rooms = "FileStorage"      # rooms12.dat for room 12
+Voyages = "FileStorage"    # voyag12.dat for voyage 12
 
 [target.server.adapters]
-Rooms = "MemoryStorage"
+Voyages = "MemoryStorage"
 Cargos = "PostgresCargos"  # Storage has no awaiting_customs, so Cargos needs its own adapter
 ```

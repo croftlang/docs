@@ -7,21 +7,21 @@ A factory is the only way to make a new aggregate. Because every new aggregate c
 A factory is declared inside its aggregate. It takes named arguments, can have a [contract](12-contracts.md), and has a body that gives back the new aggregate. It can raise [events](11-events.md) with `emit`.
 
 ```croft
-aggregate Room {
-    id: RoomId
-    player: Player
-    enemies: List<Enemy> where Length(0, MAX_ENEMIES), each Alive
-    exit: Position
+aggregate Voyage {
+    id: VoyageId
+    vessel: Vessel
+    containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
+    destination: Position
 
-    invariant ExitClear or ExitBlocked
+    invariant DestinationCharted or DestinationUncharted
 
-    error ExitBlocked
-    event Opened { exit: Position }
+    error DestinationUncharted
+    event Planned { destination: Position }
 
-    // A new room starts with no enemies; its exit must be clear.
-    factory Open(id: RoomId, player: Player, exit: Position) = {
-        emit Opened { exit }
-        Room { id, player, enemies: [], exit }
+    // A new voyage starts with no containers; its destination must be on the chart.
+    factory Plan(id: VoyageId, vessel: Vessel, destination: Position) = {
+        emit Planned { destination }
+        Voyage { id, vessel, containers: [], destination }
     }
 }
 ```
@@ -34,8 +34,8 @@ A service's operations, policies and functions call a factory by the aggregate's
 
 ```croft
 // in a service's operation
-let room = Room.Open(id: FIRST_ROOM, player: player, exit: Position { x: 232, y: 168 })?
-rooms.save(room)?
+let voyage = Voyage.Plan(id: FIRST_VOYAGE, vessel: vessel, destination: Position { latitude: 60, longitude: 25 })?
+voyages.save(voyage)?
 ```
 
 Only the context that owns the aggregate calls its factories.
@@ -47,8 +47,8 @@ An aggregate written out with its fields is only allowed in two places: inside i
 Anywhere else, it is an error.
 
 ```croft
-let room = Room { ... }        // a new `Room` is made by its factory: `Room.Open`
-rooms.save(room with { ... })  // a `Room` changes by issuing one of its commands, not with `with`
+let voyage = Voyage { ... }        // a new `Voyage` is made by its factory: `Voyage.Plan`
+voyages.save(voyage with { ... })  // a `Voyage` changes by issuing one of its commands, not with `with`
 ```
 
-To change a room you already have, issue one of its [commands](14-commands.md).
+To change a voyage you already have, issue one of its [commands](14-commands.md).
