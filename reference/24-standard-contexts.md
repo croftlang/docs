@@ -394,6 +394,8 @@ A request takes up to 8 headers, which `CurlHttp` sends only to the origin you n
 
 A header fails the request with `Unreachable` before anything is sent if its name or value holds a carriage return, a line feed or a NUL, or if its name is empty or holds a colon.
 
+The response keeps up to 16 headers, with their names in lower case. A header the server sends more than once, such as `set-cookie`, is kept once with its values joined by `, ` in the order they came, the way `fetch` gives them. A header longer than the target's `strings_length` is left out, and so is a repeated value that won't fit beside the ones before it.
+
 ## Std.Random
 
 `between(low, high)` gives a whole number with both ends included.
