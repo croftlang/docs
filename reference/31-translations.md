@@ -9,11 +9,11 @@ A translation is written like a [function](19-functions.md): it takes the other 
 ```croft
 // in context Billing
 translation ConsignmentToCharge(consignment: Shipping.Consignment): Charge =
-    match consignment.goods {
-        General(count) -> Charge.Freight(containers: count)
-        Reefer -> Charge.Power(days: 20)
-        Hazardous(class) -> Charge.Surcharge(class: class)
-    }
+  match consignment.goods {
+    General(count) -> Charge.Freight(containers: count)
+    Reefer -> Charge.Power(days: 20)
+    Hazardous(class) -> Charge.Surcharge(class: class)
+  }
 ```
 
 Shipping still talks about consignments and Billing still talks about charges. Only the translation needs to know both.

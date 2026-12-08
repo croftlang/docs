@@ -8,7 +8,7 @@ A Croft program starts at its [domain](29-domain.md). This one prints a line thr
 
 ```croft
 domain Program {
-    calls { Console }
+  calls { Console }
 } = Console.print("Hello, World")
 ```
 
@@ -24,15 +24,15 @@ Real code lives in [contexts](02-contexts.md). Here the greeting moves into one,
 
 ```croft
 context Greeter {
-    export { greet }
+  export { greet }
 
-    fn greet(): String = "Hello, World"
+  fn greet(): String = "Hello, World"
 }
 
 domain Program {
-    contexts { Greeter }
-    import { greet } from Greeter
-    calls { Console }
+  contexts { Greeter }
+  import { greet } from Greeter
+  calls { Console }
 } = Console.print(greet()) // prints Hello, World
 ```
 

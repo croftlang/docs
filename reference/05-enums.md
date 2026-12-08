@@ -16,9 +16,9 @@ Variants can carry data, and each one can carry different data, or none. A varia
 
 ```croft
 enum Freight {
-    Bulk(tonnes: Int where Range(1, 999))
-    Mail
-    Boxed(container: ContainerId)
+  Bulk(tonnes: Int where Range(1, 999))
+  Mail
+  Boxed(container: ContainerId)
 }
 ```
 

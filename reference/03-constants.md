@@ -19,7 +19,7 @@ A constant can be used anywhere an expression can. That includes the arguments o
 
 ```croft
 value Position {
-    latitude: Int where Range(-MAX_LATITUDE, MAX_LATITUDE)
-    longitude: Int where Range(-MAX_LONGITUDE, MAX_LONGITUDE)
+  latitude: Int where Range(-MAX_LATITUDE, MAX_LATITUDE)
+  longitude: Int where Range(-MAX_LONGITUDE, MAX_LONGITUDE)
 }
 ```

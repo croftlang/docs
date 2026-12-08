@@ -8,18 +8,18 @@ This one has a single operation. It applies one position report to the voyage, s
 
 ```croft
 service Navigation {
-    // Applies one position report to the voyage, saves it and marks the vessel.
-    fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
-        calls { Display, Voyages }
-    } = {
-        let voyage = Voyages.find(voyage_id)?
-        let moved = match report {
-            Some(received) -> issue Steer(direction: received.heading) on voyage?
-            None -> voyage
-        }
-        Voyages.save(moved)?
-        Display.mark(moved.vessel.position)
+  // Applies one position report to the voyage, saves it and marks the vessel.
+  fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
+    calls { Display, Voyages }
+  } = {
+    let voyage = Voyages.find(voyage_id)?
+    let moved = match report {
+      Some(received) -> issue Steer(direction: received.heading) on voyage?
+      None -> voyage
     }
+    Voyages.save(moved)?
+    Display.mark(moved.vessel.position)
+  }
 }
 ```
 
@@ -43,13 +43,13 @@ When most of a service's operations call the same ports, list them once, before 
 
 ```croft
 service Navigation {
-    calls { Display, Voyages }
+  calls { Display, Voyages }
 
-    fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
+  fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
 
-    fn clear_chart() {
-        calls { Display }
-    } = Display.clear()
+  fn clear_chart() {
+    calls { Display }
+  } = Display.clear()
 }
 ```
 
@@ -57,7 +57,7 @@ An operation that lists its own `calls` can only narrow them. Listing a port the
 
 ```croft
 fn greet() {
-    calls { Console }   // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
+  calls { Console }   // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
 } = Console.print("hello")
 ```
 
@@ -67,11 +67,11 @@ fn greet() {
 
 ```croft
 service Navigation {
-    calls { Console }
+  calls { Console }
 
-    fn start() = describe("Fog in the Channel.")
+  fn start() = describe("Fog in the Channel.")
 
-    fn private describe(text: String) = Console.print(text)
+  fn private describe(text: String) = Console.print(text)
 }
 ```
 
@@ -83,13 +83,13 @@ An operation's `calls` say every port it can reach. So one that calls another op
 
 ```croft
 service Navigation {
-    fn start() {
-        calls { Voyages }
-    } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
+  fn start() {
+    calls { Voyages }
+  } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
 
-    fn private describe(id: VoyageId) {
-        calls { Console }
-    } = Console.print("Fog in the Channel.")
+  fn private describe(id: VoyageId) {
+    calls { Console }
+  } = Console.print("Fog in the Channel.")
 }
 ```
 

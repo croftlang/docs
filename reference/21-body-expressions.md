@@ -16,7 +16,7 @@ There is no `else`. An `if` is a guard: when its condition holds, it returns its
 
 ```croft
 if weight_kg == 0 {
-    Empty
+  Empty
 }
 
 Aboard
@@ -30,9 +30,9 @@ A guard whose block only takes steps, such as `set`, `emit` or a port call, runs
 
 ```croft
 match kind {
-    Bulk(tonnes) -> tonnes * 10
-    Mail -> 50
-    Boxed(container) -> 80
+  Bulk(tonnes) -> tonnes * 10
+  Mail -> 50
+  Boxed(container) -> 80
 }
 ```
 
@@ -40,8 +40,8 @@ A last arm of `_` handles every variant the arms above it don't.
 
 ```croft
 match kind {
-    Bulk(tonnes) -> tonnes
-    _ -> 0          // every variant not handled above
+  Bulk(tonnes) -> tonnes
+  _ -> 0          // every variant not handled above
 }
 ```
 
@@ -49,11 +49,11 @@ Inside a variant's brackets, a plain name binds that field, and a pattern matche
 
 ```croft
 match found {
-    Some(Ok(Bulk(tonnes))) -> tonnes    // bulk freight, found without trouble
-    Some(Ok(other)) -> 1                // any other freight
-    Some(Err(NotFound)) -> 0            // one error, by name
-    Some(Err(error)) -> -1              // every other error
-    None -> 0
+  Some(Ok(Bulk(tonnes))) -> tonnes    // bulk freight, found without trouble
+  Some(Ok(other)) -> 1                // any other freight
+  Some(Err(NotFound)) -> 0            // one error, by name
+  Some(Err(error)) -> -1              // every other error
+  None -> 0
 }
 ```
 

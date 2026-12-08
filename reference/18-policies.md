@@ -8,7 +8,7 @@ A policy reacts to an [event](11-events.md) by issuing a [command](14-commands.m
 
 ```croft
 policy RecordEmptyOnUnload when Voyage.ContainerEmptied {
-    issue RecordEmpty(at: event.at) on Voyage(event.source)
+  issue RecordEmpty(at: event.at) on Voyage(event.source)
 }
 ```
 
@@ -19,7 +19,7 @@ From another context, the event's name starts with the context it comes from. He
 ```croft
 // in context Billing
 policy ChargeOnEmptied when Shipping.Voyage.ContainerEmptied {
-    issue AddCharge(amount: 100) on Invoice(MAIN_INVOICE)
+  issue AddCharge(amount: 100) on Invoice(MAIN_INVOICE)
 }
 ```
 

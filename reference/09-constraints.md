@@ -14,7 +14,7 @@ Constraints can call each other. Pass the value being checked as the first argum
 
 ```croft
 constraint OnChart(position: Position) =
-    Range(position.latitude, -80, 80) && Range(position.longitude, -180, 180)
+  Range(position.latitude, -80, 80) && Range(position.longitude, -180, 180)
 ```
 
 Constraints can also be [generic](08-generics.md), as the built-in `Length` below is.
@@ -89,10 +89,10 @@ A constraint can relate the fields of a whole [value](06-values.md). Inside the 
 constraint Ordered(span: Span) = span.low <= span.high
 
 value Span {
-    low: Int
-    high: Int
+  low: Int
+  high: Int
 
-    invariant Ordered
+  invariant Ordered
 }
 ```
 
@@ -102,7 +102,7 @@ A constraint can relate the fields of a whole aggregate too. Inside the aggregat
 constraint DestinationCharted(voyage: Voyage) = OnChart(voyage.destination)
 
 aggregate Voyage {
-    invariant DestinationCharted or DestinationUncharted
+  invariant DestinationCharted or DestinationUncharted
 }
 ```
 

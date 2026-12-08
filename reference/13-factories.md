@@ -8,21 +8,21 @@ A factory is declared inside its aggregate. It takes named arguments, can have a
 
 ```croft
 aggregate Voyage {
-    id: VoyageId
-    vessel: Vessel
-    containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
-    destination: Position
+  id: VoyageId
+  vessel: Vessel
+  containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
+  destination: Position
 
-    invariant DestinationCharted or DestinationUncharted
+  invariant DestinationCharted or DestinationUncharted
 
-    error DestinationUncharted
-    event Planned { destination: Position }
+  error DestinationUncharted
+  event Planned { destination: Position }
 
-    // A new voyage starts with no containers; its destination must be on the chart.
-    factory Plan(id: VoyageId, vessel: Vessel, destination: Position) = {
-        emit Planned { destination }
-        Voyage { id, vessel, containers: [], destination }
-    }
+  // A new voyage starts with no containers; its destination must be on the chart.
+  factory Plan(id: VoyageId, vessel: Vessel, destination: Position) = {
+    emit Planned { destination }
+    Voyage { id, vessel, containers: [], destination }
+  }
 }
 ```
 

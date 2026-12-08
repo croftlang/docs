@@ -15,15 +15,15 @@ A domain body that tries gets this error:
 ```croft
 // Handles report after report until the radio signs off or a report fails.
 fn listen(): Result<Unit, ShippingError> {
-    calls { Radio }
+  calls { Radio }
 } = {
-    let voyage_id = FIRST_VOYAGE
-    loop {
-        if Radio.signed_off() {
-            break
-        }
-        set voyage_id = Reports.apply(voyage_id, Radio.next_report())?
+  let voyage_id = FIRST_VOYAGE
+  loop {
+    if Radio.signed_off() {
+      break
     }
+    set voyage_id = Reports.apply(voyage_id, Radio.next_report())?
+  }
 }
 ```
 
@@ -36,7 +36,7 @@ A counted loop runs once for each value its counter's constraints allow, in orde
 ```croft
 // runs 24 times: bays 0 to 23
 loop (let bay where Range(0, 23)) {
-    Console.print("Bay " + bay.to_string())
+  Console.print("Bay " + bay.to_string())
 }
 ```
 
@@ -48,7 +48,7 @@ A `let` list or map that `set` changes must say with a `Length` how many items i
 // room for 200 items, one for each turn of the loop
 let squares: List<Int> where Length(0, 200) = []
 loop (let n where Range(1, 200)) {
-    set squares = squares.add(n * n)
+  set squares = squares.add(n * n)
 }
 ```
 
@@ -66,7 +66,7 @@ The `let` keeps its constraints whatever `set` gives it. A value known when the 
 // doesn't compile: this loop runs 200 times and adds to `few` each time
 let few: List<Int> where Length(0, 100) = []
 loop (let n where Range(1, 200)) {
-    set few = few.add(n)
+  set few = few.add(n)
 }
 ```
 
