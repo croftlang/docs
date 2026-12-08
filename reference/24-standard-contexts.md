@@ -378,11 +378,13 @@ The body holds at most the target's `bytes_length`. A longer one fails with `Too
 
 ### What CurlHttp does
 
-`CurlHttp` speaks only http and https, redirects included. It follows at most 10 redirects and gives the last answer's status, headers and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect.
+`CurlHttp` speaks only http and https, redirects included. It follows at most 10 redirects (301, 302, 303, 307 and 308) and gives the last answer's status, headers and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect.
 
 Each request takes a URL of up to 1024 characters. The URL is borrowed for the call, so no other string is made as long.
 
-A request takes up to 8 headers, which `CurlHttp` sends with every redirect. It leaves out `Authorization` and `Cookie` when a redirect leads to another host.
+A redirect changes the method the way browsers do. A 303 turns any request into a `get`, and a 301 or 302 turns a `post` into one, each leaving the body behind. A 307 or 308 keeps the method and the body.
+
+A request takes up to 8 headers, which `CurlHttp` sends only to the origin you named. Once a redirect leads to another scheme, host or port, none of them are sent again, even if a later redirect comes back.
 
 A header fails the request with `Unreachable` before anything is sent if its name or value holds a carriage return, a line feed or a NUL, or if its name is empty or holds a colon.
 
