@@ -79,7 +79,7 @@ When the compiler works out a value to check a [constraint](09-constraints.md), 
 
 ## Strings and numbers
 
-`length` is how many characters a string has.
+`length` is how many bytes a string has. Text is UTF-8, so a letter outside ASCII counts 2 to 4: `"café".length` is 5.
 
 ```croft
 name.length
