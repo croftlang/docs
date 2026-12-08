@@ -63,7 +63,7 @@ Given a single file, as in `croft run main.croft`, they use the croft.toml in th
 
 Every target checks, while the program runs, the [constraints](09-constraints.md) without `or` that the compiler could not work out. When one is broken, the program stops with a message.
 
-`checks = false` turns that off for a target, saving the code and time the checks take on a small machine. A broken rule then goes unnoticed, a number too big for its `Range` is cut down to fit, arithmetic past 32 bits wraps around, and dividing by zero gives 0.
+`checks = false` turns that off for a target, saving the code and time the checks take on a small machine. A broken rule then goes unnoticed, a number too big for its `Range` is cut down to fit, arithmetic past 32 bits wraps around, a shift keeps only the lowest 5 bits of its amount, and dividing by zero gives 0.
 
 ```toml
 # The same program, measured and trusted, without its runtime checks.
