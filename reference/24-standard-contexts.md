@@ -350,6 +350,8 @@ Files.copy("logo.png", "site/logo.png")?
 Files.rename("notes.txt", "site/notes.txt")?
 ```
 
+StdioFiles' `write` never leaves half a file. It writes the new bytes beside the old file first, under the same name with its last character changed to `~` (`notes.tx~` for `notes.txt`, or `!` when the name already ends in `~`), then renames that over the old one. If the write fails part way, say the disk is full, you've still got the old file as it was. FileStorage saves through `write`, so a failed save keeps the aggregate saved before it.
+
 ## Std.Http
 
 The `Http` port has four operations. Each gives back a `Response { status, headers, body }` or an `HttpError`.
