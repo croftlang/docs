@@ -358,7 +358,7 @@ On Linux, macOS and other Unix-like machines, `write` won't touch a file that's 
 
 ## Std.Http
 
-The `Http` port has four operations. Each gives back a `Response { status, headers, body }` or an `HttpError`.
+The `Http` port has four operations. Each gives back a `Response { status, headers, cookies, body }` or an `HttpError`.
 
 ```croft
 // get(url, headers)   post(url, headers, body)   put(url, headers, body)   delete(url, headers)
@@ -384,7 +384,7 @@ The body holds at most the target's `bytes_length`. A longer one fails with `Too
 
 ### What CurlHttp does
 
-`CurlHttp` speaks only http and https, redirects included. It follows at most 10 redirects (301, 302, 303, 307 and 308) and gives the last answer's status, headers and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect.
+`CurlHttp` speaks only http and https, redirects included. It follows at most 10 redirects (301, 302, 303, 307 and 308) and gives the last answer's status, headers, cookies and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect.
 
 Each request takes a URL of up to 1024 characters. The URL is borrowed for the call, so no other string is made as long.
 
@@ -395,6 +395,13 @@ A request takes up to 8 headers, which `CurlHttp` sends only to the origin you n
 A header fails the request with `Unreachable` before anything is sent if its name or value holds a carriage return, a line feed or a NUL, or if its name is empty or holds a colon.
 
 The response keeps up to 16 headers, with their names in lower case. A header the server sends more than once, such as `set-cookie`, is kept once with its values joined by `, ` in the order they came, the way `fetch` gives them. A header longer than the target's `strings_length` is left out, and so is a repeated value that won't fit beside the ones before it.
+
+`cookies` keeps each `set-cookie` value on its own, in the order they came, the way `fetch`'s `getSetCookie` gives them. It holds up to 8, and leaves out any longer than `strings_length`, as `headers` does.
+
+```croft
+let response = Http.get("https://example.com/session", [:])?
+let session = response.cookies.first.unwrap_or("")
+```
 
 ## Std.Random
 
