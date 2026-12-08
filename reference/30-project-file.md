@@ -35,6 +35,8 @@ Files = "DivmmcFiles"
 Voyages = "FileStorage"
 ```
 
+The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name. A native C file's name follows the same rule, with `.` allowed too.
+
 A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters and can't be private.
 
 ```toml
