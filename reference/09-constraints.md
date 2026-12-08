@@ -42,6 +42,12 @@ constraint Length(items: String or List<T>, low: Int, high: Int) = items.length 
 
 A string, `Bytes`, list, map or set holds at most 65535, so a `Length` can't ask for more: `Length(0, 70000)` is an error.
 
+`Range` also limits a `Float` or a `Decimal`, with bounds of its own type or whole numbers:
+
+```croft
+draft: Float where Range(0.5, 21.5)
+```
+
 ## Where constraints go
 
 A constraint attaches to a field, a parameter, a `let`, each item of a list, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
