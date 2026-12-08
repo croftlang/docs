@@ -164,7 +164,7 @@ cc = "docker run --rm -v \"$PWD\":/src -w /src z88dk/z88dk zcc +zx -compiler=sdc
 
 Without `cc`, the code isn't measured, and static data counts only the generated C's own variables, so the total is less than the program needs.
 
-The deepest stack follows the chain of calls from `main` whose variables add up to the most. It doesn't count return addresses, so leave a little room. If a function calls itself, directly or through others, the stack has no limit, and `croft size` says which calls go round.
+The deepest stack follows the chain of calls from `main` whose variables add up to the most. It doesn't count return addresses, so leave a little room. If a function calls itself, directly or through others, the stack has no limit, and `croft size` says which calls go round. No memory is enough for that, so on a target with `memory` it fails too: write those calls as a loop instead.
 
 ## Native C files
 
