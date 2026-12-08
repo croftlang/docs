@@ -33,10 +33,10 @@ A repository can declare its own operations instead.
 
 ```croft
 repository Cargos for Cargo {
-    fn find(id: CargoId): Result<Option<Cargo>, StorageError>
-    fn awaiting_customs(): Result<List<Cargo>, StorageError>
-    fn save(cargo: Cargo): Result<Unit, StorageError>
-    fn remove(id: CargoId): Result<Unit, StorageError>
+  fn find(id: CargoId): Result<Option<Cargo>, StorageError>
+  fn awaiting_customs(): Result<List<Cargo>, StorageError>
+  fn save(cargo: Cargo): Result<Unit, StorageError>
+  fn remove(id: CargoId): Result<Unit, StorageError>
 }
 ```
 
@@ -46,7 +46,7 @@ An operation's parameters can have [constraints](09-constraints.md), as a port's
 
 ```croft
 repository Beds for Bed {
-    fn save(bed: Bed where Made): Result<Unit, StorageError>
+  fn save(bed: Bed where Made): Result<Unit, StorageError>
 }
 ```
 
@@ -60,8 +60,8 @@ To issue commands on `Cargo(id)`, Cargos would need a find that fails when nothi
 
 ```croft
 enum Lookup {
-    include Cargo.NotFound
-    include StorageError
+  include Cargo.NotFound
+  include StorageError
 }
 // fn load(id: CargoId): Result<Cargo, Lookup>
 ```
@@ -73,10 +73,10 @@ An [adapter](28-adapters.md) written for the repository keeps aggregates its own
 ```croft
 // how cargos are kept, written for the repository
 adapter PostgresCargos for Cargos {
-    fn find(id) = native pg_find_cargo(id)
-    fn awaiting_customs() = native pg_cargos_awaiting_customs()
-    fn save(cargo) = native pg_save_cargo(cargo)
-    fn remove(id) = native pg_remove_cargo(id)
+  fn find(id) = native pg_find_cargo(id)
+  fn awaiting_customs() = native pg_cargos_awaiting_customs()
+  fn save(cargo) = native pg_save_cargo(cargo)
+  fn remove(id) = native pg_remove_cargo(id)
 }
 ```
 
@@ -84,9 +84,9 @@ Or croft.toml can bind the repository to an adapter for the built-in Storage por
 
 ```croft
 port Storage {
-    fn load(key: String where Length(1, 8)): Result<Option<Bytes>, StorageError>
-    fn save(key: String where Length(1, 8), data: Bytes): Result<Unit, StorageError>
-    fn remove(key: String where Length(1, 8)): Result<Unit, StorageError>
+  fn load(key: String where Length(1, 8)): Result<Option<Bytes>, StorageError>
+  fn save(key: String where Length(1, 8), data: Bytes): Result<Unit, StorageError>
+  fn remove(key: String where Length(1, 8)): Result<Unit, StorageError>
 }
 ```
 
@@ -95,9 +95,9 @@ The Storage adapter can be MemoryStorage, which is the default, FileStorage, or 
 ```croft
 // where the bytes live
 adapter RedisStorage for Storage {
-    fn load(key) = native redis_get(key)
-    fn save(key, data) = native redis_set(key, data)
-    fn remove(key) = native redis_del(key)
+  fn load(key) = native redis_get(key)
+  fn save(key, data) = native redis_set(key, data)
+  fn remove(key) = native redis_del(key)
 }
 ```
 

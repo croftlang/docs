@@ -12,11 +12,11 @@ A function that doesn't always have an answer gives back an `Option`. Wrap the a
 
 ```croft
 fn voyage_after(kind: HandlingType, voyage: VoyageNumber): Option<VoyageNumber> = {
-    if kind == Load {
-        Some(voyage)
-    }
+  if kind == Load {
+    Some(voyage)
+  }
 
-    None
+  None
 }
 ```
 
@@ -45,8 +45,8 @@ fn first_port(legs: List<Leg>): UnLocode = legs.first.load_at
 
 ```croft
 fn transport_text(delivery: Delivery): String = match delivery.last_location {
-    Some(location) -> "In port at " + location.value
-    None -> "Not received"
+  Some(location) -> "In port at " + location.value
+  None -> "Not received"
 }
 ```
 
@@ -60,14 +60,14 @@ fn first_port(itinerary: Itinerary): Option<UnLocode> = itinerary.legs.first.map
 
 ```croft
 fn voyage_text(delivery: Delivery): String =
-    delivery.current_voyage.map(voyage -> voyage.value).unwrap_or("Not on a voyage")
+  delivery.current_voyage.map(voyage -> voyage.value).unwrap_or("Not on a voyage")
 ```
 
 `is_some` and `is_none` just ask which one it is.
 
 ```croft
 if delivery.current_voyage.is_none {
-    "Waiting in port"
+  "Waiting in port"
 }
 ```
 
@@ -92,9 +92,9 @@ A field that doesn't always have a value is an option too. A cargo has no locati
 
 ```croft
 value Delivery {
-    last_location: Option<UnLocode>
-    current_voyage: Option<VoyageNumber>
-    misdirected: Bool
+  last_location: Option<UnLocode>
+  current_voyage: Option<VoyageNumber>
+  misdirected: Bool
 }
 ```
 

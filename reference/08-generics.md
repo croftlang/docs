@@ -8,8 +8,8 @@ Type parameters are single capital letters, in angle brackets after the name.
 
 ```croft
 value Pair<A, B> {
-    first: A
-    second: B
+  first: A
+  second: B
 }
 ```
 

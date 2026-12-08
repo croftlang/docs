@@ -318,13 +318,13 @@ The `Files` port has `read`, `read_part`, `size`, `write`, `append`, `exists`, `
 
 ```croft
 service Notes {
-    fn keep(): Result<Unit, FileError> {
-        calls { Files }
-    } = {
-        Files.write("notes.txt", "first line".to_bytes())?
-        let data = Files.read("notes.txt", 4096)?
-        ...
-    }
+  fn keep(): Result<Unit, FileError> {
+    calls { Files }
+  } = {
+    Files.write("notes.txt", "first line".to_bytes())?
+    let data = Files.read("notes.txt", 4096)?
+    ...
+  }
 }
 ```
 
@@ -364,13 +364,13 @@ Instead of an `import`, a service can bring the port in with `calls ... from`. H
 import { Response, HttpError } from Std.Http
 
 service Manifests {
-    fn upload(manifest: Bytes): Result<Unit, HttpError> {
-        calls { Http } from Std.Http
-    } = {
-        let response = Http.post("https://example.com/manifests", ["Content-Type": "application/octet-stream"], manifest)?
-        let list = Http.get("https://example.com/manifests", [:])?   // no headers
-        ...
-    }
+  fn upload(manifest: Bytes): Result<Unit, HttpError> {
+    calls { Http } from Std.Http
+  } = {
+    let response = Http.post("https://example.com/manifests", ["Content-Type": "application/octet-stream"], manifest)?
+    let list = Http.get("https://example.com/manifests", [:])?   // no headers
+    ...
+  }
 }
 ```
 
@@ -394,10 +394,10 @@ A header fails the request with `Unreachable` before anything is sent if its nam
 import { Random } from Std.Random
 
 service Inspections {
-    // The bay a customs officer checks next.
-    fn pick_bay(): Int {
-        calls { Random }
-    } = Random.between(1, 24)   // `Random.between(24, 1)` doesn't compile: it breaks `low <= high`
+  // The bay a customs officer checks next.
+  fn pick_bay(): Int {
+    calls { Random }
+  } = Random.between(1, 24)   // `Random.between(24, 1)` doesn't compile: it breaks `low <= high`
 }
 ```
 
@@ -415,13 +415,13 @@ The clock gives today's date and the time now.
 
 ```croft
 service Loans {
-    fn due(): Int {
-        calls { Clock }
-    } = {
-        let today = Clock.today()   // Date { year: 2026, month: 11, day: 27 }
-        let now = Clock.now()       // Time { hour: 9, minute: 30, second: 0 }
-        ...
-    }
+  fn due(): Int {
+    calls { Clock }
+  } = {
+    let today = Clock.today()   // Date { year: 2026, month: 11, day: 27 }
+    let now = Clock.now()       // Time { hour: 9, minute: 30, second: 0 }
+    ...
+  }
 }
 ```
 
@@ -456,6 +456,6 @@ constraint LeapYear(year: Int) = is_leap_year(year)
 
 // 29 February, which only comes round in a leap year
 value LeapDay {
-    year: Int where LeapYear   // a `LeapDay` given 2025 for `year` doesn't compile: it breaks `LeapYear`
+  year: Int where LeapYear   // a `LeapDay` given 2025 for `year` doesn't compile: it breaks `LeapYear`
 }
 ```

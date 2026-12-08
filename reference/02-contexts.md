@@ -9,12 +9,12 @@ A context exports the terms other contexts may import.
 ```croft
 // A ship on one voyage, and the containers it carries.
 context Shipping {
-    export {
-        VoyageId,
-        ContainerId,
-        Position,
-        Voyage.ContainerEmptied
-    }
+  export {
+    VoyageId,
+    ContainerId,
+    Position,
+    Voyage.ContainerEmptied
+  }
 }
 ```
 
@@ -22,10 +22,10 @@ Another context imports only what it needs, with `import { ... } from`. When ano
 
 ```croft
 context Billing {
-    import {
-        ContainerId,
-        Voyage.ContainerEmptied as ContainerEmptied
-    } from Shipping
+  import {
+    ContainerId,
+    Voyage.ContainerEmptied as ContainerEmptied
+  } from Shipping
 }
 ```
 
@@ -35,11 +35,11 @@ An alias can be in any case, and is used just like the term's own name. Here `Pa
 
 ```croft
 context Reading {
-    import { Parser as parser } from Parsing
+  import { Parser as parser } from Parsing
 
-    service Counts {
-        fn letters(): Int = parser.count("abc")
-    }
+  service Counts {
+    fn letters(): Int = parser.count("abc")
+  }
 }
 ```
 
@@ -57,7 +57,7 @@ context Shipping
 aggregate Voyage
 
 command Steer(direction: Direction) = {
-    ...
+  ...
 }
 ```
 

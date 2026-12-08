@@ -9,18 +9,18 @@ A command is declared inside its aggregate. It can have a [contract](12-contract
 ```croft
 // Unloads part of one container, and takes it off the ship once it's empty.
 command Unload(container_id: ContainerId, weight_kg: Int where Range(1, 5000)) {
-    containers.contains(container_id) or ContainerMissing { container_id }
+  containers.contains(container_id) or ContainerMissing { container_id }
 } = {
-    let container = containers.get(container_id)
-    let remaining_kg = max(0, container.weight_kg - weight_kg)
-    emit ContainerUnloaded { container_id, remaining_kg }
-    if remaining_kg == 0 {
-        set containers = containers.remove(container_id)
-        emit ContainerEmptied { container_id, at: vessel.position }
-    }
-    if remaining_kg > 0 {
-        set containers = containers.replace(container with { weight_kg: remaining_kg })
-    }
+  let container = containers.get(container_id)
+  let remaining_kg = max(0, container.weight_kg - weight_kg)
+  emit ContainerUnloaded { container_id, remaining_kg }
+  if remaining_kg == 0 {
+    set containers = containers.remove(container_id)
+    emit ContainerEmptied { container_id, at: vessel.position }
+  }
+  if remaining_kg > 0 {
+    set containers = containers.replace(container with { weight_kg: remaining_kg })
+  }
 }
 ```
 

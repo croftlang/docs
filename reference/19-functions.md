@@ -9,7 +9,7 @@ A comment directly above a function documents it. A return type can carry `where
 ```croft
 // Distance between two positions in whole degrees, counted along the grid.
 fn distance(start: Position, end: Position): Int where Range(0, 540) =
-    abs(start.latitude - end.latitude) + abs(start.longitude - end.longitude)
+  abs(start.latitude - end.latitude) + abs(start.longitude - end.longitude)
 ```
 
 With no return type, a function gives back `Unit`.
@@ -21,8 +21,8 @@ A body can be one expression spread over several lines. This one gives back the 
 ```croft
 // The vessel closest to a position, or none if there are no vessels.
 fn nearest_vessel(start: Position, vessels: List<Voyage.Vessel>): Option<VesselId> = vessels
-    .min_by(v -> distance(start, v.position))
-    .map(v -> v.id)
+  .min_by(v -> distance(start, v.position))
+  .map(v -> v.id)
 ```
 
 ## With a contract
@@ -31,6 +31,6 @@ The contract goes in braces between the signature and the `=`. This one says wha
 
 ```croft
 fn average(numbers: List<Int>): Int {
-    !numbers.is_empty
+  !numbers.is_empty
 } = numbers.sum(n -> n) / numbers.length
 ```

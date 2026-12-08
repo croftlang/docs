@@ -8,21 +8,21 @@ An aggregate's own fields form the root. An entity is declared inside the aggreg
 
 ```croft
 aggregate Voyage {
-    id: VoyageId
-    vessel: Vessel
-    containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
-    destination: Position
+  id: VoyageId
+  vessel: Vessel
+  containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
+  destination: Position
 
-    entity Vessel {
-        id: VesselId
-        position: Position
-        crew: Int where Range(1, 40) = 12
-    }
+  entity Vessel {
+    id: VesselId
+    position: Position
+    crew: Int where Range(1, 40) = 12
+  }
 
-    entity Container {
-        id: ContainerId
-        weight_kg: Int where Range(0, MAX_WEIGHT_KG)
-    }
+  entity Container {
+    id: ContainerId
+    weight_kg: Int where Range(0, MAX_WEIGHT_KG)
+  }
 }
 ```
 
@@ -38,12 +38,12 @@ Each invariant names the error it fails with. If a [command](14-commands.md) wou
 
 ```croft
 aggregate Voyage {
-    invariant DestinationCharted or DestinationUncharted
-    invariant ContainersApart or ContainersOverlap
+  invariant DestinationCharted or DestinationUncharted
+  invariant ContainersApart or ContainersOverlap
 
-    error NotFound
-    error ContainerMissing
-    error DestinationUncharted
-    error ContainersOverlap
+  error NotFound
+  error ContainerMissing
+  error DestinationUncharted
+  error ContainersOverlap
 }
 ```

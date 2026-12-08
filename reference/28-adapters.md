@@ -9,17 +9,17 @@ An adapter is a declaration, not a body: its fields and operations go straight i
 ```croft
 // platform/spectrum.croft
 context Platform {
-    import { Display, Radio } from Shipping
+  import { Display, Radio } from Shipping
 
-    adapter SpectrumDisplay for Display {
-        fn clear() = native zx_cls()
-        fn mark(position) = native chart_mark(position.latitude, position.longitude)
-        fn show(text, row) = native zx_print_at(row, 0, text)
-    }
+  adapter SpectrumDisplay for Display {
+    fn clear() = native zx_cls()
+    fn mark(position) = native chart_mark(position.latitude, position.longitude)
+    fn show(text, row) = native zx_print_at(row, 0, text)
+  }
 
-    adapter SpectrumRadio for Radio {
-        fn next_report() = native read_report()
-    }
+  adapter SpectrumRadio for Radio {
+    fn next_report() = native read_report()
+  }
 }
 ```
 
@@ -56,17 +56,17 @@ This one is written in Croft, for tests. It hands out a fixed list of position r
 
 ```croft
 adapter ScriptedRadio for Radio {
-    reports: List<PositionReport> where Length(0, 8) = [
-        PositionReport { voyage_id: 12, position: Position { latitude: 51, longitude: 1 }, heading: Direction.East },
-        PositionReport { voyage_id: 12, position: Position { latitude: 52, longitude: 3 }, heading: Direction.North }
-    ]
+  reports: List<PositionReport> where Length(0, 8) = [
+    PositionReport { voyage_id: 12, position: Position { latitude: 51, longitude: 1 }, heading: Direction.East },
+    PositionReport { voyage_id: 12, position: Position { latitude: 52, longitude: 3 }, heading: Direction.North }
+  ]
 
-    fn next_report() = match reports.first {
-        Some(next) -> {
-            set reports = reports.drop(1)
-            Some(next)
-        }
-        None -> None
+  fn next_report() = match reports.first {
+    Some(next) -> {
+      set reports = reports.drop(1)
+      Some(next)
     }
+    None -> None
+  }
 }
 ```

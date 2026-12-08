@@ -8,8 +8,8 @@ Values can be declared at context level and shared.
 
 ```croft
 value Position {
-    latitude: Int where Range(-90, 90)
-    longitude: Int where Range(-180, 180)
+  latitude: Int where Range(-90, 90)
+  longitude: Int where Range(-180, 180)
 }
 ```
 
@@ -17,8 +17,8 @@ A value's fields can be other values and enums.
 
 ```croft
 value Sighting {
-    kind: Hazard
-    at: Position
+  kind: Hazard
+  at: Position
 }
 ```
 
@@ -36,9 +36,9 @@ A field can have a starting value, written after its type and constraints. A val
 
 ```croft
 value Sighting {
-    kind: Hazard
-    at: Position
-    reported: Bool = false
+  kind: Hazard
+  at: Position
+  reported: Bool = false
 }
 
 let iceberg = Sighting { kind: Iceberg, at: start }    // reported is false
@@ -48,8 +48,8 @@ A starting value is worked out on its own, so it can name constants and variants
 
 ```croft
 value Crew {
-    // error: `Crew` starts with `50` for `count`, which breaks `Range(1, 40)`
-    count: Int where Range(1, 40) = 50
+  // error: `Crew` starts with `50` for `count`, which breaks `Range(1, 40)`
+  count: Int where Range(1, 40) = 50
 }
 ```
 
@@ -71,10 +71,10 @@ A value can have invariants. These are [constraints](09-constraints.md) on the v
 constraint Ordered(span: Span) = span.low <= span.high
 
 value Span {
-    low: Int
-    high: Int
+  low: Int
+  high: Int
 
-    invariant Ordered
+  invariant Ordered
 }
 ```
 

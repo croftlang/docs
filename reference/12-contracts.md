@@ -16,8 +16,8 @@ The same kind of constraints kept out of a long signature, in the contract:
 
 ```croft
 fn unload(weight_kg: Int, container: Voyage.Container): Result<Voyage, Voyage.Error> {
-    weight_kg where Range(1, 5000)
-    container where Loaded
+  weight_kg where Range(1, 5000)
+  container where Loaded
 } = ...
 ```
 
@@ -29,7 +29,7 @@ A constraint without `or` is a mistake by the caller if it is broken. When the v
 
 ```croft
 fn average(numbers: List<Int>): Int {
-    !numbers.is_empty
+  !numbers.is_empty
 } = numbers.sum(n -> n) / numbers.length
 ```
 
@@ -41,10 +41,10 @@ A constraint with `or` is a failure the domain expects. It is always checked, an
 
 ```croft
 command Add(item: ItemId, price: Price, in_stock: Int) {
-    in_stock > 0 or OutOfStock { item }
+  in_stock > 0 or OutOfStock { item }
 } = {
-    set items = items.add(item)
-    set total = total with { pence: total.pence + price.pence }
+  set items = items.add(item)
+  set total = total with { pence: total.pence + price.pence }
 }
 ```
 
@@ -62,7 +62,7 @@ An aggregate's invariants are part of its contract. They hold after every [facto
 
 ```croft
 aggregate Basket {
-    invariant Affordable or Overdrawn
+  invariant Affordable or Overdrawn
 }
 ```
 
@@ -73,7 +73,7 @@ aggregate Basket {
 ```croft
 // in a service, called as `Display.clear()` and `Voyages.find(id)`
 fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
-    calls { Display, Voyages }
+  calls { Display, Voyages }
 } = ...
 ```
 
@@ -82,7 +82,7 @@ Like `import`, `calls` can bring a port in from another context and give it an a
 ```croft
 // in a service, called as `radio.next_report()`
 fn read_report(): Option<PositionReport> {
-    calls { Radio as radio } from Shipping
+  calls { Radio as radio } from Shipping
 } = radio.next_report()
 ```
 

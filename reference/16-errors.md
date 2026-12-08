@@ -8,14 +8,14 @@ An aggregate declares its own errors. Each has a name, and can have fields descr
 
 ```croft
 aggregate Voyage {
-    error NotFound
+  error NotFound
 
-    error ContainerMissing {
-        container_id: ContainerId
-    }
+  error ContainerMissing {
+    container_id: ContainerId
+  }
 
-    // Voyage data lists one container twice; usually a bad manifest file.
-    error ContainersOverlap
+  // Voyage data lists one container twice; usually a bad manifest file.
+  error ContainersOverlap
 }
 ```
 
@@ -37,7 +37,7 @@ An error's fields are read with `.`, and `with` copies it with some of them chan
 fn missing(error: Voyage.ContainerMissing): ContainerId = error.container_id
 
 fn elsewhere(error: Voyage.ContainerMissing, other: ContainerId): Voyage.ContainerMissing =
-    error with { container_id: other }
+  error with { container_id: other }
 ```
 
 An enum of errors, such as `ShippingError`, can be any of its errors, so `match` on it first and read the fields in an arm, as `message` does below.
@@ -48,9 +48,9 @@ Messages shown to the user aren't part of the domain. They live in the outer lay
 
 ```croft
 fn message(error: ShippingError): String = match error {
-    ContainerMissing(container_id) -> "That container has gone."
-    NotFound -> "Voyage missing."
-    _ -> "Something went wrong."
+  ContainerMissing(container_id) -> "That container has gone."
+  NotFound -> "Voyage missing."
+  _ -> "Something went wrong."
 }
 ```
 

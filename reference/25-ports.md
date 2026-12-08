@@ -8,9 +8,9 @@ Each operation is a signature with no body. An operation with no return type giv
 
 ```croft
 port Display {
-    fn clear()
-    fn mark(position: Position)
-    fn show(text: String where Length(0, 32), row: Int where Range(0, 23))
+  fn clear()
+  fn mark(position: Position)
+  fn show(text: String where Length(0, 32), row: Int where Range(0, 23))
 }
 ```
 
@@ -18,7 +18,7 @@ An operation can give back a value, like any function.
 
 ```croft
 port Radio {
-    fn next_report(): Option<PositionReport>
+  fn next_report(): Option<PositionReport>
 }
 ```
 
@@ -30,9 +30,9 @@ An operation can have a [contract](12-contracts.md), with constraints on its par
 
 ```croft
 port Tides {
-    fn highest(first_day: Int, last_day: Int): Int {
-        first_day <= last_day
-    }
+  fn highest(first_day: Int, last_day: Int): Int {
+    first_day <= last_day
+  }
 }
 ```
 
@@ -54,7 +54,7 @@ A [service](27-services.md)'s operation lists the ports it calls in `calls`, and
 ```croft
 // in a service
 fn greet() {
-    calls { Console as out }
+  calls { Console as out }
 } = out.print("Welcome aboard")
 ```
 
@@ -68,7 +68,7 @@ They have no adapter, so a broken contract on one of them names the port instead
 
 ```croft
 fn start(): Bool {
-    calls { Arguments }
+  calls { Arguments }
 } = Arguments.all().contains("--demo")
 ```
 
@@ -76,7 +76,7 @@ fn start(): Bool {
 
 ```croft
 fn greet() {
-    calls { Console }
+  calls { Console }
 } = Console.print("Welcome aboard")
 ```
 
@@ -84,10 +84,10 @@ It also reads a line, and prints a line on the error output.
 
 ```croft
 fn echo() {
-    calls { Console }
+  calls { Console }
 } = match Console.read_line() {
-    Some(line) -> Console.print(line)
-    None -> Console.print_error("nothing to read")
+  Some(line) -> Console.print(line)
+  None -> Console.print_error("nothing to read")
 }
 ```
 
@@ -101,7 +101,7 @@ A line is never cut short with checks on. One longer than a string stops the pro
 
 ```croft
 fn home(): String {
-    calls { Environment }
+  calls { Environment }
 } = Environment.get("HOME").unwrap_or("/")
 ```
 
@@ -113,7 +113,7 @@ A value is never cut short with checks on. One longer than a string stops the pr
 
 ```croft
 fn quit() {
-    calls { Process }
+  calls { Process }
 } = Process.exit(2)
 ```
 

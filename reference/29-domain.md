@@ -8,8 +8,8 @@ The contract holds the context map: every context, with arrows from upstream to 
 
 ```croft
 contexts {
-    Shipping -> Billing
-    Shipping -> Platform
+  Shipping -> Billing
+  Shipping -> Platform
 }
 ```
 
@@ -33,21 +33,21 @@ Here is the whole domain, contract and body together.
 ```croft
 // logistics.croft
 domain Logistics {
-    // upstream -> downstream: a context only imports from contexts upstream of it
-    contexts {
-        Shipping -> Billing
-        Shipping -> Platform
-    }
+  // upstream -> downstream: a context only imports from contexts upstream of it
+  contexts {
+    Shipping -> Billing
+    Shipping -> Platform
+  }
 
-    import { Navigation } from Shipping
-    import { Invoicing } from Billing
+  import { Navigation } from Shipping
+  import { Invoicing } from Billing
 
-    calls { Console }
+  calls { Console }
 } = {
-    Navigation.set_up()?
-    Invoicing.set_up()?
-    Navigation.listen()?
-    Console.print("Every report handled")
+  Navigation.set_up()?
+  Invoicing.set_up()?
+  Navigation.listen()?
+  Console.print("Every report handled")
 }
 ```
 
@@ -58,24 +58,24 @@ The body only sees what contexts export, so each context sets up its own startin
 ```croft
 // in context Shipping, exported for the domain
 service Navigation {
-    fn set_up(): Result<Unit, ShippingError> {
-        calls { Voyages }
-    } = {
-        let vessel = Voyage.Vessel { id: 1, position: Position { latitude: 22, longitude: 114 }, crew: 12 }
-        let voyage = Voyage.Plan(id: FIRST_VOYAGE, vessel: vessel, destination: Position { latitude: 60, longitude: 25 })?
-        Voyages.save(voyage)?
-    }
+  fn set_up(): Result<Unit, ShippingError> {
+    calls { Voyages }
+  } = {
+    let vessel = Voyage.Vessel { id: 1, position: Position { latitude: 22, longitude: 114 }, crew: 12 }
+    let voyage = Voyage.Plan(id: FIRST_VOYAGE, vessel: vessel, destination: Position { latitude: 60, longitude: 25 })?
+    Voyages.save(voyage)?
+  }
 
-    fn listen(): Result<Unit, ShippingError> {
-        calls { Radio, Display, Voyages }
-    } = {
-        loop {
-            let report = Radio.next_report()
-            if report.is_none {
-                break
-            }
-            handle_report(FIRST_VOYAGE, report)?
-        }
+  fn listen(): Result<Unit, ShippingError> {
+    calls { Radio, Display, Voyages }
+  } = {
+    loop {
+      let report = Radio.next_report()
+      if report.is_none {
+        break
+      }
+      handle_report(FIRST_VOYAGE, report)?
     }
+  }
 }
 ```
