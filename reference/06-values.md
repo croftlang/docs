@@ -25,13 +25,21 @@ value Sighting {
 A value can't hold itself, though, not even in a list or an option, and neither can two values that hold each other. Croft keeps each value whole inside the one holding it, so every type needs a known size, and one that holds itself never ends. It's an error from `croft check`, and the same goes for enums, entities and aggregates.
 
 ```croft
-// error: value `Route` holds itself, so it has no known size, and every type needs one; hold an id instead of `Route`, such as a list of ids
+// error: value `Route` holds itself, so it has no known size, and every type needs one; hold an index into a list instead of `Route`, such as `stops: List<Int>`
 value Route {
   stops: List<Route>
 }
 ```
 
-Hold an id instead. An aggregate's [identity](04-identities.md) is made for this.
+A value has no identity, so keep the values in one list and hold their indexes into it instead.
+
+```croft
+value Route {
+  stops: List<Int>    // indexes into the list of every Route
+}
+```
+
+An aggregate or entity holds an id instead. Its [identity](04-identities.md) is made for this.
 
 ```croft
 aggregate Cargo {
