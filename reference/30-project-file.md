@@ -174,6 +174,8 @@ The deepest stack follows the chain of calls from `main` whose variables add up 
 
 So a native file can't share a name with a file Croft writes there: `program.c`, `program.h`, `croft.h`, `croft_runtime.c`, or a standard adapter's `croft_files.c`, `croft_http.c`, `croft_random.c` or `croft_time.c`. Case doesn't matter, since macOS and Windows don't tell `Program.c` from `program.c`. `croft check` reports a native file that would replace one of Croft's own, on its line in `croft.toml`.
 
+Two native files in one target can't share a file name either, even in different folders: `a/keys.c` and `b/keys.c` would overwrite each other, so `croft check` reports the second one. Case doesn't matter here either.
+
 `croft run` builds everything with the target's `cc`, or else the compiler named by `CC`, or else `cc`, as optimised strict C89:
 
 ```sh
