@@ -113,6 +113,8 @@ let header: Bytes = [0x44, 0x4E, 1]
 
 It has `length`, `get`, `set`, `add` and `slice`, and `+` joins two together.
 
+A byte known to be outside 0 to 255, in a list or given to `add` or `set`, is an error from `croft check`. One found only while the program runs stops it with checks on, and keeps its lowest 8 bits with `checks = false`.
+
 `add_u16` and `get_u16` write and read a number in two bytes, the low byte first.
 
 ```croft
