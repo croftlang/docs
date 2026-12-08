@@ -130,6 +130,6 @@ One without, such as a field, a `let` that `set` changes, or an HTTP response's 
 
 A longer value going into one stops the program, or is cut short when the target sets `checks = false`.
 
-A `Bytes` parameter borrows what it is given, so it takes one of any length.
+A `Bytes` parameter borrows what it is given rather than copying it, and takes as many values as any other `Bytes`: as many as its `Length` says, or `bytes_length` without one. A longer value stops the program at the call, or is cut short when the target sets `checks = false`. The operations a standard adapter does in C, such as `Files.write`, take one of any length.
 
 [Std.Encoding](24-standard-contexts.md) writes `Bytes` as hex or base64 and reads them back, and gives their CRC-16 or CRC-32.

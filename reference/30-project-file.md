@@ -116,7 +116,7 @@ A string with a `Length`, shorter or longer, keeps its own room. So one long `Le
 
 A longer value going into a string with no `Length` stops the program, or is cut short when the target sets `checks = false`.
 
-A string parameter borrows what it is given, so it takes one of any length.
+A string parameter borrows what it is given rather than copying it, and takes as many characters as any other string: as many as its `Length` says, or `strings_length` without one. A longer value stops the program at the call, or is cut short when the target sets `checks = false`, so give the parameter a `Length` to take longer ones, as in `fn shout(text: String where Length(0, 200))`. `Console.print` and the operations a standard adapter does in C, such as `Files.write`, take one of any length.
 
 ## Sizes for `croft size`
 
