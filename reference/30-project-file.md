@@ -35,6 +35,8 @@ Files = "DivmmcFiles"
 Voyages = "FileStorage"
 ```
 
+The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name. A native C file's name follows the same rule, with `.` allowed too.
+
 A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters and can't be private.
 
 ```toml
@@ -169,6 +171,10 @@ The deepest stack follows the chain of calls from `main` whose variables add up 
 ## Native C files
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
+
+So a native file can't share a name with a file Croft writes there: `program.c`, `program.h`, `croft.h`, `croft_runtime.c`, or a standard adapter's `croft_files.c`, `croft_http.c`, `croft_random.c` or `croft_time.c`. Case doesn't matter, since macOS and Windows don't tell `Program.c` from `program.c`. `croft check` reports a native file that would replace one of Croft's own, on its line in `croft.toml`.
+
+Two native files in one target can't share a file name either, even in different folders: `a/keys.c` and `b/keys.c` would overwrite each other, so `croft check` reports the second one. Case doesn't matter here either.
 
 `croft run` builds everything with the target's `cc`, or else the compiler named by `CC`, or else `cc`, as optimised strict C89:
 
