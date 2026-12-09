@@ -101,7 +101,7 @@ fn is_reefer(flags: Int): Bool = flags & REEFER != 0
 fn flip(flags: Int): Int = ~flags & MASK
 ```
 
-Shifts go from 0 to 31.
+Shifts go from 0 to 31. An amount only known while the program runs stops it when it's outside that, unless the target sets `checks = false`. Then only the amount's lowest 5 bits count, so shifting by 40 shifts by 8, and shifting by -1 shifts by 31.
 
 ## Bytes
 
