@@ -297,11 +297,12 @@ Two contexts of one program can each import their own. That is why the Std.Encod
 
 ## Written in Croft
 
-Std.Files, Std.Http, Std.Random and Std.Time are written in Croft. Each is a port, its errors, and an [adapter](28-adapters.md) that croft.toml can bind:
+Std.Files, Std.Http, Std.Random and Std.Time are written in Croft. Each is a port, its errors, and the [adapters](28-adapters.md) that croft.toml can bind:
 
 - `StdioFiles`, on any machine with C's stdio
 - `CurlHttp`, wherever libcurl is, which also brings HTTPS
 - `SeededRandom`, on any machine
+- `SystemRandom`, wherever the operating system has random numbers to give
 - `SystemClock`, wherever C's `time` and `localtime` are
 
 The [project file](30-project-file.md) names an adapter for each port.
@@ -418,7 +419,16 @@ service Inspections {
 }
 ```
 
-`SeededRandom` is a xorshift32 generator. It is seeded once from C's `time` the first time it is used, so each run gives different numbers, and a machine without a clock gives the same ones every run. It's fine for spot checks and test data, and never for anything secret.
+`SeededRandom` is a xorshift32 generator. It's seeded the first time it's used from C's `time` and, where there are processes, the process id, so two runs in the same second still give different numbers. A machine with neither gives the same ones every run. It's fine for spot checks and test data, and never for anything secret.
+
+`SystemRandom` reads the operating system's own random numbers, the ones its keys and passwords come from: `arc4random_buf` on macOS and the BSDs, `getrandom` on Linux, `random_get` on WASI, and the file `/dev/urandom` anywhere else. Pick it when a number mustn't be guessed, such as a token or a booking code.
+
+```toml
+[target.desktop.adapters]
+Random = "SystemRandom"
+```
+
+A machine with none of those, such as a ZX Spectrum, stops the program the first time it draws a number, since there's no number to give. Bind `SeededRandom` on those targets.
 
 ## Std.Time
 
