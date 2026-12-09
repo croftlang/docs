@@ -63,7 +63,7 @@ fn greet() {
 
 ## Private operations
 
-`fn private` makes an operation that only the other operations of its service can call.
+`private` in front of `fn` makes an operation that only the other operations of its service can call.
 
 ```croft
 service Navigation {
@@ -71,7 +71,7 @@ service Navigation {
 
   fn start() = describe("Fog in the Channel.")
 
-  fn private describe(text: String) = Console.print(text)
+  private fn describe(text: String) = Console.print(text)
 }
 ```
 
@@ -87,7 +87,7 @@ service Navigation {
     calls { Voyages }
   } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
 
-  fn private describe(id: VoyageId) {
+  private fn describe(id: VoyageId) {
     calls { Console }
   } = Console.print("Fog in the Channel.")
 }
