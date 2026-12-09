@@ -101,6 +101,28 @@ adapter RedisStorage for Storage {
 }
 ```
 
+## Keys
+
+A key is the repository's name in lower case, cut short to leave room for the identity's digits, then the identity. VoyageId is `Range(1, 999)`, so three digits leave room for `voyag`, and voyage 12 is kept under `voyag12`. An identity with no `Range` gets room for five digits.
+
+Two repositories kept through the same Storage adapter can't have keys that start the same, or one would save over the other's aggregates. `croft check` says so for each target that keeps both in one adapter, and you rename one of them:
+
+```croft
+repository Voyages for Voyage
+repository VoyagePlans for Plan
+// error: `Voyages` and `VoyagePlans` both keep their aggregates under keys
+// that start `voyag` on target `desktop`, so each would overwrite the
+// other's: rename one so their first 5 letters differ
+```
+
+A key never holds more than 8 characters. An identity too long for the room left, such as cargo 123456 when CargoId has no `Range`, stops the program, whatever its `checks` setting, rather than cutting the key short:
+
+```croft
+identity CargoId for Cargo: Int
+// Cargos.save of cargo 123456 stops with: a key for `Cargos` is longer
+// than 8 characters: give `CargoId` a `Range` with fewer digits
+```
+
 ## What Storage can provide
 
 Storage can only provide operations of three shapes:
