@@ -107,7 +107,7 @@ A `Bytes` with no `Length` of its own keeps room for 64 values. `bytes_length` s
 
 A `Bytes` with a `Length`, and what `Files.read(path, most)` gives back, keep their own room either way.
 
-A string with no `Length` of its own keeps room for 32 characters. That covers a field, a list item, a map key, a `let` that `set` changes, or a line read from the console. `strings_length` sets how many for a target, from 1 to 65535.
+A string with no `Length` of its own keeps room for 32 characters. That covers a field, a list item, a map key, or a line read from the console. `strings_length` sets how many for a target, from 1 to 65535.
 
 ```toml
 [target.spectrum_48k]
@@ -121,6 +121,47 @@ A string with a `Length`, shorter or longer, keeps its own room. So one long `Le
 A longer value going into a string with no `Length` stops the program, or is cut short when the target sets `checks = false`.
 
 A string parameter borrows what it is given rather than copying it, and takes as many characters as any other string: as many as its `Length` says, or `strings_length` without one. A longer value stops the program at the call, or is cut short when the target sets `checks = false`, so give the parameter a `Length` to take longer ones, as in `fn shout(text: String where Length(0, 200))`. `Console.print` and the operations a standard adapter does in C, such as `Files.write`, take one of any length, and so does a [constraint](09-constraints.md), which reads what it checks where it is.
+
+### Inferred sizes
+
+Some strings and `Bytes` with no `Length` don't take the target's room at all. The compiler works out the most each can hold from every value it's given, its inferred size, and keeps it in just that:
+
+- a `let`, whether `set` changes it or not, and the text a literal or `+` makes
+- the result and parameters of a function every call to which is in the same context: a `private fn`, or a context's function its `export` doesn't list
+
+```croft
+service Voyage {
+  fn plan(): Unit {
+    calls { Arguments, Console }
+  } = {
+    let route = "Leith"
+    if Arguments.all().length() > 0 {
+      set route = route + " to Rotterdam"
+    }
+    Console.print(label(route))
+  }
+
+  private fn label(stop: String): String = "Voyage from " + stop
+}
+```
+
+With `strings_length = 8`, `route` still keeps room for the 18 characters of `Leith to Rotterdam`, `stop` takes 18 too, and `label` gives back 30. Nothing is cut short, checked or not.
+
+A `Length` you write always wins. When every value a `let` is given is shorter than its `Length`, it's kept in the longest of them, and the `Length` is still checked. It never holds more than its `Length` either: a longer value stops the program, or is cut short when the target sets `checks = false`. A string `set` from itself in a loop, such as `set report = report + ","`, has no end the compiler can see, so it keeps the target's `strings_length`; give it a `Length` to hold more.
+
+Fields, operations other services call, exported functions, translations and ports never get an inferred size: they're what other code and saved data rely on, so they keep their `Length` or the target's room. A field given a literal that's always too long for it is an error from `croft check`:
+
+```
+main.croft:11:29: error: `Note` is given 63 characters for `text`, more than the 32 a `String` holds on `desktop`, so it would always be cut short: give the field a `Length`, such as `text: String where Length(0, 63)`
+```
+
+A value whose inferred size is more than any string can hold stops the build:
+
+```
+error: main.croft:15:9: `report` can hold 80000 characters, more than any string can (65535): give it a `Length`, such as `let report: String where Length(0, 4000) = ""`
+```
+
+A value kept in an inferred size longer than `strings_length` takes more stack, so a target with a small `stack` can stop fitting. The error then names the value and the `Length` that would shrink it.
 
 ## Sizes for `croft size`
 
