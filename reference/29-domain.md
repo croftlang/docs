@@ -1,10 +1,10 @@
 # Domain
 
-The domain is the whole program, declared once, outside every [context](02-contexts.md). Like a [function](19-functions.md), it has a [contract](12-contracts.md) and a body.
+The domain is the whole program, declared once, outside every [context](02-contexts.md). Like a [function](19-functions.md), it has a [contract block](12-contracts.md) and a body.
 
-## The contract
+## The contract block
 
-The contract holds the context map: every context, with arrows from upstream to downstream. A context may only import from contexts upstream of it, and the arrows may not go round in a circle.
+The contract block holds the context map: every context, with arrows from upstream to downstream. A context may only import from contexts upstream of it, and the arrows may not go round in a circle.
 
 ```croft
 contexts {
@@ -13,7 +13,7 @@ contexts {
 }
 ```
 
-The contract also imports what the body needs, and names the [ports](25-ports.md) it calls, with the context they come from.
+The contract block also imports what the body needs, and names the [ports](25-ports.md) it calls, with the context they come from.
 
 ```croft
 import { Navigation } from Shipping
@@ -28,7 +28,7 @@ The body runs first. Any error passed up with `?` stops the program with exit co
 
 The body can't [loop](22-loops.md), so it always finishes. Work that repeats goes in a service, and the body calls it.
 
-Here is the whole domain, contract and body together.
+Here is the whole domain, contract block and body together.
 
 ```croft
 // logistics.croft

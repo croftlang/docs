@@ -39,7 +39,7 @@ Inside a service, its operations call each other by their own names. Another con
 
 ## Calls for the whole service
 
-When most of a service's operations call the same ports, list them once, before the first operation. An operation that lists no `calls` of its own gets these.
+When most of a service's operations call the same ports, list them once, before the first operation. They're the default contract for every operation in the service: one that lists no `calls` of its own gets these.
 
 ```croft
 service Navigation {
@@ -53,7 +53,7 @@ service Navigation {
 }
 ```
 
-An operation that lists its own `calls` can only narrow them. Listing a port the service doesn't list is an error.
+An operation that lists its own `calls` in its contract block can only narrow them. Listing a port the service doesn't list is an error.
 
 ```croft
 fn greet() {

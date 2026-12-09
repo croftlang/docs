@@ -4,7 +4,7 @@ A contract says what a piece of code needs and what it promises, and you read it
 
 ## Where the contract goes
 
-A contract sits in braces between the signature and `=`. Its [constraints](09-constraints.md) can follow a parameter's type or go in the contract, whichever reads better.
+Some of a contract is part of the signature, and the rest goes in its contract block, the braces between the signature and `=`. A [constraint](09-constraints.md) on a parameter can follow its type or go in the contract block, whichever reads better. With nothing to say, the contract block is left out.
 
 Constraints on a parameter and on the result, inline:
 
@@ -12,7 +12,7 @@ Constraints on a parameter and on the result, inline:
 fn hire(sailors: Int where Range(1, 10)): Int where Range(1, 40) = ...
 ```
 
-The same kind of constraints kept out of a long signature, in the contract:
+The same kind of constraints kept out of a long signature, in the contract block:
 
 ```croft
 fn unload(weight_kg: Int, container: Voyage.Container): Result<Voyage, Voyage.Error> {
@@ -21,7 +21,7 @@ fn unload(weight_kg: Int, container: Voyage.Container): Result<Voyage, Voyage.Er
 } = ...
 ```
 
-A line of the contract such as `from != to` is a constraint without a name.
+A contract line, a line of the contract block such as `from != to`, is a constraint without a name.
 
 ## A caller's mistake
 
@@ -68,7 +68,7 @@ aggregate Basket {
 
 ## Calls
 
-`calls` lists the [ports](25-ports.md) a [service](27-services.md)'s operation touches, and it can touch no others. The body calls each port by the name `calls` gives it.
+`calls` in the contract block lists the [ports](25-ports.md) a [service](27-services.md)'s operation touches, and it can touch no others. The body calls each port by the name `calls` gives it.
 
 ```croft
 // in a service, called as `Display.clear()` and `Voyages.find(id)`
@@ -87,3 +87,5 @@ fn read_report(): Option<PositionReport> {
 ```
 
 The difference is that `import` only brings in names, while `calls` also lets the body call them.
+
+A service can also list `calls` once, before its first operation. That's the default contract for its operations, and an operation that lists its own `calls` can only narrow it. See [calls for the whole service](27-services.md#calls-for-the-whole-service).
