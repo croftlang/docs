@@ -166,6 +166,44 @@ Without `cc`, the code isn't measured, and static data counts only the generated
 
 The deepest stack follows the chain of calls from `main` whose variables add up to the most. It doesn't count return addresses, so leave a little room. If a function calls itself, directly or through others, the stack has no limit, and `croft size` says which calls go round.
 
+## Room for the stack
+
+`stack` says how many bytes the program's stack may take on this target. `croft compile`, `croft run` and `croft size` work out the deepest stack, and when it's over `stack` they stop before the program is built, rather than let it crash when it runs out. The error names the chain of calls and the function on it whose own variables take the most, which is where a shorter `Length` helps most.
+
+```toml
+[target.spectrum_48k]
+main = "Manifests.print"
+stack = 2048
+```
+
+This program reads up to 100 lines from its arguments, and both `print` and `count` hold a copy of the list:
+
+```croft
+context Shipping {
+  fn count(lines: List<String> where Length(0, 100)): Int = lines.reverse().length
+
+  service Manifests {
+    fn print(): Unit {
+      calls { Arguments, Console }
+    } = {
+      Console.print(count(Arguments.all()).to_string())
+    }
+  }
+}
+```
+
+With room for 2048 bytes, `croft compile --target spectrum_48k` stops:
+
+```
+error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count` > `croft_check_Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
+```
+
+The names are the C functions Croft writes: `Shipping_count` is `count` in the `Shipping` context, and `Shipping_Manifests_print` is the `print` operation of its `Manifests` service.
+
+A target that doesn't set `stack` gets 1 MiB (1048576 bytes), the main thread's stack on Windows. Linux and macOS give 8 MiB, so the default keeps a program to what all three can give it. If yours only runs where there's more, set `stack` higher.
+
+The estimate counts each function's own variables, laid out with the target's `pointer_size` and `alignment`, but not the return addresses and saved registers every call adds. Leave room for them: set `stack` a little below what the machine really has.
+
 ## Native C files
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
