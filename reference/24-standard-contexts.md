@@ -105,6 +105,8 @@ name.slice(0, 3)   line.split(",")
 text.lines()
 ```
 
+A list of strings holds 16 unless a `Length` on one in the program says more. A string with more parts or lines than that stops the program, unless the target sets `checks = false`, when the ones that fit are kept.
+
 Building strings. `join` is for a `List<String>`.
 
 ```croft
