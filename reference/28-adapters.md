@@ -4,7 +4,7 @@ An adapter implements a [port](25-ports.md), in Croft or with native C. Adapters
 
 ## Writing one
 
-An adapter is a declaration, not a body: its fields and operations go straight in braces, like an aggregate's members. It provides every operation its port declares, and the types come from the port, so the operations only name their parameters.
+An adapter is a declaration, not a body: its fields and operations go straight in braces, like an aggregate's members. It provides every operation its port declares, and the types come from the port, so the operations only name their parameters. Their constraints come from the port too, so an adapter's operation has no [contract](12-contracts.md) of its own: put any rule on the port's operation, where every caller keeps it.
 
 ```croft
 // platform/spectrum.croft
