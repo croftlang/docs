@@ -27,7 +27,7 @@ fn nearest_vessel(start: Position, vessels: List<Voyage.Vessel>): Option<VesselI
 
 ## With a contract
 
-The contract goes in braces between the signature and the `=`. This one says what the caller must never pass in.
+The contract goes in a contract block, the braces between the signature and the `=`. This one says what the caller must never pass in.
 
 ```croft
 fn average(numbers: List<Int>): Int {

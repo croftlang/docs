@@ -49,7 +49,7 @@ A port has nowhere to fail, so its contract lines can't end with `or` and an err
 
 ## Calling a port
 
-A [service](27-services.md)'s operation lists the ports it calls in `calls`, and calls each one by that name, or by the alias after `as`.
+A [service](27-services.md)'s operation lists the ports it calls in `calls`, in its contract block, and calls each one by that name, or by the alias after `as`.
 
 ```croft
 // in a service
