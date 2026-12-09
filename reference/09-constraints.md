@@ -17,6 +17,16 @@ constraint OnChart(position: Position) =
   Range(position.latitude, -80, 80) && Range(position.longitude, -180, 180)
 ```
 
+A constraint reads a string or `Bytes` where it is, so its parameter takes one of any length, as long as the value it checks. `Shouting` works on a note of 100 characters, though a string with no `Length` holds 32:
+
+```croft
+constraint Shouting(text: String) = text == text.to_upper()
+
+fn shout(note: String where Length(0, 100), Shouting): String where Length(0, 100) = note
+```
+
+A `Length` on the constraint's own parameter is still a rule, and is checked as well.
+
 Constraints can also be [generic](08-generics.md), as the built-in `Length` below is.
 
 ## Range and Length
