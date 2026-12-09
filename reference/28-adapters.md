@@ -61,7 +61,7 @@ adapter ScriptedRadio for Radio {
     PositionReport { voyage_id: 12, position: Position { latitude: 52, longitude: 3 }, heading: Direction.North }
   ]
 
-  fn next_report() = match reports.first {
+  fn next_report() = match reports.first() {
     Some(next) -> {
       set reports = reports.drop(1)
       Some(next)

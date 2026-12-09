@@ -71,7 +71,7 @@ service Navigation {
   } = {
     loop {
       let report = Radio.next_report()
-      if report.is_none {
+      if report.is_none() {
         break
       }
       handle_report(FIRST_VOYAGE, report)?

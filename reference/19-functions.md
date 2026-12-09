@@ -31,8 +31,8 @@ The contract goes in a contract block, the braces between the signature and the 
 
 ```croft
 fn average(numbers: List<Int>): Int {
-  !numbers.is_empty
-} = numbers.sum(n -> n) / numbers.length
+  !numbers.is_empty()
+} = numbers.sum(n -> n) / numbers.length()
 ```
 
 ## No calling itself

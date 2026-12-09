@@ -35,7 +35,7 @@ Two constraints are built in. `Range` limits a number, and `Length` limits a str
 
 ```croft
 constraint Range(number: Int, low: Int, high: Int) = number >= low && number <= high
-constraint Length(items: String or List<T>, low: Int, high: Int) = items.length >= low && items.length <= high
+constraint Length(items: String or List<T>, low: Int, high: Int) = items.length() >= low && items.length() <= high
 ```
 
 `Length` with one argument means exactly that long, so `Length(4)` is exactly 4.
@@ -134,7 +134,7 @@ A value is known when it is:
 
 - a literal or a constant
 - a list of known values
-- arithmetic or `.length` on known values
+- arithmetic or `length()` on known values
 - a `let` name that nothing in the body changes with `set`
 - what a function or translation gives back for known arguments
 

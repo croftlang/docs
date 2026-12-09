@@ -203,7 +203,7 @@ stock.remove("pallet")      // a copy without pallet
 The rest read the map.
 
 ```croft
-stock.contains("crate")   stock.length   stock.is_empty   stock.keys   stock.values
+stock.contains("crate")   stock.length()   stock.is_empty()   stock.keys()   stock.values()
 ```
 
 `keys` and `values` come out in the order the keys were added, and so does a map you save and load again. Setting a key the map already has keeps its place, and removing one moves the keys after it down one place.
@@ -230,8 +230,8 @@ seen.remove(3)              // a copy without 3
 `items` gives the items in the order they were added.
 
 ```croft
-seen.contains(1)   seen.length   seen.is_empty
-seen.items                  // List<Int>: [3, 1, 2]
+seen.contains(1)   seen.length()   seen.is_empty()
+seen.items()                // List<Int>: [3, 1, 2]
 ```
 
 ## Std.Encoding
@@ -411,7 +411,7 @@ The response keeps up to 16 headers, with their names in lower case. A header th
 
 ```croft
 let response = Http.get("https://example.com/session", [:])?
-let session = response.cookies.first.unwrap_or("")
+let session = response.cookies.first().unwrap_or("")
 ```
 
 ## Std.Random
