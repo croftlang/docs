@@ -31,6 +31,6 @@ The contract goes in braces between the signature and the `=`. This one says wha
 
 ```croft
 fn average(numbers: List<Int>): Int {
-  !numbers.is_empty
-} = numbers.sum(n -> n) / numbers.length
+  !numbers.is_empty()
+} = numbers.sum(n -> n) / numbers.length()
 ```

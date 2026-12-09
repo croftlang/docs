@@ -25,7 +25,7 @@ fn voyage_after(kind: HandlingType, voyage: VoyageNumber): Option<VoyageNumber> 
 You'll mostly meet options coming back from [built-ins](23-built-ins.md) that might not find anything.
 
 ```croft
-legs.first                                // None when the list is empty
+legs.first()                              // None when the list is empty
 legs.get(2)                               // None past the end
 legs.find(leg -> leg.load_at == origin)   // None when nothing matches
 ```
@@ -37,7 +37,7 @@ A few in the [standard contexts](24-standard-contexts.md) do the same, such as `
 An option has to be opened before you can use what's inside. Try to use it as the value and the compiler stops you:
 
 ```croft
-fn first_port(legs: List<Leg>): UnLocode = legs.first.load_at
+fn first_port(legs: List<Leg>): UnLocode = legs.first().load_at
 // `Option<Leg>` has no field `load_at`
 ```
 
@@ -53,7 +53,7 @@ fn transport_text(delivery: Delivery): String = match delivery.last_location {
 `map` changes the value inside and keeps it an option, so you can carry on without opening it yet. An itinerary with no legs still gives `None`.
 
 ```croft
-fn first_port(itinerary: Itinerary): Option<UnLocode> = itinerary.legs.first.map(leg -> leg.load_at)
+fn first_port(itinerary: Itinerary): Option<UnLocode> = itinerary.legs.first().map(leg -> leg.load_at)
 ```
 
 `unwrap_or` gives the value, or a fallback when it's `None`. Use it when there's a sensible default.
@@ -66,7 +66,7 @@ fn voyage_text(delivery: Delivery): String =
 `is_some` and `is_none` just ask which one it is.
 
 ```croft
-if delivery.current_voyage.is_none {
+if delivery.current_voyage.is_none() {
   "Waiting in port"
 }
 ```

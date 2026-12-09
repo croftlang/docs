@@ -2,6 +2,8 @@
 
 These functions and methods are in every program, with no import. Anything else from the standard library comes from a [standard context](24-standard-contexts.md).
 
+Every method is called with brackets, even one that takes nothing, such as `name.length()`. Only fields are read without them.
+
 ## Functions
 
 `Some` wraps a value in an [`Option`](33-options.md). `Some(42)` is an `Option<Int>` with 42 inside.
@@ -79,16 +81,16 @@ When the compiler works out a value to check a [constraint](09-constraints.md), 
 
 ## Strings and numbers
 
-`length` is how many bytes a string has. Text is UTF-8, so a letter outside ASCII counts 2 to 4: `"café".length` is 5.
+`length` gives how many bytes a string has. Text is UTF-8, so a letter outside ASCII counts 2 to 4: `"café".length()` is 5.
 
 ```croft
-name.length
+name.length()
 ```
 
 `is_empty` is `true` when a string has no characters at all.
 
 ```croft
-name.is_empty
+name.is_empty()
 ```
 
 `+` joins two strings into one.
@@ -105,28 +107,28 @@ count.to_string()
 
 ## Lists
 
-`length` is how many items a list has.
+`length` gives how many items a list has.
 
 ```croft
-items.length
+items.length()
 ```
 
 `is_empty` is `true` when a list has no items.
 
 ```croft
-items.is_empty
+items.is_empty()
 ```
 
-`first` is the first item. It's an `Option`, since the list might be empty.
+`first` gives the first item. It's an `Option`, since the list might be empty.
 
 ```croft
-items.first
+items.first()
 ```
 
-`last` is the last item, and an `Option` for the same reason.
+`last` gives the last item, as an `Option` for the same reason.
 
 ```croft
-items.last
+items.last()
 ```
 
 `get` gives the item at a place, counting from 0. You get `None` if the place is past the end.
@@ -312,13 +314,13 @@ What an option is for, and when to use each of these, is in [Options](33-options
 `is_some` is `true` when the option holds a value.
 
 ```croft
-found.is_some
+found.is_some()
 ```
 
 `is_none` is `true` when it's `None`.
 
 ```croft
-found.is_none
+found.is_none()
 ```
 
 `map` changes the value inside, if there is one. `None` stays `None`.
@@ -338,13 +340,13 @@ found.unwrap_or(0)
 `is_ok` is `true` when it worked.
 
 ```croft
-loaded.is_ok
+loaded.is_ok()
 ```
 
 `is_err` is `true` when it failed.
 
 ```croft
-loaded.is_err
+loaded.is_err()
 ```
 
 `map` changes the value if it worked. A failure is passed on as it is.

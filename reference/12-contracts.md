@@ -29,8 +29,8 @@ A constraint without `or` is a mistake by the caller if it is broken. When the v
 
 ```croft
 fn average(numbers: List<Int>): Int {
-  !numbers.is_empty
-} = numbers.sum(n -> n) / numbers.length
+  !numbers.is_empty()
+} = numbers.sum(n -> n) / numbers.length()
 ```
 
 Here `average([])` doesn't compile, and a list that is not known until the program runs is checked as it runs.

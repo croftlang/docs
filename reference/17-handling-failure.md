@@ -53,7 +53,7 @@ issue Steer(direction: Direction.North) on Voyage(voyage_id) or ShippingError.Vo
 `or` also works on an `Option`, failing when it is `None`, and on a `Bool` check, failing when it is false.
 
 ```croft
-let container = containers.first or ContainerMissing
+let container = containers.first() or ContainerMissing
 amount <= 100 or TooMany
 ```
 

@@ -18,7 +18,7 @@ Functions take them the same way.
 ```croft
 fn swap<A, B>(pair: Pair<A, B>): Pair<B, A> = Pair { first: pair.second, second: pair.first }
 
-fn first_or<T>(items: List<T>, fallback: T): T = items.first.unwrap_or(fallback)
+fn first_or<T>(items: List<T>, fallback: T): T = items.first().unwrap_or(fallback)
 ```
 
 ## Instances

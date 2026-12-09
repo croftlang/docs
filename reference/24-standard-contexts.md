@@ -201,7 +201,7 @@ stock.remove("pallet")      // a copy without pallet
 The rest read the map.
 
 ```croft
-stock.contains("crate")   stock.length   stock.is_empty   stock.keys   stock.values
+stock.contains("crate")   stock.length()   stock.is_empty()   stock.keys()   stock.values()
 ```
 
 A set is written like a list, or `[]` when empty. An item listed twice is a mistake.
@@ -220,8 +220,8 @@ seen.remove(3)              // a copy without 3
 `items` gives the items in the order they were added.
 
 ```croft
-seen.contains(1)   seen.length   seen.is_empty
-seen.items                  // List<Int>: [3, 1, 2]
+seen.contains(1)   seen.length()   seen.is_empty()
+seen.items()                // List<Int>: [3, 1, 2]
 ```
 
 ## Std.Encoding
@@ -400,7 +400,7 @@ The response keeps up to 16 headers, with their names in lower case. A header th
 
 ```croft
 let response = Http.get("https://example.com/session", [:])?
-let session = response.cookies.first.unwrap_or("")
+let session = response.cookies.first().unwrap_or("")
 ```
 
 ## Std.Random
