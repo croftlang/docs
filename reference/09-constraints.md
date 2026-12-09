@@ -40,6 +40,8 @@ constraint Length(items: String or List<T>, low: Int, high: Int) = items.length 
 
 `Length` with one argument means exactly that long, so `Length(4)` is exactly 4.
 
+A string, `Bytes`, list, map or set holds at most 65535, so a `Length` can't ask for more: `Length(0, 70000)` is an error.
+
 ## Where constraints go
 
 A constraint attaches to a field, a parameter, a `let`, each item of a list, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
