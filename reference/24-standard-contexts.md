@@ -10,7 +10,7 @@ Everything else beyond the [built-ins](23-built-ins.md) is imported.
 
 ## Importing
 
-An import covers every file of the context. A standard context needs no arrow in the domain's `contexts`.
+An import covers every file of the context. A standard context needs no `uses` line in the domain's `contexts`.
 
 ```croft
 context Notes

@@ -4,12 +4,12 @@ The domain is the whole program, declared once, outside every [context](02-conte
 
 ## The contract block
 
-The contract block holds the context map: every context, with arrows from upstream to downstream. A context may only import from contexts upstream of it, and the arrows may not go round in a circle.
+The contract block holds the context map: every context, and which contexts each one uses. A `uses` line names the downstream context first, so `Billing uses Shipping` says Billing is downstream of Shipping and may import what Shipping exports. A context may only import from contexts it uses, and the `uses` lines may not go round in a circle. A context that uses nothing and that nothing uses is written on its own.
 
 ```croft
 contexts {
-  Shipping -> Billing
-  Shipping -> Platform
+  Billing uses Shipping
+  Platform uses Shipping
 }
 ```
 
@@ -33,10 +33,10 @@ Here is the whole domain, contract block and body together.
 ```croft
 // logistics.croft
 domain Logistics {
-  // upstream -> downstream: a context only imports from contexts upstream of it
+  // downstream uses upstream: a context only imports from contexts it uses
   contexts {
-    Shipping -> Billing
-    Shipping -> Platform
+    Billing uses Shipping
+    Platform uses Shipping
   }
 
   import { Navigation } from Shipping
@@ -49,6 +49,12 @@ domain Logistics {
   Navigation.listen()?
   Console.print("Every report handled")
 }
+```
+
+A context that imports from another without a `uses` line for it is an error that names the line to add:
+
+```
+`Billing` can't use `Shipping` until `contexts` says so: add `Billing uses Shipping`
 ```
 
 ## Starting data
