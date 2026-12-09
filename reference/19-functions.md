@@ -34,3 +34,27 @@ fn average(numbers: List<Int>): Int {
   !numbers.is_empty
 } = numbers.sum(n -> n) / numbers.length
 ```
+
+## No calling itself
+
+A function can't call itself, directly or through other functions, operations or constraints. Each call needs room on the stack until it ends, and a call that can come back round to where it started needs room no one can work out. Without one, every program's stack has a known size, which is how [`croft size`](30-project-file.md) can tell you whether a program fits the machine.
+
+So this doesn't compile:
+
+```croft
+// function `total` calls itself, so the stack it needs has no known size, and every program's stack needs one; use a loop instead
+fn total(distances: List<Int>): Int = {
+  if distances.is_empty {
+    0
+  }
+  distances.first.unwrap_or(0) + total(distances.drop(1))
+}
+```
+
+A list method does the same work:
+
+```croft
+fn total(distances: List<Int>): Int = distances.sum(d -> d)
+```
+
+For work a list method can't do, a service's [loop](22-loops.md) can. Functions that call each other get the same error, naming each step: "function `outbound` goes round in a circle: `outbound` calls `inbound`, which calls `outbound`".

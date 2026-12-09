@@ -1,6 +1,6 @@
 # Loops
 
-Services and adapters can repeat a block. Domain bodies can't: they iterate with list operations such as `map` and `sum` instead, so they always finish.
+Services and adapters can repeat a block. Domain bodies can't: they iterate with list operations such as `map` and `sum` instead, so they always finish. Nothing can call itself to repeat work either (see [functions](19-functions.md#no-calling-itself)), so a loop or a list method is how Croft does it.
 
 A domain body that tries gets this error:
 
