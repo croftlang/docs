@@ -65,6 +65,8 @@ Every target checks, while the program runs, the [constraints](09-constraints.md
 
 `checks = false` turns that off for a target, saving the code and time the checks take on a small machine. A broken rule then goes unnoticed, a number too big for its `Range` is cut down to fit, arithmetic past 32 bits wraps around, and dividing by zero gives 0.
 
+Text that doesn't fit where it goes, such as what `percent_decode` gives back from a string longer than its result can hold, is cut short without an error. Nothing is ever written past the end of its room.
+
 ```toml
 # The same program, measured and trusted, without its runtime checks.
 [target.spectrum_48k_unchecked]
