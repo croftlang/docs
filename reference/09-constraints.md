@@ -68,6 +68,8 @@ title: String where Length(1, 12)
 
 So do the strings made from it, such as `title.trim()` or each part of a split. Longer text is cut short, and the program stops and names the field.
 
+It counts bytes, as `length` does, so `é` takes two of the 12.
+
 On a parameter:
 
 ```croft
