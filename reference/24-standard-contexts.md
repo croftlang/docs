@@ -345,7 +345,7 @@ let bytes = Files.size("logo.png")?
 let pages = Files.list("docs")?   // ["a.md", "b.md", "drafts/"], in byte order
 ```
 
-`make_folder` also makes each folder on the way. `copy` works for a file of any size, not only what a `Bytes` holds. `rename` moves a file on the same disk.
+`make_folder` also makes each folder on the way. `copy` works for a file of any size, not only what a `Bytes` holds. Copying a file onto itself leaves it as it is, and copying a folder fails with `Unreadable` without making anything. StdioFiles copies into a new file beside the copy and then renames it over, so a copy that fails part way, say on a full disk, leaves the file it'd replace as it was. `rename` moves a file on the same disk.
 
 ```croft
 Files.make_folder("site/blog")?    // and site, if it isn't there yet
