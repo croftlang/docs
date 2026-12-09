@@ -133,6 +133,21 @@ Storage can only provide operations of three shapes:
 
 A repository with any other operation needs an adapter of its own, and `croft check` says so for each target that binds it to Storage.
 
+## What it can keep
+
+A repository keeps every field of its aggregate, and everything inside them: lists, maps, options, values, entities, enums and errors. Two kinds of field can't be kept. A `Float` would come back changed, so use a `Decimal` instead. A `Result` can't be saved at all, so keep the value in an `Option`, or the error in a field of its own. `croft check` points at the field, even when the `Float` or `Result` sits inside one of its values.
+
+```croft
+aggregate Voyage {
+  id: VoyageId
+  fuel: Float
+}
+
+repository Voyages for Voyage
+// error: repository `Voyages` saves `Voyage`, so its field `fuel` can't hold
+// a `Float`; use a `Decimal` instead, such as `Decimal<2>`
+```
+
 ## Reading back
 
 Storage keeps bytes from outside the program, which can be damaged or changed. So finding an aggregate checks everything it reads back:
