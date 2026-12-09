@@ -101,7 +101,16 @@ fn is_reefer(flags: Int): Bool = flags & REEFER != 0
 fn flip(flags: Int): Int = ~flags & MASK
 ```
 
-Shifts go from 0 to 31. An amount only known while the program runs stops it when it's outside that, unless the target sets `checks = false`. Then only the amount's lowest 5 bits count, so shifting by 40 shifts by 8, and shifting by -1 shifts by 31.
+Shifts go from 0 to 31. Where the amount is known, `croft check` reports one outside that, through calls to functions as well.
+
+```croft
+fn flag(bit: Int): Int = 1 << bit
+
+// an error: `flag(40)` can't shift by 40, only by 0 to 31, in `1 << 40`
+fn far(): Int = flag(40)
+```
+
+An amount only known while the program runs stops it with "shift by less than 0 or more than 31" when it's outside that, unless the target sets `checks = false`. Then only the amount's lowest 5 bits count, so shifting by 40 shifts by 8, and shifting by -1 shifts by 31.
 
 ## Bytes
 
