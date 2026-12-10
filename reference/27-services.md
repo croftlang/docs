@@ -59,7 +59,7 @@ An operation that lists its own `calls` in its contract block can only narrow th
 
 ```croft
 fn greet() {
-  calls { Console }   // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
+  calls { Console } // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
 } = Console.print("hello")
 ```
 
@@ -96,7 +96,7 @@ An operation's `calls` say every port it can reach. So one that calls another op
 service Navigation {
   fn start() {
     calls { Voyages }
-  } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
+  } = describe(1) // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
 
   fn describe(id: VoyageId) {
     calls { Console }
