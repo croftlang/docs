@@ -208,6 +208,77 @@ A target that doesn't set `stack` gets 1 MiB (1048576 bytes), the main thread's 
 
 The estimate counts each function's own variables, laid out with the target's `pointer_size` and `alignment`, but not the return addresses and saved registers every call adds. Leave room for them: set `stack` a little below what the machine really has.
 
+## Size hints
+
+A size hint is a `Length`, `Range` or setting that would fit what your program actually holds, with the bytes it would save. `croft size` lists them for the target you ask about, most saved first, each with where it goes and the exact text to write there. A size hint never changes the program: you write the `Length` yourself.
+
+```toml
+[package]
+name = "shipping"
+version = "0.1.0"
+
+[target.spectrum_48k]
+main = "Voyage.plan"
+memory = 32000
+```
+
+```croft
+context Shipping
+
+export { Voyage }
+
+value Container {
+  code: String
+  harbour: String where Length(0, 40)
+  weight: Int
+}
+
+fn containers(): List<Container> = [
+  Container { code: "MSCU1234", harbour: "Leith", weight: 12 },
+  Container { code: "MAEU77", harbour: "Rotterdam", weight: 30 }
+]
+
+service Voyage {
+  fn plan(): Unit {
+    calls { Console }
+  } = {
+    let all = containers()
+    Console.print(all.get(0).map(c -> c.harbour).unwrap_or("none"))
+  }
+}
+```
+
+`croft size . --target spectrum_48k` ends with:
+
+```
+Size hints     Saves   Write                                Note
+croft.toml:5     192   strings_length = 8
+main.croft:7      31   harbour: String where Length(0, 9)   smaller than your Length
+main.croft:6      24   code: String where Length(0, 8)
+main.croft:8       3   weight: Int where Range(12, 30)
+Size hints would save about 58 bytes on spectrum_48k (31322 free now).
+```
+
+A field's size hint saves that much in each value of its type, a function's result in each place it's kept, and a setting in the whole program. The total leaves settings out, since they save bytes in the same strings as the fields.
+
+What gets a size hint:
+
+- a string, `Bytes` or list field, when every place that gives it a value has a known size: a literal, a `Length` or a `Range` is behind it. One place whose size comes only from the target's default, such as typed input or `Arguments`, means no size hint. A field with a `Length` is listed too, marked as smaller than your `Length`.
+- a field that one place is known to give more than it holds, so it would be cut short. That one costs bytes, and comes first.
+- a whole-number field, with a `Range`, when every value it's given is known and that keeps it in fewer bytes.
+- the result of an exported function or operation, when its body never gives back as much as its `Length` holds, or gives back more than it can hold.
+- `strings_length` or `bytes_length`, when every value kept in the target's room is known and none needs as much.
+
+A size hint suggests the exact size, not one rounded up, since a field `Length` broken by a value the compiler can see is already an error from `croft check`. When the values come from a Croft adapter's literals, the size hint says it holds today's values only: adding a word to the adapter means raising the `Length` again. A shorter `Length` on a saved aggregate's field, or on anything it holds, makes an old save holding a longer value load as `StorageDamaged`, so those size hints say it's saved.
+
+The editor shows each size hint on its line too, quietly, as a hint rather than a problem, when you open or save a file in a project with no errors:
+
+```
+size hint: `Container.code` never holds more than 8 characters; `Length(0, 8)` would save 24 bytes per `Container`
+```
+
+It's worked out for every target in croft.toml. One that reads the same on every target shows once, and one that differs shows once for each group of targets, naming them.
+
 ## Native C files
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
