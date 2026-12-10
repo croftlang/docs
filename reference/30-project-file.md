@@ -165,13 +165,27 @@ A value kept in an inferred size longer than `strings_length` takes more stack, 
 
 ## Sizes for `croft size`
 
-`croft size` reports how much memory each type and function takes. Out of the box it counts as an 8-bit compiler lays things out: 2-byte pointers and no padding. Three settings make it count as your target's C compiler does:
+`croft size` reports how much memory each type and function takes, and hovering in the editor shows the same sizes. Both lay things out the way the target's C compiler does. Croft works that out from the compiler's name, the first word of `cc` (see [Will it fit?](#will-it-fit)), without running it, so the editor stays quick and works offline:
 
-- `pointer_size`: the bytes a pointer takes, 2, 4 or 8. The default is 2.
-- `alignment`: the most bytes a value is aligned to, 1, 2, 4 or 8. A number starts at a multiple of its own size, or of this if that's less. The default is 1.
-- `struct_alignment`: the least bytes a struct is aligned to, 1, 2, 4 or 8. The default is 1.
+- No `cc`, or `cc`, `gcc` or `clang`: as on the machine running Croft. On a 64-bit Mac, Linux or Windows, that's 8-byte pointers, values aligned to 8 bytes, and no padding in a struct.
+- `m68k-atari-mint-gcc`, or any compiler starting with `m68k-`: 4-byte pointers, values aligned to 2 bytes, and structs to 2, as on the Atari ST.
+- `zcc` or `sdcc`: 2-byte pointers and no padding, as on the Z80.
+- A cross-compiler named for its machine, such as `x86_64-w64-mingw32-gcc` or `aarch64-linux-gnu-gcc`: that machine's layout. 32-bit x86 Linux (`i686-linux-gnu-gcc`) has 4-byte pointers and aligns values to 4 bytes. 32-bit Windows, 32-bit ARM and WebAssembly (`clang --target=wasm32-wasi`) have 4-byte pointers and align values to 8.
 
-On the Atari ST's 68000, pointers are 4 bytes, anything of 2 bytes or more starts at an even address, and every struct is an even size:
+A compiler Croft doesn't know is laid out as a Z80, with 2-byte pointers and no padding. `croft size` says under its title which layout it used and where it came from:
+
+```
+Sizes for atari_st, in bytes
+4-byte pointers, values aligned to 2 bytes, structs to 2, from the compiler `m68k-atari-mint-gcc`. You can change the layout with pointer_size, alignment and struct_alignment in croft.toml.
+```
+
+Three settings change it. Each one you write wins over the compiler's, and the ones you leave out still come from the compiler:
+
+- `pointer_size`: the bytes a pointer takes, 2, 4 or 8.
+- `alignment`: the most bytes a value is aligned to, 1, 2, 4 or 8. A number starts at a multiple of its own size, or of this if that's less.
+- `struct_alignment`: the least bytes a struct is aligned to, 1, 2, 4 or 8.
+
+On the Atari ST's 68000, pointers are 4 bytes, anything of 2 bytes or more starts at an even address, and every struct is an even size. If you build for it with a compiler Croft doesn't know, write that yourself:
 
 ```toml
 [target.atari_st]
@@ -180,9 +194,9 @@ alignment = 2
 struct_alignment = 2
 ```
 
-So a value with a `Bool` and an `Int` takes 6 bytes there, and 5 on a target with no padding.
+So a value with a `Bool` and an `Int` takes 6 bytes there, 8 on a 64-bit desktop, and 5 on a Spectrum, where nothing is padded.
 
-These settings only change what `croft size` reports. The C that Croft writes is the same, and the C compiler still lays it out its own way.
+These settings only change what `croft size` and the editor report. The C that Croft writes is the same, and the C compiler still lays it out its own way.
 
 ## Will it fit?
 
@@ -218,6 +232,7 @@ The deepest stack follows the chain of calls from `main` whose variables add up 
 ```toml
 [target.spectrum_48k]
 main = "Manifests.print"
+cc = "zcc +zx -compiler=sdcc"
 stack = 2048
 ```
 
@@ -247,7 +262,7 @@ The names are the C functions Croft writes: `Shipping_count` is `count` in the `
 
 A target that doesn't set `stack` gets 1 MiB (1048576 bytes), the main thread's stack on Windows. Linux and macOS give 8 MiB, so the default keeps a program to what all three can give it. If yours only runs where there's more, set `stack` higher.
 
-The estimate counts each function's own variables, laid out with the target's `pointer_size` and `alignment`, but not the return addresses and saved registers every call adds. Leave room for them: set `stack` a little below what the machine really has.
+The estimate counts each function's own variables, laid out as the target's compiler does (see [Sizes for `croft size`](#sizes-for-croft-size)), but not the return addresses and saved registers every call adds. Leave room for them: set `stack` a little below what the machine really has.
 
 ## Size hints
 
@@ -260,6 +275,7 @@ version = "0.1.0"
 
 [target.spectrum_48k]
 main = "Voyage.plan"
+cc = "zcc +zx -compiler=sdcc"
 memory = 32000
 ```
 
@@ -297,7 +313,7 @@ croft.toml:5     192   strings_length = 8
 main.croft:7      31   harbour: String where Length(0, 9)   lowers your Length
 main.croft:6      24   code: String where Length(0, 8)
 main.croft:8       3   weight: Int where Range(12, 30)
-Size hints would save about 58 bytes on spectrum_48k (31322 free now).
+Size hints would save about 58 bytes on spectrum_48k (27347 free now).
 For fields and results, Saves is the bytes saved in each value. For settings, it's the whole program.
 ```
 
