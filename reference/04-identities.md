@@ -12,6 +12,46 @@ identity VesselId for Vessel: Int where Range(1, 99)
 identity ContainerId for Container: Int where Range(0, MAX_CONTAINERS - 1)
 ```
 
+## Making an identity
+
+An identity comes from one of three places.
+
+A whole-number literal works wherever an identity built on `Int` is expected:
+
+```croft
+const FIRST_VOYAGE: VoyageId = 1
+```
+
+A [port](25-ports.md) can give one back, such as an adapter that reads them from a file.
+
+Code in the identity's own context can make one built on `Int` from a number it worked out while the program runs. Write the identity's name with the number in brackets:
+
+```croft
+fn next_voyage(after: VoyageId): VoyageId = VoyageId(after.value + 1)
+```
+
+The number is checked against the identity's constraints, as a [single-value type](07-single-value-types.md)'s is. When `croft check` can work it out, breaking them is an error:
+
+```
+error: `VoyageId` is given `1000` for `value`, which breaks `Range(1, 999)`
+```
+
+Otherwise the program stops when it runs with `VoyageId: value must satisfy Range(1, 999)`, unless the target turns checks off.
+
+Only the identity's own context can make one from a number. Other contexts get theirs from that context, through its services and events:
+
+```
+error: only `Shipping` can make a `VoyageId`, so this context has to get one from `Shipping`
+```
+
+## Reading the number
+
+`.value` gives the number an identity built on `Int` holds, in any context. That's how you print one:
+
+```croft
+Console.print("Voyage " + voyage.value.to_string())
+```
+
 ## The identity field
 
 The aggregate or entity holds its identity in one field, and that field can have any name.
