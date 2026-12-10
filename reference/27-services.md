@@ -97,7 +97,7 @@ Other services are their own business: calling `Invoicing.charge(10)` doesn't ad
 
 ## A service across files
 
-In a file with a context header, `service Navigation` as a header line claims the rest of the file, the way `aggregate` does. Its `calls`, if any, come on the next line.
+A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`, with its `calls`, if any, on the next line.
 
 ```croft
 context Shipping
@@ -107,4 +107,4 @@ calls { Display, Voyages }
 fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
 ```
 
-A service can be split across files like this. Each file's `calls` apply only to the operations in that file, so what an operation can call is always written where it is.
+When a service is split across files this way, each file's `calls` apply only to the operations in that file, so what an operation can call is always written where it is.
