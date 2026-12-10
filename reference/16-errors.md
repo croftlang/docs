@@ -60,6 +60,17 @@ fn elsewhere(error: Voyage.ContainerMissing, other: ContainerId): Voyage.Contain
 
 An enum of errors, such as `ShippingError`, can be any of its errors, so `match` on it first and read the fields in an arm, as `message` does below.
 
+In a `match`, an error's fields can be named the way the error is made, in braces. Each name binds that field, in any order, and `container_id: missing` binds it to another name.
+
+```croft
+fn missing(error: ShippingError): Option<ContainerId> = match error {
+  ContainerMissing { container_id } -> Some(container_id)
+  _ -> None
+}
+```
+
+Name every field, or leave the braces out to match the error whatever its fields hold. Brackets work too, `ContainerMissing(container_id)`, and bind the fields in the order they're declared.
+
 ## Messages
 
 Messages shown to the user aren't part of the domain. They live in the outer layer, which turns each error into text.
