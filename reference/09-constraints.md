@@ -50,7 +50,7 @@ draft: Float where Range(0.5, 21.5)
 
 ## Where constraints go
 
-A constraint attaches to a field, a parameter, a `let`, each item of a list, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
+A constraint attaches to a field, a parameter, a `let`, a constant, each item of a list, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
 
 On a field, with `where`:
 
@@ -100,6 +100,12 @@ let unloaded: List<ContainerId> where Length(0, MAX_CONTAINERS) = []
 ```
 
 A list or map that `set` changes needs a `Length`, which sizes it as a field's does.
+
+On a [constant](03-constants.md):
+
+```croft
+const MAX_CREW: Int where Range(1, 40) = 24
+```
 
 ## Invariants
 
@@ -189,6 +195,6 @@ let given = give(5000)?
 
 So `croft check` accepts a call it knows will fail. A constraint with `or` is always checked, whatever the target's `checks` setting.
 
-Only a parameter's constraint can have `or`, whether it is written inline or in the [contract](12-contracts.md). A field, single value, result, loop counter or `let` has nowhere to fail, so its constraints must hold, and so must a value's invariants.
+Only a parameter's constraint can have `or`, whether it is written inline or in the [contract](12-contracts.md). A field, single value, result, loop counter, `let` or constant has nowhere to fail, so its constraints must hold, and so must a value's invariants.
 
 An aggregate's invariant is different. It always names the error its command or factory fails with.
