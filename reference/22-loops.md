@@ -29,6 +29,26 @@ fn listen(): Result<Unit, ShippingError> {
 
 A loop gives back `Unit`. A `?` inside it leaves the whole operation, not only the loop.
 
+## Reading until a port has nothing left
+
+A port that hands things over one at a time, such as the radio's reports, gives back an `Option`: `Some` with the next one, or `None` once there's nothing left. To read them all, `match` on each one inside the loop and `break` in the `None` arm.
+
+```croft
+// Steers by every report the radio has, then stops.
+fn follow_reports(): Result<Unit, ShippingError> {
+  calls { Radio }
+} = {
+  loop {
+    match Radio.next_report() {
+      Some(report) -> steer_by(report)?
+      None -> break
+    }
+  }
+}
+```
+
+`break` works as a match arm, so there's no need to check `is_none()` first and then match again.
+
 ## Counted loops
 
 A counted loop runs once for each value its counter's constraints allow, in order. `Range` includes both ends.

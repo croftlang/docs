@@ -209,9 +209,9 @@ stock.contains("crate")   stock.length()   stock.is_empty()   stock.keys()   sto
 `keys` and `values` come out in the order the keys were added, and so does a map you save and load again. Setting a key the map already has keeps its place, and removing one moves the keys after it down one place.
 
 ```croft
-stock.set("drum", 1).keys                   // ["pallet", "crate", "drum"]
-stock.set("drum", 1).remove("pallet").keys  // ["crate", "drum"]
-stock.set("pallet", 5).values               // [5, 2]
+stock.set("drum", 1).keys()                   // ["pallet", "crate", "drum"]
+stock.set("drum", 1).remove("pallet").keys()  // ["crate", "drum"]
+stock.set("pallet", 5).values()               // [5, 2]
 ```
 
 A set is written like a list, or `[]` when empty. An item listed twice is a mistake.

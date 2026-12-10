@@ -1,10 +1,10 @@
 # Errors
 
-An error is a named way that working with an aggregate can fail. Errors are part of the ubiquitous language, so they are named in the domain's words.
+An error is a named way that something in the domain can fail. Errors are part of the ubiquitous language, so they are named in the domain's words.
 
 ## Declaring errors
 
-An aggregate declares its own errors. Each has a name, and can have fields describing the failure. A comment directly above an error documents it.
+An aggregate declares the errors its commands and factories fail with. Each has a name, and can have fields describing the failure. A comment directly above an error documents it.
 
 ```croft
 aggregate Voyage {
@@ -20,6 +20,24 @@ aggregate Voyage {
 ```
 
 The compiler numbers errors automatically, so you never pick the numbers yourself.
+
+## Errors in a context
+
+A context can declare errors too, outside any aggregate. Its functions, services and ports can fail with them. That's how a port says what can go wrong, since a port belongs to no aggregate:
+
+```croft
+context Billing
+
+error NoTariff {
+  port_code: String
+}
+
+port Tariffs {
+  fn rate(port_code: String): Result<Int, NoTariff>
+}
+```
+
+The standard contexts work the same way: `Std.Files` declares `NotFound`, `NoRoom` and `Unreadable` in the context, and gathers them in the enum `FileError` that its `Files` port fails with.
 
 ## Naming an error with fields
 

@@ -76,11 +76,10 @@ service Navigation {
     calls { Radio, Display, Voyages }
   } = {
     loop {
-      let report = Radio.next_report()
-      if report.is_none() {
-        break
+      match Radio.next_report() {
+        Some(report) -> handle_report(FIRST_VOYAGE, Some(report))?
+        None -> break
       }
-      handle_report(FIRST_VOYAGE, report)?
     }
   }
 }
