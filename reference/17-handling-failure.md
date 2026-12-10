@@ -62,13 +62,17 @@ amount <= 100 or TooMany
 To deal with one error and pass on the rest, `match` on the `Result`. Name the error inside `Err(...)`, plainly or with its enum's name, and bind the rest with a later arm.
 
 ```croft
-service Sizes {
-  fn size_or_zero(path: String): Result<Int, FileError> {
-    calls { Files }
-  } = match Files.size(path) {
-    Ok(size) -> Ok(size)
-    Err(NotFound) -> Ok(0)            // a missing file is empty
-    Err(error) -> Err(error)          // anything else fails as before
+context Storage {
+  import { FileError } from Std.Files
+
+  service Sizes {
+    fn size_or_zero(path: String): Result<Int, FileError> {
+      calls { Files } from Std.Files
+    } = match Files.size(path) {
+      Ok(size) -> Ok(size)
+      Err(NotFound) -> Ok(0) // a missing file is empty
+      Err(error) -> Err(error) // anything else fails as before
+    }
   }
 }
 ```
@@ -84,5 +88,5 @@ An error with fields binds them in its own brackets, `Err(Blocked(reason, at))`,
 A `Result` that is neither passed up nor the body's result doesn't compile. Forget the `?` and the compiler says:
 
 ```croft
-// this `Result` is not handled: add `?`, or `or` and an error
+// this `Result` isn't handled: add `?`, or `or` and an error
 ```

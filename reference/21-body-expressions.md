@@ -41,7 +41,7 @@ A last arm of `_` handles every variant the arms above it don't.
 ```croft
 match kind {
   Bulk(tonnes) -> tonnes
-  _ -> 0          // every variant not handled above
+  _ -> 0 // every variant not handled above
 }
 ```
 
@@ -49,10 +49,10 @@ Inside a variant's brackets, a plain name binds that field, and a pattern matche
 
 ```croft
 match found {
-  Some(Ok(Bulk(tonnes))) -> tonnes    // bulk freight, found without trouble
-  Some(Ok(other)) -> 1                // any other freight
-  Some(Err(NotFound)) -> 0            // one error, by name
-  Some(Err(error)) -> -1              // every other error
+  Some(Ok(Bulk(tonnes))) -> tonnes // bulk freight, found without trouble
+  Some(Ok(other)) -> 1 // any other freight
+  Some(Err(NotFound)) -> 0 // one error, by name
+  Some(Err(error)) -> -1 // every other error
   None -> 0
 }
 ```
