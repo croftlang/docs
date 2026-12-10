@@ -9,8 +9,8 @@ An event is declared inside the aggregate that raises it, with fields for what i
 ```croft
 aggregate Voyage {
   event VesselMoved { to: Position }
-  event ContainerUnloaded { container_id: ContainerId  remaining_kg: Int }
-  event ContainerEmptied { container_id: ContainerId  at: Position }
+  event ContainerUnloaded { container_id: ContainerId, remaining_kg: Int }
+  event ContainerEmptied { container_id: ContainerId, at: Position }
 }
 ```
 
