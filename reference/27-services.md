@@ -41,7 +41,7 @@ Inside a service, its operations call each other by their own names. Anything el
 
 ## Calls for the whole service
 
-When most of a service's operations call the same ports, list them once, before the first operation. They're the default contract for every operation in the service: one that lists no `calls` of its own gets these.
+When most of a service's operations call the same ports, list them once for the whole service. They're the default contract for every operation in the service: one that lists no `calls` of its own gets these.
 
 ```croft
 service Navigation {
@@ -65,7 +65,7 @@ fn greet() {
 
 ## What a service exports
 
-A service lists the operations other services and the domain may call in `export`, first, before its `calls`. The rest are its own: only the other operations of the same service can call them, so a helper stays out of everyone else's way.
+A service lists the operations other services and the domain may call in `export`. The rest are its own: only the other operations of the same service can call them, so a helper stays out of everyone else's way.
 
 ```croft
 service Navigation {
@@ -88,6 +88,33 @@ A service with no `export` exports nothing, just like a [context](02-contexts.md
 
 Another context can call an operation only when both lists say so: its context exports the service, and the service exports the operation. The one exception is `main` in the [project file](30-project-file.md), which may name any operation, because it's where the program starts rather than a caller.
 
+## Where `export` and `calls` go
+
+By convention a service starts with its `export`, then its `calls`, then its operations, so a reader finds what it offers and what it reaches in one place. The compiler reads them anywhere among the operations, and a service can list either more than once; the lists join. `croft fmt` puts them back in order, keeping the comments above each one with it. This:
+
+```croft
+service Navigation {
+  fn start() = describe("Fog in the Channel.")
+
+  fn describe(text: String) = Console.print(text)
+  calls { Console }
+  export { start }
+}
+```
+
+comes out of `croft fmt` as:
+
+```croft
+service Navigation {
+  export { start }
+  calls { Console }
+
+  fn start() = describe("Fog in the Channel.")
+
+  fn describe(text: String) = Console.print(text)
+}
+```
+
 ## Calling another operation of the same service
 
 An operation's `calls` say every port it can reach. So one that calls another operation of its own service lists every port that one calls.
@@ -108,7 +135,7 @@ Other services are their own business: calling `Invoicing.charge(10)` doesn't ad
 
 ## A service across files
 
-A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`, with its `export` and its `calls`, if it has them, on the next lines, in that order.
+A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`. Its `export` and its `calls`, if it has them, go on the next lines, in that order, as they do in braces.
 
 ```croft
 context Shipping

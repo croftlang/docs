@@ -43,6 +43,8 @@ context Reading {
 }
 ```
 
+A context's `export` goes first by convention, straight under its opening line, and `croft fmt` moves it there. The compiler reads it anywhere in the context, and a context can list `export` more than once, with the lists joining.
+
 A name can be exported only once. A [service](27-services.md#what-a-service-exports) has an `export` of its own, listing the operations other code may call, and it works the same way: what a context or a service doesn't export stays private to it. `Parsing`'s `Parser` above has to export `count`, as well as `Parsing` exporting `Parser`.
 
 An aggregate is never exported, nor is anything inside it except its events. Other contexts know it by its identity, and its errors through an enum its own context exports, as [Handling failure](17-handling-failure.md) shows. Its repository can't be exported either, and neither can anything whose fields or signature hold the aggregate. Export a service that works with it, and pass its identity instead.
