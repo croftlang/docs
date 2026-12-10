@@ -225,7 +225,7 @@ This program reads up to 100 lines from its arguments, and both `print` and `cou
 
 ```croft
 context Shipping {
-  fn count(lines: List<String> where Length(0, 100)): Int = lines.reverse().length
+  fn count(lines: List<String> where Length(0, 100)): Int = lines.reverse().length()
 
   service Manifests {
     fn print(): Unit {

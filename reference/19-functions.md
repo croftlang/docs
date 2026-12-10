@@ -44,10 +44,10 @@ So this doesn't compile:
 ```croft
 // function `total` calls itself, so the stack it needs has no known size, and every program's stack needs one; use a loop instead
 fn total(distances: List<Int>): Int = {
-  if distances.is_empty {
+  if distances.is_empty() {
     0
   }
-  distances.first.unwrap_or(0) + total(distances.drop(1))
+  distances.first().unwrap_or(0) + total(distances.drop(1))
 }
 ```
 
