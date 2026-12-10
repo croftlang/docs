@@ -7,14 +7,14 @@ The file uses three things declared in other files of the same context: the `Loa
 ```croft
 // A ship on one voyage, and the containers it carries.
 context Shipping {
-  import { max } from Std.Numbers
-
   export {
     VoyageId,
     ContainerId,
     Position,
     Voyage.ContainerEmptied
   }
+
+  import { max } from Std.Numbers
 
   const MAX_CONTAINERS: Int = 16
   const MAX_WEIGHT_KG: Int = 30000
