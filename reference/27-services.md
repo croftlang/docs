@@ -8,6 +8,8 @@ This one has a single operation. It applies one position report to the voyage, s
 
 ```croft
 service Navigation {
+  export { handle_report }
+
   // Applies one position report to the voyage, saves it and marks the vessel.
   fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> {
     calls { Display, Voyages }
@@ -35,7 +37,7 @@ An operation is called with its service in front, from another service's operati
 Navigation.handle_report(FIRST_VOYAGE, report)?
 ```
 
-Inside a service, its operations call each other by their own names. Another context calls a service it imports, which the service's own context must export.
+Inside a service, its operations call each other by their own names. Anything else can call only the operations the service exports, which is why `Navigation` above starts with `export { handle_report }`.
 
 ## Calls for the whole service
 
@@ -57,25 +59,34 @@ An operation that lists its own `calls` in its contract block can only narrow th
 
 ```croft
 fn greet() {
-  calls { Console }   // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
+  calls { Console } // error: `greet` calls `Console`, which `Navigation` doesn't list in its `calls`
 } = Console.print("hello")
 ```
 
-## Private operations
+## What a service exports
 
-`private` in front of `fn` makes an operation that only the other operations of its service can call.
+A service lists the operations other services and the domain may call in `export`, first, before its `calls`. The rest are its own: only the other operations of the same service can call them, so a helper stays out of everyone else's way.
 
 ```croft
 service Navigation {
+  export { start }
   calls { Console }
 
   fn start() = describe("Fog in the Channel.")
 
-  private fn describe(text: String) = Console.print(text)
+  fn describe(text: String) = Console.print(text)
 }
 ```
 
-Calling it from outside is an error: `` `describe` is private to `Navigation`, so only its own operations can call it ``.
+Calling `describe` from anywhere else is an error:
+
+```
+`describe` isn't exported from `Navigation`, so only `Navigation`'s own operations can call it: add it to `Navigation`'s `export`
+```
+
+A service with no `export` exports nothing, just like a [context](02-contexts.md) with none. Exporting a name the service doesn't declare, or the same name twice, is an error too.
+
+Another context can call an operation only when both lists say so: its context exports the service, and the service exports the operation. The one exception is `main` in the [project file](30-project-file.md), which may name any operation, because it's where the program starts rather than a caller.
 
 ## Calling another operation of the same service
 
@@ -85,9 +96,9 @@ An operation's `calls` say every port it can reach. So one that calls another op
 service Navigation {
   fn start() {
     calls { Voyages }
-  } = describe(1)   // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
+  } = describe(1) // error: `start` calls `describe`, which calls `Console`: add `Console` to `start`'s `calls`
 
-  private fn describe(id: VoyageId) {
+  fn describe(id: VoyageId) {
     calls { Console }
   } = Console.print("Fog in the Channel.")
 }
@@ -97,14 +108,15 @@ Other services are their own business: calling `Invoicing.charge(10)` doesn't ad
 
 ## A service across files
 
-A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`, with its `calls`, if any, on the next line.
+A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`, with its `export` and its `calls`, if it has them, on the next lines, in that order.
 
 ```croft
 context Shipping
 service Navigation
+export { handle_report }
 calls { Display, Voyages }
 
 fn handle_report(voyage_id: VoyageId, report: Option<PositionReport>): Result<Unit, ShippingError> = ...
 ```
 
-When a service is split across files this way, each file's `calls` apply only to the operations in that file, so what an operation can call is always written where it is.
+When a service is split across files this way, each file's `calls` apply only to the operations in that file, so what an operation can call is always written where it is. Each file can have its own `export` too, listing operations from that file, and the service exports everything the lists name together.
