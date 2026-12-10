@@ -15,7 +15,7 @@ Every operation can fail with StorageError, so swapping one adapter for another 
 // map key or set item kept twice, or a broken constraint or invariant
 ```
 
-StorageError and Storage are built in, and need no import.
+StorageError and Storage are built in, so a context with a repository needs no import for them.
 
 ## With no body
 
