@@ -41,7 +41,7 @@ A value has no identity, so keep the values in one list and hold their indexes i
 
 ```croft
 value Route {
-  stops: List<Int>    // indexes into the list of every Route
+  stops: List<Int> // indexes into the list of every Route
 }
 ```
 
@@ -50,7 +50,7 @@ An aggregate or entity holds an id instead. Its [identity](04-identities.md) is 
 ```croft
 aggregate Cargo {
   id: TrackingId
-  split_from: Option<TrackingId>    // the Cargo it came from, by its id
+  split_from: Option<TrackingId> // the Cargo it came from, by its id
 }
 ```
 
@@ -59,7 +59,7 @@ aggregate Cargo {
 Make a value with its type name and its fields.
 
 ```croft
-let start = Position { latitude: 51, longitude: 1 }    // make a new Position
+let start = Position { latitude: 51, longitude: 1 } // make a new Position
 ```
 
 ## Starting values
@@ -73,7 +73,7 @@ value Sighting {
   reported: Bool = false
 }
 
-let iceberg = Sighting { kind: Iceberg, at: start }    // reported is false
+let iceberg = Sighting { kind: Iceberg, at: start } // reported is false
 ```
 
 A starting value is worked out on its own, so it can name constants and variants but not the other fields. When it breaks the field's constraints, it's an error from `croft check`.
@@ -92,7 +92,7 @@ The fields of entities, aggregates, [events](11-events.md), [errors](16-errors.m
 A value never changes, so to change one you copy it with `with`, giving the fields that are different. The original stays as it was.
 
 ```croft
-let moved = start with { longitude: start.longitude + 1 }    // copy it, changing longitude
+let moved = start with { longitude: start.longitude + 1 } // copy it, changing longitude
 ```
 
 ## Invariants
