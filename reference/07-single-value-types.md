@@ -32,7 +32,7 @@ fn greet(name: Name): String = "Hello, " + name.value
 A single-value type has none of the operators of the type it holds. A `Weight` has no `+`:
 
 ```croft
-load + 10      // error: cannot do arithmetic on `Weight`
+load + 10 // error: can't do arithmetic on `Weight`
 ```
 
 So arithmetic makes a new one. Work with the value inside, then wrap the result. Making the new `Weight` checks its constraints.

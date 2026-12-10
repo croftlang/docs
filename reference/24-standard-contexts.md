@@ -54,20 +54,21 @@ calls { Console as console, Std.Files.Files }
 Printing, to the normal output or the error output.
 
 ```croft
-Console.print("hello")   Console.print_error("no such voyage")
+Console.print("hello")
+Console.print_error("no such voyage")
 ```
 
 Reading a line of input. It gives `None` at the end of the input.
 
 ```croft
-Console.read_line()   // Option<String>
+Console.read_line() // Option<String>
 ```
 
 The program's arguments, and its environment variables. `Environment.get` gives `None` when the variable isn't set.
 
 ```croft
-Arguments.all()   // List<String>
-Environment.get("HOME")   // Option<String>
+Arguments.all() // List<String>
+Environment.get("HOME") // Option<String>
 ```
 
 Stopping the program with an exit code from 0 to 255.
@@ -83,20 +84,25 @@ Strings, and text to and from bytes.
 Searching a string. `index_of` gives back an `Option<Int>`.
 
 ```croft
-name.contains("Sir")   name.starts_with("Sir")   name.ends_with("!")
-name.index_of("Sir")   // Option<Int>
+name.contains("Sir")
+name.starts_with("Sir")
+name.ends_with("!")
+name.index_of("Sir") // Option<Int>
 ```
 
 Changing case, and trimming. `trim` takes off the spaces, tabs, `"\r"` and `"\n"` at either end.
 
 ```croft
-name.to_upper()   name.to_lower()   name.trim()
+name.to_upper()
+name.to_lower()
+name.trim()
 ```
 
 Cutting a string up.
 
 ```croft
-name.slice(0, 3)   line.split(",")
+name.slice(0, 3)
+line.split(",")
 ```
 
 `lines` leaves out each `"\n"` or `"\r\n"`, and gives no empty line after the last.
@@ -110,15 +116,18 @@ A list of strings holds 16 unless a `Length` on one in the program says more. A 
 Building strings. `join` is for a `List<String>`.
 
 ```croft
-html.replace("&", "&amp;")   "-".repeat(8)
-weight.to_string().pad_left(5, "0")   name.pad_right(10, " ")
+html.replace("&", "&amp;")
+"-".repeat(8)
+weight.to_string().pad_left(5, "0")
+name.pad_right(10, " ")
 names.join(", ")
 ```
 
 Turning text into bytes and back.
 
 ```croft
-"DN".to_bytes()   data.to_text()
+"DN".to_bytes()
+data.to_text()
 ```
 
 ## Text to numbers and back
@@ -126,27 +135,27 @@ Turning text into bytes and back.
 `to_int` reads digits with an optional `"-"`, and gives `None` past `Int`'s range.
 
 ```croft
-text.to_int()   // Option<Int>
+text.to_int() // Option<Int>
 ```
 
 `to_decimal` reads a [`Decimal`](20-numbers.md). The number of places comes from where it goes.
 
 ```croft
-let price: Option<Decimal<2>> = "12.5".to_decimal()   // Some(12.50)
+let price: Option<Decimal<2>> = "12.5".to_decimal() // Some(12.50)
 ```
 
 `code_at` gives a character's code from 0 to 255, or `None` past the end. `from_code` goes the other way, and a code that isn't from 0 to 255 is a mistake.
 
 ```croft
-name.code_at(0)   // Option<Int>
-from_code(65)   // "A"
+name.code_at(0) // Option<Int>
+from_code(65) // "A"
 ```
 
 `to_hex` writes capitals with no prefix, and a number below zero as its 32 bits. `from_hex` reads either case, with no prefix or sign, and gives `None` past 32 bits.
 
 ```croft
-255.to_hex()   // "FF"; (-1).to_hex() is "FFFFFFFF"
-from_hex("ff")   // Some(255)
+255.to_hex() // "FF"; (-1).to_hex() is "FFFFFFFF"
+from_hex("ff") // Some(255)
 ```
 
 ## Std.Numbers
@@ -154,19 +163,22 @@ from_hex("ff")   // Some(255)
 `max`, `min` and `abs`, and the `Decimal` type.
 
 ```croft
-max(a, b)   min(a, b)   abs(n)   Decimal<2>
+max(a, b)
+min(a, b)
+abs(n)
+let price: Decimal<2> = 4.50
 ```
 
 `clamp` keeps a number between a low and a high. A low above the high is a mistake.
 
 ```croft
-clamp(volume, 0, 11)   // volume kept from 0 to 11
+clamp(volume, 0, 11) // volume kept from 0 to 11
 ```
 
 `pow` raises a number to a power. An exponent below zero, or an answer past 32 bits, is a mistake.
 
 ```croft
-pow(2, 10)   // 1024
+pow(2, 10) // 1024
 ```
 
 `sign` gives -1, 0 or 1.
@@ -178,7 +190,9 @@ sign(n)
 The checked versions give `None` when the answer goes past 32 bits. [Numbers](20-numbers.md) says what happens to the mistakes above.
 
 ```croft
-checked_add(a, b)   checked_subtract(a, b)   checked_multiply(a, b)   // Option<Int>
+checked_add(a, b) // Option<Int>
+checked_subtract(a, b) // Option<Int>
+checked_multiply(a, b) // Option<Int>
 ```
 
 ## Std.Collections
@@ -195,23 +209,27 @@ A map's `get` gives back an `Option`. `set` and `remove` give back a changed cop
 
 ```croft
 let stock: Map<String, Int> = ["pallet": 1, "crate": 2]
-stock.get("crate")          // Some(2)
-stock.set("drum", 1)        // a copy with drum added
-stock.remove("pallet")      // a copy without pallet
+stock.get("crate") // Some(2)
+stock.set("drum", 1) // a copy with drum added
+stock.remove("pallet") // a copy without pallet
 ```
 
 The rest read the map.
 
 ```croft
-stock.contains("crate")   stock.length()   stock.is_empty()   stock.keys()   stock.values()
+stock.contains("crate")
+stock.length()
+stock.is_empty()
+stock.keys()
+stock.values()
 ```
 
 `keys` and `values` come out in the order the keys were added, and so does a map you save and load again. Setting a key the map already has keeps its place, and removing one moves the keys after it down one place.
 
 ```croft
-stock.set("drum", 1).keys()                   // ["pallet", "crate", "drum"]
-stock.set("drum", 1).remove("pallet").keys()  // ["crate", "drum"]
-stock.set("pallet", 5).values()               // [5, 2]
+stock.set("drum", 1).keys() // ["pallet", "crate", "drum"]
+stock.set("drum", 1).remove("pallet").keys() // ["crate", "drum"]
+stock.set("pallet", 5).values() // [5, 2]
 ```
 
 A set is written like a list, or `[]` when empty. An item listed twice is a mistake.
@@ -223,15 +241,17 @@ let seen: Set<Int> = [3, 1]
 `add` and `remove` give back a changed copy. Adding an item that is already there changes nothing.
 
 ```croft
-seen.add(2)                 // a copy with 2 added; adding 3 again changes nothing
-seen.remove(3)              // a copy without 3
+seen.add(2) // a copy with 2 added; adding 3 again changes nothing
+seen.remove(3) // a copy without 3
 ```
 
 `items` gives the items in the order they were added.
 
 ```croft
-seen.contains(1)   seen.length()   seen.is_empty()
-seen.items()                // List<Int>: [3, 1, 2]
+seen.contains(1)
+seen.length()
+seen.is_empty()
+seen.items() // List<Int>: [3, 1, 2]
 ```
 
 ## Std.Encoding
@@ -250,8 +270,8 @@ The `to_` names, the percent methods, `crc16` and `crc32` are methods of what th
 
 ```croft
 let header: Bytes = [0x44, 0x4E, 0xFF]
-header.to_hex()            // "444EFF"
-from_hex("444eff")         // Some([0x44, 0x4E, 0xFF]); None for "444", "0x44" or "44 4E"
+header.to_hex() // "444EFF"
+from_hex("444eff") // Some([0x44, 0x4E, 0xFF]); None for "444", "0x44" or "44 4E"
 ```
 
 ### Base64
@@ -259,8 +279,8 @@ from_hex("444eff")         // Some([0x44, 0x4E, 0xFF]); None for "444", "0x44" o
 Base64 is RFC 4648's standard alphabet with `=` padding.
 
 ```croft
-header.to_base64()         // "RE7/"
-from_base64("RE7/")        // Some([0x44, 0x4E, 0xFF]); None for anything but base64
+header.to_base64() // "RE7/"
+from_base64("RE7/") // Some([0x44, 0x4E, 0xFF]); None for anything but base64
 ```
 
 `from_base64` gives `None` for a length that isn't a multiple of 4, a character outside the alphabet, `=` anywhere but the end, or leftover bits that aren't 0. So each `Bytes` has exactly one base64 text.
@@ -272,8 +292,8 @@ from_base64("RE7/")        // Some([0x44, 0x4E, 0xFF]); None for anything but ba
 `percent_decode` reads either case, gives `None` for a `%` not followed by two hex digits, and leaves `+` as it is.
 
 ```croft
-"fish & chips".percent_encode()     // "fish%20%26%20chips"
-"fish%20%26%20chips".percent_decode()   // Some("fish & chips"); None for "100%"
+"fish & chips".percent_encode() // "fish%20%26%20chips"
+"fish%20%26%20chips".percent_decode() // Some("fish & chips"); None for "100%"
 ```
 
 ### Checksums
@@ -283,8 +303,8 @@ from_base64("RE7/")        // Some([0x44, 0x4E, 0xFF]); None for anything but ba
 Text is checked through its bytes.
 
 ```croft
-"123456789".to_bytes().crc16()   // 0x29B1
-"123456789".to_bytes().crc32()   // 0xCBF43926 as 32 bits: -873187034
+"123456789".to_bytes().crc16() // 0x29B1
+"123456789".to_bytes().crc32() // 0xCBF43926 as 32 bits: -873187034
 ```
 
 ### How long the results are
@@ -344,21 +364,21 @@ service Notes {
 `read` takes at most the number of bytes you give it, and a longer file fails with `NoRoom`. `read_part` skips some bytes and reads up to a number more, giving none past the end. `size` works however large the file is, up to 2147483647.
 
 ```croft
-let data = Files.read("notes.txt", 4096)?   // at most 4096 bytes
-let header = Files.read_part("manifest.bin", 16, 8)?   // up to 8 bytes, skipping the first 16
+let data = Files.read("notes.txt", 4096)? // at most 4096 bytes
+let header = Files.read_part("manifest.bin", 16, 8)? // up to 8 bytes, skipping the first 16
 let bytes = Files.size("logo.png")?
 ```
 
 `list` gives the names in a folder in byte order, with a `/` on the end of each folder's name.
 
 ```croft
-let pages = Files.list("docs")?   // ["a.md", "b.md", "drafts/"], in byte order
+let pages = Files.list("docs")? // ["a.md", "b.md", "drafts/"], in byte order
 ```
 
 `make_folder` also makes each folder on the way. `copy` works for a file of any size, not only what a `Bytes` holds. Copying a file onto itself leaves it as it is, and copying a folder fails with `Unreadable` without making anything. StdioFiles copies into a new file beside the copy and then renames it over, so a copy that fails part way, say on a full disk, leaves the file it'd replace as it was. `rename` moves a file on the same disk.
 
 ```croft
-Files.make_folder("site/blog")?    // and site, if it isn't there yet
+Files.make_folder("site/blog")? // and site, if it isn't there yet
 Files.copy("logo.png", "site/logo.png")?
 Files.rename("notes.txt", "site/notes.txt")?
 ```
@@ -385,7 +405,7 @@ service Manifests {
     calls { Http } from Std.Http
   } = {
     let response = Http.post("https://example.com/manifests", ["Content-Type": "application/octet-stream"], manifest)?
-    let list = Http.get("https://example.com/manifests", [:])?   // no headers
+    let list = Http.get("https://example.com/manifests", [:])? // no headers
     ...
   }
 }
@@ -425,7 +445,7 @@ service Inspections {
   // The bay a customs officer checks next.
   fn pick_bay(): Int {
     calls { Random }
-  } = Random.between(1, 24)   // `Random.between(24, 1)` doesn't compile: it breaks `low <= high`
+  } = Random.between(1, 24) // `Random.between(24, 1)` doesn't compile: it breaks `low <= high`
 }
 ```
 
@@ -455,8 +475,8 @@ service Loans {
   fn due(): Int {
     calls { Clock }
   } = {
-    let today = Clock.today()   // Date { year: 2026, month: 11, day: 27 }
-    let now = Clock.now()       // Time { hour: 9, minute: 30, second: 0 }
+    let today = Clock.today() // Date { year: 2026, month: 11, day: 27 }
+    let now = Clock.now() // Time { hour: 9, minute: 30, second: 0 }
     ...
   }
 }
@@ -477,9 +497,9 @@ A date is only ever one its month has. Its invariant `DayInMonth` makes a 29 Feb
 `days_between` and `add_days` count leap years. `days_between` is negative when the second date is earlier.
 
 ```croft
-let due = add_days(today, 30)   // Date { year: 2026, month: 12, day: 27 }
-add_days(Date { year: 2024, month: 2, day: 28 }, 1)   // 29 February 2024, a leap year
-days_between(today, Date { year: 2027, month: 1, day: 1 })   // 35
+let due = add_days(today, 30) // Date { year: 2026, month: 12, day: 27 }
+add_days(Date { year: 2024, month: 2, day: 28 }, 1) // 29 February 2024, a leap year
+days_between(today, Date { year: 2027, month: 1, day: 1 }) // 35
 ```
 
 A date past either end is an error from `croft check` when the date and the days are known. Otherwise it stops the program with checks on.
@@ -493,6 +513,6 @@ constraint LeapYear(year: Int) = is_leap_year(year)
 
 // 29 February, which only comes round in a leap year
 value LeapDay {
-  year: Int where LeapYear   // a `LeapDay` given 2025 for `year` doesn't compile: it breaks `LeapYear`
+  year: Int where LeapYear // a `LeapDay` given 2025 for `year` doesn't compile: it breaks `LeapYear`
 }
 ```

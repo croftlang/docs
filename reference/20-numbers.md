@@ -34,7 +34,7 @@ Where the values are known, `croft check` reports it, through calls to functions
 ```croft
 fn grow(n: Int): Int = n * 1000
 
-// an error: `grow(5000000)` works out `5000000 * 1000`, which gives 5000000000
+// an error: `grow(5000000)` works out `5000000 * 1000`, which gives 5000000000 and doesn't fit in 32 bits
 fn grown(): Int = grow(5000000)
 ```
 
@@ -69,8 +69,8 @@ fn share(total: Decimal<2>, people: Int): Decimal<2> = total / people
 
 ```croft
 let price: Decimal<2> = 4
-price.to_string()  // "4.00"
-price.round()      // 4, an Int
+price.to_string() // "4.00"
+price.round() // 4, an Int
 ```
 
 That sample also shows that a `let` can name its type.
@@ -127,8 +127,8 @@ A byte known to be outside 0 to 255, in a list or given to `add` or `set`, is an
 `add_u16` and `get_u16` write and read a number in two bytes, the low byte first.
 
 ```croft
-let tape = header.add_u16(6912)        // 0x1B00 as 00 1B, low byte first
-tape.get_u16(3)                        // Some(6912)
+let tape = header.add_u16(6912) // 0x1B00 as 00 1B, low byte first
+tape.get_u16(3) // Some(6912)
 ```
 
 For machines that keep the high byte first, such as the 68000, use `get_u16_be` and `add_u16_be`.

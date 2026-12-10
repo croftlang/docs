@@ -25,9 +25,9 @@ fn voyage_after(kind: HandlingType, voyage: VoyageNumber): Option<VoyageNumber> 
 You'll mostly meet options coming back from [built-ins](23-built-ins.md) that might not find anything.
 
 ```croft
-legs.first()                              // None when the list is empty
-legs.get(2)                               // None past the end
-legs.find(leg -> leg.load_at == origin)   // None when nothing matches
+legs.first() // None when the list is empty
+legs.get(2) // None past the end
+legs.find(leg -> leg.load_at == origin) // None when nothing matches
 ```
 
 A few in the [standard contexts](24-standard-contexts.md) do the same, such as `to_int`, which is `None` when the text isn't a number.

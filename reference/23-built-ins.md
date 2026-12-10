@@ -9,7 +9,7 @@ Every method is called with brackets, even one that takes nothing, such as `name
 `Some` wraps a value in an [`Option`](33-options.md). `Some(42)` is an `Option<Int>` with 42 inside.
 
 ```croft
-Some(value)
+Some(container)
 ```
 
 `None` is an empty `Option`, for when there's nothing to give back.
@@ -21,7 +21,7 @@ None
 `Ok` is the `Result` of something that worked, with its value inside.
 
 ```croft
-Ok(value)
+Ok(voyage)
 ```
 
 `Err` is the `Result` of something that failed, with the error inside. See [Handling failure](17-handling-failure.md).
@@ -45,13 +45,13 @@ Length(items, low, high)
 `debug` prints a value to the error output and hands it back, so you can wrap it around any expression. There's more in [Looking at a value](#looking-at-a-value).
 
 ```croft
-debug(value)
+debug(weight_kg)
 ```
 
 `debug_stop` prints the value the same way, then stops the program with exit code 1.
 
 ```croft
-debug_stop(value)
+debug_stop(weight_kg)
 ```
 
 ## Looking at a value
@@ -96,7 +96,7 @@ name.is_empty()
 `+` joins two strings into one.
 
 ```croft
-"Hong " + "Kong"   // "Hong Kong"
+"Hong " + "Kong" // "Hong Kong"
 ```
 
 `to_string` writes a whole number out in digits, with a `-` in front if it's below zero.
@@ -184,7 +184,7 @@ items + more
 `unique` keeps the first of each item, in order.
 
 ```croft
-items.unique()   // [3, 1, 3].unique() is [3, 1]
+items.unique() // [3, 1, 3].unique() is [3, 1]
 ```
 
 `insert` puts an item at a place from 0 to the list's length, and moves the items from there on one place later.
@@ -260,7 +260,7 @@ items.fold(0, (total, i) -> total + i.weight)
 `split` cuts a list into groups at each item its lambda gives back `true` for, and drops those items. Every group is kept, empty ones too, so a list with nothing to split at comes back whole, as one group.
 
 ```croft
-words.split(w -> w == "and")   // ["pack", "and", "ship"] gives [["pack"], ["ship"]]
+words.split(w -> w == "and") // ["pack", "and", "ship"] gives [["pack"], ["ship"]]
 ```
 
 Each group has room for the whole list, so splitting a list of 16 items keeps 17 lists of 16. More groups than the list of them has room for stops the program, unless the target sets `checks = false`, when the groups that fit are kept.
