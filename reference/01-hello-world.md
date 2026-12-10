@@ -59,7 +59,7 @@ croft fmt .                          # lay out the source files in the Croft sty
 croft lsp                            # the language server, for editors
 ```
 
-`croft lsp` is the language server the editor extensions use. It gives you errors as you type, hover, go to definition, completion, what a call takes while you type its arguments, and formatting. Hovering over a built-in method, such as `fold` or `split`, shows what it takes and what it does.
+`croft lsp` is the language server the editor extensions use. It gives you errors as you type, hover, go to definition, completion, what a call takes while you type its arguments, and formatting. Hovering over a built-in method, such as `fold` or `split`, shows what it takes and what it does. Hovering over a `let`, a parameter, a field or a function shows how much it holds on each target in `croft.toml`, the bytes it takes, and where that size comes from: your `Length`, its value, or the target's default such as `strings_length`.
 
 ## A bigger program
 
