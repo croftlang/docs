@@ -88,4 +88,4 @@ fn read_report(): Option<PositionReport> {
 
 The difference is that `import` only brings in names, while `calls` also lets the body call them.
 
-A service can also list `calls` once, before its first operation. That's the default contract for its operations, and an operation that lists its own `calls` can only narrow it. See [calls for the whole service](27-services.md#calls-for-the-whole-service).
+A service can also list `calls` once for all its operations. That's the default contract for its operations, and an operation that lists its own `calls` can only narrow it. See [calls for the whole service](27-services.md#calls-for-the-whole-service).
