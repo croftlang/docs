@@ -45,23 +45,82 @@ context Reading {
 
 An aggregate is never exported, nor is anything inside it except its events. Other contexts know it by its identity, and its errors through an enum its own context exports, as [Handling failure](17-handling-failure.md) shows. Its repository can't be exported either, and neither can anything whose fields or signature hold the aggregate. Export a service that works with it, and pass its identity instead.
 
-## Braces or a header
+## Braces or a header line
 
-A context can be written in braces, as above. It can also be opened with a header line at the top of a file, which claims the rest of the file.
-
-An `aggregate` header does the same for one aggregate. Here everything below the two header lines belongs to the `Voyage` aggregate in `Shipping`:
+A context can be written in braces, as above. It can also be declared with a header line: a line at the top of a file, such as `context Shipping`, with no braces. Everything below it belongs to it, to the end of the file.
 
 ```croft
-// shipping/voyage/commands.croft: a header claims the rest of the file
+// shipping/shipping.croft
+context Shipping
+
+export { Display, Navigation }
+
+identity VoyageId for Voyage: Int
+
+enum Direction { North, East, South, West }
+
+port Display {
+  fn clear()
+  fn show(text: String where Length(0, 32), row: Int where Range(0, 23))
+}
+```
+
+A service, an aggregate or an adapter can have a header line too. It comes after the context's, and a file has at most one of them. Here everything below the two header lines belongs to the `Voyage` aggregate in `Shipping`:
+
+```croft
+// shipping/voyage/commands.croft
 context Shipping
 aggregate Voyage
 
 command Steer(direction: Direction) = {
-  ...
+  set heading = direction
 }
 ```
 
-A context, or an aggregate, can be written in several parts. The compiler joins every part before checking them.
+A service's header line works the same way, with its `calls` on the next line if it has any:
+
+```croft
+// shipping/navigation.croft
+context Shipping
+service Navigation
+calls { Display }
+
+fn start(voyage_id: VoyageId) = {
+  Display.clear()
+  Display.show("Voyage under way", 0)
+}
+```
+
+And so does an adapter's, which names its port as well. Its fields and operations follow:
+
+```croft
+// platform/counting.croft
+// Counts what it's asked to show, for tests.
+context Platform
+import { Display } from Shipping
+adapter CountingDisplay for Display
+
+shown: Int = 0
+
+fn clear() = {
+  set shown = 0
+}
+```
+
+Inside a braced context, a service, aggregate or adapter must be braced too. Ports, repositories, values and everything else are always braced.
+
+Each of the four can be split across files by starting each file with the same header lines. The compiler joins every part before checking them, so a split aggregate or adapter is checked as one. This file adds the other operation of `CountingDisplay`, and every part of an adapter must name the same port:
+
+```croft
+// platform/counting-show.croft
+context Platform
+import { Display } from Shipping
+adapter CountingDisplay for Display
+
+fn show(text, row) = {
+  set shown = shown + 1
+}
+```
 
 ## Documenting a context
 

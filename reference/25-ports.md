@@ -22,6 +22,8 @@ port Radio {
 }
 ```
 
+A port is always braced: it has no [header line](02-contexts.md#braces-or-a-header-line), since its operations have no bodies.
+
 The work itself is done by an [adapter](28-adapters.md), and the [project file](30-project-file.md) picks which adapter fills each port on each target.
 
 ## Contracts on operations
