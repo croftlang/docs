@@ -28,6 +28,8 @@ aggregate Voyage {
 
 Something with identity that stands on its own is an aggregate with no entities.
 
+A big aggregate can be written with a [header line](02-contexts.md#braces-or-a-header-line), `aggregate Voyage`, and split across files, such as one for its fields and one for its commands.
+
 A new aggregate is only made by one of its [factories](13-factories.md).
 
 ## Invariants and errors

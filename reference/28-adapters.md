@@ -23,6 +23,8 @@ context Platform {
 }
 ```
 
+An adapter can also be written with a [header line](02-contexts.md#braces-or-a-header-line), `adapter SpectrumDisplay for Display`, and split across files.
+
 ## Native C
 
 Only adapters may call native C functions. A native function gets:
