@@ -253,23 +253,24 @@ service Voyage {
 ```
 Size hints     Saves   Write                                Note
 croft.toml:5     192   strings_length = 8
-main.croft:7      31   harbour: String where Length(0, 9)   smaller than your Length
+main.croft:7      31   harbour: String where Length(0, 9)   lowers your Length
 main.croft:6      24   code: String where Length(0, 8)
 main.croft:8       3   weight: Int where Range(12, 30)
 Size hints would save about 58 bytes on spectrum_48k (31322 free now).
+For fields and results, Saves is the bytes saved in each value. For settings, it's the whole program.
 ```
 
-A field's size hint saves that much in each value of its type, a function's result in each place it's kept, and a setting in the whole program. The total leaves settings out, since they save bytes in the same strings as the fields.
+A field's Saves is per value, so a field in a list of 20 saves 20 times that. The total leaves settings out, because a setting shrinks the same strings the field hints do.
 
 What gets a size hint:
 
-- a string, `Bytes` or list field, when every place that gives it a value has a known size: a literal, a `Length` or a `Range` is behind it. One place whose size comes only from the target's default, such as typed input or `Arguments`, means no size hint. A field with a `Length` is listed too, marked as smaller than your `Length`.
-- a field that one place is known to give more than it holds, so it would be cut short. That one costs bytes, and comes first.
+- a string, `Bytes` or list field, when every place that gives it a value has a known size: a literal, a `Length` or a `Range` is behind it. One place whose size comes only from the target's default, such as typed input or `Arguments`, means no size hint. A field with a `Length` is listed too, with the note "lowers your Length".
+- a field that's given more than it holds somewhere, so it's cut short. Fixing it costs bytes, so it comes first.
 - a whole-number field, with a `Range`, when every value it's given is known and that keeps it in fewer bytes.
 - the result of an exported function or operation, when its body never gives back as much as its `Length` holds, or gives back more than it can hold.
 - `strings_length` or `bytes_length`, when every value kept in the target's room is known and none needs as much.
 
-A size hint suggests the exact size, not one rounded up, since a field `Length` broken by a value the compiler can see is already an error from `croft check`. When the values come from a Croft adapter's literals, the size hint says it holds today's values only: adding a word to the adapter means raising the `Length` again. A shorter `Length` on a saved aggregate's field, or on anything it holds, makes an old save holding a longer value load as `StorageDamaged`, so those size hints say it's saved.
+A size hint suggests the exact size, not one rounded up, since a field `Length` broken by a value the compiler can see is already an error from `croft check`. When the values come from a Croft adapter's literals, the size hint notes there's no room to add more: if you add a word to the adapter, you'll need to raise the `Length` too. A shorter `Length` on a saved field means older saves with a longer value load as `StorageDamaged`, so those size hints note that they change the save format.
 
 The editor shows each size hint on its line too, quietly, as a hint rather than a problem, when you open or save a file in a project with no errors:
 
