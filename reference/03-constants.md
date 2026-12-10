@@ -23,3 +23,21 @@ value Position {
   longitude: Int where Range(-MAX_LONGITUDE, MAX_LONGITUDE)
 }
 ```
+
+## Constraints on constants
+
+A constant can take [constraints](09-constraints.md) after its type, as a field does:
+
+```croft
+const MAX_CREW: Int where Range(1, 40) = 24
+const WELCOME: String where Length(0, 200) =
+  "Welcome aboard. Containers are loaded from the north quay, and the line sails at six."
+```
+
+A constant's value is known when the program is compiled, so `croft check` tells you when it breaks one:
+
+```
+error: `MAX_CREW` is `48`, which breaks `Range(1, 40)`
+```
+
+A `Length` also says how much room a string, `Bytes` or list constant is kept in. Without one, a string constant gets the target's `strings_length`, which is 32 characters unless `croft.toml` says otherwise, so the longer text above needs its `Length`.
