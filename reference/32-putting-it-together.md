@@ -51,8 +51,8 @@ context Shipping {
     }
 
     event VesselMoved { to: Position }
-    event ContainerUnloaded { container_id: ContainerId  remaining_kg: Int }
-    event ContainerEmptied { container_id: ContainerId  at: Position }
+    event ContainerUnloaded { container_id: ContainerId, remaining_kg: Int }
+    event ContainerEmptied { container_id: ContainerId, at: Position }
 
     // Moves the vessel one degree, unless the water there can't be sailed.
     command Steer(direction: Direction) = {

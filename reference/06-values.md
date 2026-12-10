@@ -13,6 +13,12 @@ value Position {
 }
 ```
 
+Fields can share a line, with a comma between them. That's the rule for every list in Croft: items on the same line are separated by commas, and inside braces a new line separates them too.
+
+```croft
+value Speed { knots: Int, heading: Int }
+```
+
 A value's fields can be other values and enums.
 
 ```croft
