@@ -73,7 +73,7 @@ service Sizes {
 }
 ```
 
-An error with fields binds them in its own brackets, `Err(Blocked(reason, at))`, and patterns nest as deep as the value does: `Err(Wrapped(Inner.Gone))`. Naming every error does without the last arm; naming only some of them doesn't compile:
+An error with fields binds them in its own brackets, `Err(Blocked(reason, at))`, or by name in braces, `Err(Blocked { reason, at })`, and patterns nest as deep as the value does: `Err(Wrapped(Inner.Gone))`. Naming every error does without the last arm; naming only some of them doesn't compile:
 
 ```croft
 // this match doesn't handle `Err(NoRoom)`, `Err(Unreadable)`

@@ -57,6 +57,8 @@ match found {
 }
 ```
 
+An error is made with braces, so its pattern can name its fields in braces too, in any order: `Err(Blocked { reason, at })`. Writing `at: when` binds the field to another name. Every field has to be named, unless you leave the braces out.
+
 Every value still has to be handled. Leave out `Some(Ok(other))` above and the compiler says:
 
 ```croft
