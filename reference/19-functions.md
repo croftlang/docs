@@ -35,6 +35,19 @@ fn average(numbers: List<Int>): Int {
 } = numbers.sum(n -> n) / numbers.length()
 ```
 
+## Naming the arguments
+
+A call gives its arguments in the order of the parameters, or names every one of them, in any order:
+
+```croft
+distance(home, dock)
+distance(end: dock, start: home)
+```
+
+A call can't mix the two. `distance(home, end: dock)` stops with "name every argument to `distance` or none of them: `distance(start: home, end: dock)`".
+
+[Factories](13-factories.md) and [commands](14-commands.md) always name their arguments, since they're the domain's own sentences. A [constraint](09-constraints.md)'s arguments follow the same rule as a function's, and their names leave out the value it checks: `where Range(low: 0, high: 540)`.
+
 ## No calling itself
 
 A function can't call itself, directly or through other functions, operations or constraints. Each call needs room on the stack until it ends, and a call that can come back round to where it started needs room no one can work out. Without one, every program's stack has a known size, which is how [`croft size`](30-project-file.md) can tell you whether a program fits the machine.
