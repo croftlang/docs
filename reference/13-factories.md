@@ -47,8 +47,8 @@ An aggregate written out with its fields is only allowed in two places: inside i
 Anywhere else, it is an error.
 
 ```croft
-let voyage = Voyage { ... }        // a new `Voyage` is made by its factory: `Voyage.Plan`
-voyages.save(voyage with { ... })  // a `Voyage` changes by issuing one of its commands, not with `with`
+let voyage = Voyage { ... } // a new `Voyage` is made by its factory: `Voyage.Plan`
+voyages.save(voyage with { ... }) // a `Voyage` changes by issuing one of its commands, not with `with`
 ```
 
 To change a voyage you already have, issue one of its [commands](14-commands.md).
