@@ -59,11 +59,13 @@ A context that imports from another without a `uses` line for it is an error tha
 
 ## Starting data
 
-The body only sees what contexts export, so each context sets up its own starting data. Shipping exports a [service](27-services.md) whose operations the domain calls: `set_up` makes the first voyage, and `listen` loops over the radio's reports until there are none left.
+The body only sees what contexts export, so each context sets up its own starting data. Shipping exports a [service](27-services.md), and the service exports the operations the domain calls: `set_up` makes the first voyage, and `listen` loops over the radio's reports until there are none left.
 
 ```croft
 // in context Shipping, exported for the domain
 service Navigation {
+  export { set_up, listen }
+
   fn set_up(): Result<Unit, ShippingError> {
     calls { Voyages }
   } = {

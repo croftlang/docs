@@ -37,7 +37,7 @@ Voyages = "FileStorage"
 
 The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name. A native C file's name follows the same rule, with `.` allowed too.
 
-A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters and can't be private.
+A test target can run a service's operation instead of the domain, with adapters written in Croft. `main` names it with its service in front. It takes no parameters, and it doesn't have to be in its service's `export`, since it's where the program starts rather than a caller.
 
 ```toml
 [target.test]
@@ -127,7 +127,7 @@ A string parameter borrows what it is given rather than copying it, and takes as
 Some strings and `Bytes` with no `Length` don't take the target's room at all. The compiler works out the most each can hold from every value it's given, its inferred size, and keeps it in just that:
 
 - a `let`, whether `set` changes it or not, and the text a literal or `+` makes
-- the result and parameters of a function every call to which is in the same context: a `private fn`, or a context's function its `export` doesn't list
+- the result and parameters of a function or operation that isn't exported: a context's function its `export` doesn't list, or a service's operation its `export` doesn't list
 
 ```croft
 service Voyage {
@@ -141,7 +141,7 @@ service Voyage {
     Console.print(label(route))
   }
 
-  private fn label(stop: String): String = "Voyage from " + stop
+  fn label(stop: String): String = "Voyage from " + stop
 }
 ```
 
@@ -149,7 +149,7 @@ With `strings_length = 8`, `route` still keeps room for the 18 characters of `Le
 
 A `Length` you write always wins. When every value a `let` is given is shorter than its `Length`, it's kept in the longest of them, and the `Length` is still checked. It never holds more than its `Length` either: a longer value stops the program, or is cut short when the target sets `checks = false`. A string `set` from itself in a loop, such as `set report = report + ","`, has no end the compiler can see, so it keeps the target's `strings_length`; give it a `Length` to hold more.
 
-Fields, operations other services call, exported functions, translations and ports never get an inferred size: they're what other code and saved data rely on, so they keep their `Length` or the target's room. A field given a literal that's always too long for it is an error from `croft check`:
+Fields, exported operations, exported functions, translations and ports never get an inferred size: they're what other code and saved data rely on, so they keep their `Length` or the target's room. A field given a literal that's always too long for it is an error from `croft check`:
 
 ```
 main.croft:11:29: error: `Note` is given 63 characters for `text`, more than the 32 a `String` holds on `desktop`, so it would always be cut short: give the field a `Length`, such as `text: String where Length(0, 63)`
