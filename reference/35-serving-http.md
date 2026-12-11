@@ -96,7 +96,7 @@ if request.method == Get && request.path == "/voyages" {
 }
 ```
 
-The query is everything after the `?`, as the client sent it. Header names are in lower case, and a header sent more than once is kept once, with its values joined by `, `. A request keeps up to 16 headers, and leaves out any longer than the target's `strings_length`, which is 32 unless the project file says otherwise. Raise it if you need long headers, such as `user-agent` or `cookie`.
+The query is everything after the `?`, as the client sent it. Header names are in lower case, and a header sent more than once is kept once, with its values joined by `, `. A request keeps up to 16 headers. It leaves out one whose name is longer than 64 characters or whose value is longer than `HEADER_LENGTH`, which is 256 unless the target's `header_length` says otherwise, so a long `user-agent` or `cookie` arrives whole.
 
 ```croft
 let agent = request.headers.get("user-agent").unwrap_or("someone")
@@ -180,6 +180,7 @@ send_timeout = 30
 body_length = 16384
 path_length = 1024
 query_length = 1024
+header_length = 256
 processes = 1
 ```
 
@@ -191,6 +192,7 @@ processes = 1
 | `body_length` | 16384 | Bytes a `Response`'s body holds, the value of `BODY_LENGTH`. |
 | `path_length` | 1024 | Characters a `Request`'s path holds. |
 | `query_length` | 1024 | Characters a `Request`'s query holds. |
+| `header_length` | 256 | Characters a header's value holds, in a request, a response or the client's requests, the value of `HEADER_LENGTH`. |
 | `processes` | 1 | How many processes serve, or `"cores"` for one on each core. |
 
 A task that serves a connection keeps its request and its response in its slot, so these sizes are paid once for each slot. A server that only needs short URLs and small pages can lower them and serve more connections in the same memory. `croft size` shows what they come to.
