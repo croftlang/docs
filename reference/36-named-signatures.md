@@ -51,14 +51,42 @@ signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 fn free_charge(): Charge = weight_kg -> 0
 ```
 
-The compiler writes it as a function of its own, so it can only read its own parameters. One that reads anything else is an error:
+The compiler writes it as a function of its own.
+
+## Closures
+
+A lambda given as a value can read names from around it. It's then a closure: it keeps a copy of each name it reads, made when the lambda is, and the copy goes wherever the value goes. So a function can make one and give it back:
 
 ```croft
 signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
-// error: this lambda reads `rate`, so it can't be a `Charge`: a lambda given as a value can only read its own parameters. Pass `rate` as a parameter, or use a named function
-fn charge_at(rate: Int): Charge = weight_kg -> weight_kg * rate
+fn charge_at(rate: Int where Range(0, 10)): Charge = weight_kg -> weight_kg * rate
+
+fn harbour_charge(): Int = {
+  let heavy = charge_at(3)
+  heavy(200)
+}
 ```
+
+Croft's values never change in place, so the copy reads as the original would. A name that a `set` changes can't be read, since the copy could be out of date:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+service Tariffs {
+  fn quote(): Int = {
+    let rate = 2
+    set rate = 3
+    // error: this lambda reads `rate`, which a `set` changes, so the copy it keeps could be out of date: give it a `let` of the value it needs
+    let charge: Charge = weight_kg -> weight_kg * rate
+    charge(100)
+  }
+}
+```
+
+A closure can't keep a `Next`, a port, a repository or a channel, only values. It can keep a value of another named signature and call it, but not one of its own, since a `Charge` would then have to hold a `Charge`.
+
+The copies take room. A named signature that has a closure anywhere in the program keeps room in every value of it for the largest closure's copies, and `croft size` shows how much. A named signature with no closures is still only a pointer.
 
 ## Calling one
 
@@ -200,5 +228,7 @@ A chain's named signature can't list ports yet.
 ## In C
 
 A named signature becomes a C function pointer type, and every function that fits it is written with exactly that C type, so one call works for all of them. A lambda becomes a function of its own. A value of `Charge` takes as many bytes as a pointer on the target: two on the ZX Spectrum.
+
+When a named signature has closures, its values are a struct of the function and a union with room for each closure's copies, and each function takes a pointer to the copies first. A named function given as one is called through a small function that takes the copies and passes the rest on.
 
 A `Next` is passed as a pointer to a small `croft_next`: the list, how far along it the chain is, and the end. Calling `next` goes through one C function for each shape of chain, which calls the next function in the list, or the end, with the arguments as they came, so nothing is copied as it goes down the chain.
