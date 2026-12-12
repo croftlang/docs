@@ -133,6 +133,10 @@ service Navigation {
 
 Other services are their own business: calling `Invoicing.charge(10)` doesn't add its ports to yours.
 
+## Named signatures in a service
+
+A service can hold [named signatures](36-named-signatures.md) beside its operations. One written there holds operations, of this service or any other, and only operations can call through it. It's named like an operation, `Navigation.Report`, and `export` lists it for other contexts to use. [Named signatures in services](36-named-signatures.md#named-signatures-in-services) covers what fits one.
+
 ## A service across files
 
 A service can be written with a [header line](02-contexts.md#braces-or-a-header-line), `service Navigation`. Its `export` and its `calls`, if it has them, go on the next lines, in that order, as they do in braces.

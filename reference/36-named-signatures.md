@@ -137,19 +137,40 @@ fn same_charge(first: Charge, second: Charge): Bool = first == second
 
 A generic function can't be held yet, and a named signature can't have type parameters of its own yet.
 
-## Named signatures with ports
+## Named signatures in services
 
-A named signature can list the [ports](25-ports.md) its functions may call, in a contract block:
+Where a named signature is written decides what it holds, as it does for `fn`. One written in a context, outside any service, is pure: it holds functions and lambdas, which can't call [ports](25-ports.md) or [services](27-services.md), and anything can call through it.
+
+One written in a service is for operations. It's named like them, `Bridge.Report`, and the service's `export` lists it for other contexts to use. It calls the ports its service calls, or fewer, listed in a contract block of its own, as an operation's are:
 
 ```croft
+service Bridge {
+  export { Report, send }
+  calls { Radio }
+
+  // Holds operations, and calls `Radio` at most.
+  signature Report(position: Position): Unit {
+    calls { Radio }
+  }
+
+  fn send(report: Report, position: Position) = report(position)
+}
+```
+
+It holds operations of any service, plain functions, and lambdas. An operation of the same service fits when it calls no port the signature doesn't list. An operation of another service fits whatever it calls, since calling another service never adds its ports to yours. That's what lets shared code, such as a web framework's `Handler`, hold an application's own operations without knowing the ports they use. A lambda given as one is checked as an operation that calls the signature's ports, so it can call services too.
+
+Only a service operation or the [domain](29-domain.md) can call through one, as only they can call services. A function that takes a `Next` whose end is written in a service has to be an operation for the same reason.
+
+A named signature outside a service can't list ports:
+
+```croft
+// error: `Report` is written outside a service, so it's pure and can't call ports: write it in the service whose ports it calls
 signature Report(position: Position): Unit {
   calls { Radio }
 }
 ```
 
-A function fits it when it calls no port the signature doesn't list, so a pure function fits too. A [service](27-services.md) operation fits only a named signature that lists ports, and only a service operation or the [domain](29-domain.md) can call through one, as only they can call ports.
-
-Inside a [task](34-tasks-and-channels.md), a call through a named signature that lists ports isn't allowed yet: a task pauses inside port calls, and a call through a value doesn't say which operation it'll pause in. Named signatures with no ports work everywhere, tasks included.
+Inside a [task](34-tasks-and-channels.md), a call through a named signature written in a service runs the operation it holds to its end without pausing, for now. A task pauses before each port call, and a call through a value doesn't say which operation it'll pause in, so the other tasks wait while it runs. A later version will let it pause, with nothing in the program to change.
 
 ## No calling itself
 
@@ -223,7 +244,7 @@ A `Next` can only be called, or passed on as the last argument to a function tha
 
 A chain calls back into the functions it runs, but never deeper than its list is long, so the rule against calls that come back round doesn't apply to `next`. The stack a chain needs is counted from the longest list it can run, or from its list's `Length` when the compiler can't tell which lists it's given. A function that runs its own list again still can't, as that would come back round.
 
-A chain's named signature can't list ports yet.
+A chain's named signature written in a service holds operations, and so do its `Next` and its end.
 
 ## In C
 
