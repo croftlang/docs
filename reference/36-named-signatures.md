@@ -140,7 +140,7 @@ When it can't tell where a value came from, such as what another function gives 
 
 ## Chains
 
-A named signature whose last parameter is a `Next` runs as a chain. Each function in the chain can give back an answer itself, or call `next` to run the rest of the chain and get back what the rest gives. It can change the arguments before it hands them on, and change the answer before it gives it back:
+A named signature whose last parameter is a `Next` runs as a chain. The `Next` names the named signature that ends the chain, and the chain's own named signature takes what its end takes, then the `Next`, and gives back the same. Each function in the chain can give back an answer itself, or call `next` to run the rest of the chain and get back what the rest gives. It can change the arguments before it hands them on, and change the answer before it gives it back:
 
 ```croft
 value Delivery {
@@ -148,11 +148,11 @@ value Delivery {
   island: String where Length(1, 32)
 }
 
-signature Pricing(delivery: Delivery, next: Next): Int
 signature Price(delivery: Delivery): Int
+signature Pricing(delivery: Delivery, next: Next<Price>): Int
 
 // Nothing heavier than the ferry takes goes to Eigg.
-fn eigg_limit(delivery: Delivery, next: Next): Int = {
+fn eigg_limit(delivery: Delivery, next: Next<Price>): Int = {
   if delivery.island == "Eigg" && delivery.weight_kg > 500 {
     0
   }
@@ -160,7 +160,7 @@ fn eigg_limit(delivery: Delivery, next: Next): Int = {
 }
 
 // Winter fares are half as much again.
-fn winter(delivery: Delivery, next: Next): Int = next(delivery) * 3 / 2
+fn winter(delivery: Delivery, next: Next<Price>): Int = next(delivery) * 3 / 2
 
 fn by_weight(delivery: Delivery): Int = delivery.weight_kg * 2
 
@@ -169,9 +169,9 @@ const PRICING: List<Pricing> where Length(0, 4) = [eigg_limit, winter]
 fn price(delivery: Delivery): Int = PRICING.run(delivery, by_weight)
 ```
 
-A list of a chain's named signature runs with `run`, as `price` does. It's given the arguments and the function that runs at the end, once every function in the list has called `next`. The end is a value of a named signature that takes the same parameters, without the `Next`, and gives back the same type, here `Price`. An empty list runs only the end.
+A list of a chain's named signature runs with `run`, as `price` does. It's given the arguments and a value of the chain's end, here a `Price`, which runs once every function in the list has called `next`. An empty list runs only the end.
 
-A `Next` can only be called, or passed on as the last argument to a function that runs the rest of the same chain. It can't be kept in a `let`, a field or a list, since it's only valid while its chain is running. `next` takes the other parameters of the function it belongs to. A function that takes more than its chain does writes which chain it runs the rest of, as `Next<Pricing>`:
+Calling `next` takes what the end takes and gives back what it does, so any function can take a `Next<Price>` as its last parameter, whatever else it takes, and run the rest of a chain it's passed:
 
 ```croft
 value Delivery {
@@ -179,17 +179,19 @@ value Delivery {
   island: String where Length(1, 32)
 }
 
-signature Pricing(delivery: Delivery, next: Next): Int
+signature Price(delivery: Delivery): Int
 
-fn island_limit(island: String, delivery: Delivery, next: Next<Pricing>): Int = {
+fn island_limit(island: String, delivery: Delivery, next: Next<Price>): Int = {
   if delivery.island == island && delivery.weight_kg > 500 {
     0
   }
   next(delivery)
 }
 
-fn rum_limit(delivery: Delivery, next: Next): Int = island_limit("Rum", delivery, next)
+fn rum_limit(delivery: Delivery, next: Next<Price>): Int = island_limit("Rum", delivery, next)
 ```
+
+A `Next` can only be called, or passed on as the last argument to a function that takes a `Next` with the same end. It can't be kept in a `let`, a field or a list, since it's only valid while its chain is running.
 
 A chain calls back into the functions it runs, but never deeper than its list is long, so the rule against calls that come back round doesn't apply to `next`. The stack a chain needs is counted from the longest list it can run, or from its list's `Length` when the compiler can't tell which lists it's given. A function that runs its own list again still can't, as that would come back round.
 
