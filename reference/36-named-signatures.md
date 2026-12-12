@@ -125,18 +125,18 @@ Inside a [task](34-tasks-and-channels.md), a call through a named signature that
 
 ## No calling itself
 
-The rule from [Functions](19-functions.md) still holds: a call can't come back round to where it started. A call through a value counts as a call to every function the value can hold there. When a function only calls a parameter, the compiler follows what each caller gives it, so it only counts those:
+The rule from [Functions](19-functions.md) still holds: a call can't come back round to where it started. A call through a value counts as a call to every function the value can hold there. The compiler follows where values come from: a function named, a lambda, a constant, a list, a field of a value, or what each caller passes to a parameter. A function called through a parameter counts as run by the caller that passed it:
 
 ```croft
 signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
 fn apply_charge(charge: Charge, weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = charge(weight_kg)
 
-// error: function `apply_charge` goes round in a circle: `apply_charge` may call `doubled`, which calls `apply_charge`, so the stack they need has no known size, and every program's stack needs one; use a loop in one of them instead. A call through a named signature's value counts as a call to each function it can hold there
+// error: function `doubled` may call itself, through a function it passes on that calls what it's given, so the stack it needs has no known size, and every program's stack needs one; use a loop instead
 fn doubled(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = apply_charge(doubled, weight_kg) * 2
 ```
 
-When it can't tell where a value came from, such as an item taken out of a list, it counts every function given as that named signature anywhere in the program.
+When it can't tell where a value came from, such as what another function gives back, it counts every function given as that named signature anywhere in the program.
 
 ## In C
 
