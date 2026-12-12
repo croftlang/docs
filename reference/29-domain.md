@@ -13,6 +13,8 @@ contexts {
 }
 ```
 
+When croft.toml names the domain's file with `domain`, this list is also how croft finds the program: it reads that file and the files that declare these contexts, and nothing else. [Which files it reads](30-project-file.md#which-files-it-reads) says more.
+
 The contract block also imports what the body needs, and names the [ports](25-ports.md) it calls, with the context they come from.
 
 ```croft

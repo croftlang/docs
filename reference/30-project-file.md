@@ -70,6 +70,20 @@ body_length = 2048
 processes = "cores"
 ```
 
+## Which files it reads
+
+A project is every .croft file in its folder and the folders inside it. Folders whose names start with `.` are left out, and so are folders called `target`, where croft writes its C, and `node_modules`, which holds JavaScript packages.
+
+`domain` in `[package]` names the file that holds the program's [domain](29-domain.md) instead. Then the program is that file and the files that declare the contexts its domain lists, and croft reads nothing else. A website, for example, can keep sample programs as page content beside its own code.
+
+```toml
+[package]
+name = "site"
+domain = "site.croft"
+```
+
+`croft check`, `croft run`, `croft fmt` and the editor all read only those files. In the editor, a .croft file that isn't one of them is checked as a program of its own.
+
 ## Without a project file
 
 A project doesn't need one. Without croft.toml, the program runs its domain on one `desktop` target, with checks on and no adapters. It is named after the domain in snake_case, so `domain Logistics` builds `logistics`.
