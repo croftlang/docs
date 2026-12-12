@@ -138,6 +138,65 @@ fn doubled(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = apply_charge(dou
 
 When it can't tell where a value came from, such as what another function gives back, it counts every function given as that named signature anywhere in the program.
 
+## Chains
+
+A named signature whose last parameter is a `Next` runs as a chain. Each function in the chain can give back an answer itself, or call `next` to run the rest of the chain and get back what the rest gives. It can change the arguments before it hands them on, and change the answer before it gives it back:
+
+```croft
+value Delivery {
+  weight_kg: Int where Range(0, MAX_WEIGHT_KG)
+  island: String where Length(1, 32)
+}
+
+signature Pricing(delivery: Delivery, next: Next): Int
+signature Price(delivery: Delivery): Int
+
+// Nothing heavier than the ferry takes goes to Eigg.
+fn eigg_limit(delivery: Delivery, next: Next): Int = {
+  if delivery.island == "Eigg" && delivery.weight_kg > 500 {
+    0
+  }
+  next(delivery)
+}
+
+// Winter fares are half as much again.
+fn winter(delivery: Delivery, next: Next): Int = next(delivery) * 3 / 2
+
+fn by_weight(delivery: Delivery): Int = delivery.weight_kg * 2
+
+const PRICING: List<Pricing> where Length(0, 4) = [eigg_limit, winter]
+
+fn price(delivery: Delivery): Int = PRICING.run(delivery, by_weight)
+```
+
+A list of a chain's named signature runs with `run`, as `price` does. It's given the arguments and the function that runs at the end, once every function in the list has called `next`. The end is a value of a named signature that takes the same parameters, without the `Next`, and gives back the same type, here `Price`. An empty list runs only the end.
+
+A `Next` can only be called, or passed on as the last argument to a function that runs the rest of the same chain. It can't be kept in a `let`, a field or a list, since it's only valid while its chain is running. `next` takes the other parameters of the function it belongs to. A function that takes more than its chain does writes which chain it runs the rest of, as `Next<Pricing>`:
+
+```croft
+value Delivery {
+  weight_kg: Int where Range(0, MAX_WEIGHT_KG)
+  island: String where Length(1, 32)
+}
+
+signature Pricing(delivery: Delivery, next: Next): Int
+
+fn island_limit(island: String, delivery: Delivery, next: Next<Pricing>): Int = {
+  if delivery.island == island && delivery.weight_kg > 500 {
+    0
+  }
+  next(delivery)
+}
+
+fn rum_limit(delivery: Delivery, next: Next): Int = island_limit("Rum", delivery, next)
+```
+
+A chain calls back into the functions it runs, but never deeper than its list is long, so the rule against calls that come back round doesn't apply to `next`. The stack a chain needs is counted from the longest list it can run, or from its list's `Length` when the compiler can't tell which lists it's given. A function that runs its own list again still can't, as that would come back round.
+
+A chain's named signature can't list ports yet.
+
 ## In C
 
 A named signature becomes a C function pointer type, and every function that fits it is written with exactly that C type, so one call works for all of them. A lambda becomes a function of its own. A value of `Charge` takes as many bytes as a pointer on the target: two on the ZX Spectrum.
+
+A `Next` is passed as a pointer to a small `croft_next`: the list, how far along it the chain is, and the end. Calling `next` goes through one C function for each shape of chain, which calls the next function in the list, or the end, with the arguments as they came, so nothing is copied as it goes down the chain.
