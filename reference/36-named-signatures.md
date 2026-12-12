@@ -1,0 +1,143 @@
+# Named signatures
+
+Every [function](19-functions.md) has a signature: its parameters and what it gives back. A named signature gives one a name of its own, so a parameter, a field or a list can hold any function that fits it. A port charges for each container by weight, and each port works it out its own way:
+
+```croft
+// How much a port charges for one container, in pounds.
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn flat_charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = 40
+fn by_weight(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = weight_kg / 100
+```
+
+A named signature has no body. It's a type, written like any other.
+
+## What fits
+
+A function fits a named signature when its parameters have the same types, with the same constraints, in the same order, and it gives back the same type. Its parameters can have other names. Both functions above fit `Charge`.
+
+Write the function's name where a `Charge` is expected, and it's held as a value:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn flat_charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = 40
+
+fn harbour_charge(): Charge = flat_charge
+```
+
+One that doesn't fit stops the program from compiling, and the message says which part is different:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn any_weight(weight_kg: Int): Int = 40
+
+// error: `any_weight` doesn't fit `Charge`: its parameter `weight_kg` is `Int`, and a `Charge`'s `weight_kg` is `Int where Range(0, MAX_WEIGHT_KG)`
+fn harbour_charge(): Charge = any_weight
+```
+
+The constraints have to match because a call through a `Charge` passes its arguments the way `Charge` describes them. A `Range` decides how many bytes a number takes, and a `Length` decides how much room a string gets.
+
+A function's name on its own, with nowhere a named signature is expected, is still a mistake: "`flat_charge` is a function, so it's called, as in `flat_charge(...)`".
+
+## Lambdas
+
+A [lambda](21-body-expressions.md) can be given where a named signature is expected, too:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn free_charge(): Charge = weight_kg -> 0
+```
+
+The compiler writes it as a function of its own, so it can only read its own parameters. One that reads anything else is an error:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+// error: this lambda reads `rate`, so it can't be a `Charge`: a lambda given as a value can only read its own parameters. Pass `rate` as a parameter, or use a named function
+fn charge_at(rate: Int): Charge = weight_kg -> weight_kg * rate
+```
+
+## Calling one
+
+A value of a named signature is called like a function, with the value's name in front of the brackets:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn charge_for(container: Voyage.Container, charge: Charge): Int = charge(container.weight_kg)
+```
+
+It works the same on a field. Here each port keeps its own way of charging:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+value Harbour {
+  name: String
+  charge: Charge
+}
+
+fn flat_charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = 40
+
+const HARBOURS: List<Harbour> where Length(0, 2) = [
+  Harbour { name: "Oban", charge: flat_charge },
+  Harbour { name: "Stornoway", charge: weight_kg -> weight_kg / 50 },
+]
+
+fn landing_charge(harbour: Harbour, weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int =
+  harbour.charge(weight_kg)
+```
+
+## Where one can be held
+
+Parameters, `let`s, lists, options, constants, values and enum variants can hold a function. Anything that's saved, compared or sent somewhere else can't:
+
+- An aggregate, an entity, an event or an error can't have a field that holds one, even inside a value.
+- `==` and `!=` can't compare one.
+- A map's key and a set's item can't hold one.
+- A [channel](34-tasks-and-channels.md) can't carry one.
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+// error: can't compare values of `Charge`: a function can't be compared
+fn same_charge(first: Charge, second: Charge): Bool = first == second
+```
+
+A generic function can't be held yet, and a named signature can't have type parameters of its own yet.
+
+## Named signatures with ports
+
+A named signature can list the [ports](25-ports.md) its functions may call, in a contract block:
+
+```croft
+signature Report(position: Position): Unit {
+  calls { Radio }
+}
+```
+
+A function fits it when it calls no port the signature doesn't list, so a pure function fits too. A [service](27-services.md) operation fits only a named signature that lists ports, and only a service operation or the [domain](29-domain.md) can call through one, as only they can call ports.
+
+Inside a [task](34-tasks-and-channels.md), a call through a named signature that lists ports isn't allowed yet: a task pauses inside port calls, and a call through a value doesn't say which operation it'll pause in. Named signatures with no ports work everywhere, tasks included.
+
+## No calling itself
+
+The rule from [Functions](19-functions.md) still holds: a call can't come back round to where it started. A call through a value counts as a call to every function the value can hold there. When a function only calls a parameter, the compiler follows what each caller gives it, so it only counts those:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn apply_charge(charge: Charge, weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = charge(weight_kg)
+
+// error: function `apply_charge` goes round in a circle: `apply_charge` may call `doubled`, which calls `apply_charge`, so the stack they need has no known size, and every program's stack needs one; use a loop in one of them instead. A call through a named signature's value counts as a call to each function it can hold there
+fn doubled(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = apply_charge(doubled, weight_kg) * 2
+```
+
+When it can't tell where a value came from, such as an item taken out of a list, it counts every function given as that named signature anywhere in the program.
+
+## In C
+
+A named signature becomes a C function pointer type, and every function that fits it is written with exactly that C type, so one call works for all of them. A lambda becomes a function of its own. A value of `Charge` takes as many bytes as a pointer on the target: two on the ZX Spectrum.
