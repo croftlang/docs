@@ -81,6 +81,47 @@ let waypoints = [Position { latitude: 22, longitude: 114 }, Position { latitude:
 
 Sets are written the same way, wherever a set is expected. Maps are written as `[key: value]`, or `[:]` when empty. The `Map` and `Set` types come from [Std.Collections](24-standard-contexts.md).
 
+## Strings
+
+A string is written in double quotes: `"Rotterdam"`. Any expression in braces inside it is worked out and its value written into the text, so you can use a name, a field, a sum or a call there.
+
+```croft
+let label = "Container {container.id.value} weighs {container.weight_kg} kg"
+let notice = "{vessel.crew + 1} aboard with the pilot, and a fee of {fee_for(container)}"
+```
+
+Each value is written the way its `to_string` writes it, so a `Decimal<2>` of 4 is written `4.00`. The braces can hold another string too, quotes and all. The compiler works out how long the result can be from its parts, as it does for strings joined with `+`.
+
+Only a `String`, `Int`, `Float` or `Decimal` can go in a string. For anything else the compiler suggests one of its fields:
+
+```croft
+"Heading for {destination}" // error: `destination` is a `Position`, which can't be put in a string. Put in one of its fields instead, such as `{destination.latitude}`.
+```
+
+A backslash starts an escape. `\n` is a new line, `\r` a carriage return and `\t` a tab, while `\"` and `\\` write a quote and a backslash. To write a `{` itself, write `\{`. A `}` on its own is just text, though `\}` works as well.
+
+```croft
+"Written as Position \{ latitude: {destination.latitude} }"
+```
+
+A `{` that's never closed is an error:
+
+```croft
+// error: This string's `{` has no closing `}`. To write a `{` itself, write `\{`.
+"Bay {container.id.value"
+```
+
+A string can run over several lines, and it keeps its text exactly as written, every new line and indent included. That suits a block of HTML or a message of a few lines. HTML attributes can use single quotes, which need no escape, or you can write each `"` as `\"`.
+
+```croft
+let page = "<ul class='containers'>
+  <li>Container {container.id.value}</li>
+  <li>{container.weight_kg} kg</li>
+</ul>"
+```
+
+The two middle lines of `page` start with two spaces, just as they do in the source. Each value in braces still has to end on the line its `{` is on.
+
 ## Lambdas
 
 A lambda is a parameter, `->` and a value: `c -> c.id`. List methods take them to do the iterating, since domain bodies have no [loops](22-loops.md).
