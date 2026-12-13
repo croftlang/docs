@@ -57,7 +57,6 @@ Voyages = "MemoryStorage"
 
 ```toml
 [target.desktop]
-main = "Tracking.Site.run"
 tasks = 256
 ```
 

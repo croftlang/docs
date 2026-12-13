@@ -81,7 +81,6 @@ Each target has a fixed number of task slots, set with `tasks` in the [project f
 
 ```toml
 [target.desktop]
-main = "Shipping.Navigation.start"
 tasks = 64
 ```
 
