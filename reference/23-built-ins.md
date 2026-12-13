@@ -81,6 +81,8 @@ When the compiler works out a value to check a [constraint](09-constraints.md), 
 
 ## Strings and numbers
 
+How to write a string, with values in braces or over several lines, is in [Strings](21-body-expressions.md#strings).
+
 `length` gives how many bytes a string has. Text is UTF-8, so a letter outside ASCII counts 2 to 4: `"café".length()` is 5.
 
 ```croft

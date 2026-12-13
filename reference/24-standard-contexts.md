@@ -79,7 +79,7 @@ Process.exit(1)
 
 ## Std.Text
 
-Strings, and text to and from bytes.
+Strings, and text to and from bytes. How to write a string itself is in [Strings](21-body-expressions.md#strings).
 
 Searching a string. `index_of` gives back an `Option<Int>`.
 
