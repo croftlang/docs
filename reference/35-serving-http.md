@@ -8,10 +8,12 @@ This one answers every request with a line of plain text.
 
 ```croft
 context Tracking {
+  export { Site }
   import { Connection, Request, Response } from Std.Http
   import { to_bytes } from Std.Text
 
   service Site {
+    export { run }
     calls { Console }
     calls { Server } from Std.Http
 
@@ -46,13 +48,19 @@ context Tracking {
     body: ("Tracking " + request.path).to_bytes(),
   }
 }
+
+domain Shipping {
+  contexts { Tracking }
+  import { Site } from Tracking
+} = {
+  Site.run()
+}
 ```
 
-The [project file](30-project-file.md) picks the `SocketServer` adapter, which uses the machine's sockets, and says how many connections to serve at once with `tasks`.
+The domain starts the server. The [project file](30-project-file.md) picks the `SocketServer` adapter, which uses the machine's sockets, and says how many connections to serve at once with `tasks`.
 
 ```toml
 [target.desktop]
-main = "Tracking.Site.run"
 tasks = 64
 
 [target.desktop.adapters]
