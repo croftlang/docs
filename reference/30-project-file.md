@@ -9,6 +9,8 @@ For each target, croft.toml says:
 - the [adapter](28-adapters.md) that fills each [port](25-ports.md)
 - the C files holding the adapters' native functions
 - optionally, a `main` operation to run instead of the domain, such as a test entry point
+- for a program that spawns [tasks](34-tasks-and-channels.md), how many can run at once
+- for a server, its timeouts, sizes and processes
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
@@ -47,6 +49,25 @@ main = "Tests.run"
 Display = "NullDisplay"
 Radio = "ScriptedRadio"
 Voyages = "MemoryStorage"
+```
+
+## Tasks and servers
+
+`tasks` sets how many [task slots](34-tasks-and-channels.md#task-slots) a target has, which is how many tasks can run at once. It's 16 when the target doesn't say.
+
+```toml
+[target.desktop]
+main = "Tracking.Site.run"
+tasks = 256
+```
+
+A server's timeouts, the sizes of its requests and responses, and how many processes it runs in go in the target's `server` table. [Serving HTTP](35-serving-http.md#settings) lists them.
+
+```toml
+[target.desktop.server]
+idle_timeout = 5
+body_length = 2048
+processes = "cores"
 ```
 
 ## Without a project file

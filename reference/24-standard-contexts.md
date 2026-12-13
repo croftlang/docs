@@ -347,7 +347,7 @@ Clock = "SystemClock"
 
 ## Std.Files
 
-The `Files` port has `read`, `read_part`, `size`, `write`, `append`, `exists`, `remove`, `list`, `make_folder`, `copy` and `rename`.
+The `Files` port has `read`, `read_part`, `size`, `write`, `append`, `exists`, `remove`, `list`, `make_folder`, `copy` and `rename`, and `open`, `read_from` and `close` for reading a file in parts.
 
 ```croft
 service Notes {
@@ -368,6 +368,17 @@ let data = Files.read("notes.txt", 4096)? // at most 4096 bytes
 let header = Files.read_part("manifest.bin", 16, 8)? // up to 8 bytes, skipping the first 16
 let bytes = Files.size("logo.png")?
 ```
+
+To read a large file in parts, open it once with `open`, which gives back a `File`. Each `read_from` gives the next part, up to a length you choose, and nothing once the file has ended. `close` lets it go.
+
+```croft
+let file = Files.open("manifest.bin")?
+let first = Files.read_from(file, 4096)? // up to 4096 bytes
+let next = Files.read_from(file, 4096)? // the 4096 after them
+Files.close(file)
+```
+
+A `File` that's been closed reads nothing: `read_from` fails with `Unreadable`, even if another file has been opened since. StdioFiles keeps as many files open as the target has [task slots](34-tasks-and-channels.md#task-slots), or as many as C allows in a program without tasks. `open` fails with `NoRoom` when that many are open already. Files a task opened are closed if it fails a check.
 
 `list` gives the names in a folder in byte order, with a `/` on the end of each folder's name.
 
@@ -434,6 +445,10 @@ let response = Http.get("https://example.com/session", [:])?
 let session = response.cookies.first().unwrap_or("")
 ```
 
+### Serving
+
+`Std.Http` also has the `Server` port, for answering requests rather than making them. It has its own chapter: [serving HTTP](35-serving-http.md).
+
 ## Std.Random
 
 `between(low, high)` gives a whole number with both ends included.
@@ -483,6 +498,20 @@ service Loans {
 ```
 
 `SystemClock` reads the machine's own time zone. A machine with no clock gives 1 January 1970 at midnight.
+
+`wait` waits a number of milliseconds before carrying on. In a [task](34-tasks-and-channels.md), only that task waits, and the others get turns. Anywhere else the whole program waits.
+
+```croft
+Clock.wait(250)
+```
+
+`elapsed` gives the milliseconds since the program first used the clock. It's for measuring how long something took, not for telling the time: it runs on a steady clock that changes to the time of day don't move, and it starts again from 0 after about 24 days.
+
+```croft
+let started = Clock.elapsed()
+Files.copy("logo.png", "site/logo.png")?
+let took = Clock.elapsed() - started // in milliseconds
+```
 
 ### Dates
 
