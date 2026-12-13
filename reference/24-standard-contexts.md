@@ -436,7 +436,7 @@ A request takes up to 8 headers, which `CurlHttp` sends only to the origin you n
 
 A header fails the request with `Unreachable` before anything is sent if its name or value holds a carriage return, a line feed or a NUL, or if its name is empty or holds a colon.
 
-The response keeps up to 16 headers, with their names in lower case. A header the server sends more than once, such as `set-cookie`, is kept once with its values joined by `, ` in the order they came, the way `fetch` gives them. A header longer than the target's `strings_length` is left out, and so is a repeated value that won't fit beside the ones before it.
+The response keeps up to 16 headers, with their names in lower case. A header the server sends more than once, such as `set-cookie`, is kept once with its values joined by `, ` in the order they came, the way `fetch` gives them. A header whose name is longer than 64 characters or whose value is longer than `HEADER_LENGTH` is left out, and so is a repeated value that won't fit beside the ones before it. `HEADER_LENGTH` is 256 unless the target's `header_length` says otherwise, as [Serving HTTP](35-serving-http.md#settings) shows.
 
 `cookies` keeps each `set-cookie` value on its own, in the order they came, the way `fetch`'s `getSetCookie` gives them. It holds up to 8, and leaves out any longer than `strings_length`, as `headers` does.
 

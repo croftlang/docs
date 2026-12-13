@@ -50,7 +50,7 @@ draft: Float where Range(0.5, 21.5)
 
 ## Where constraints go
 
-A constraint attaches to a field, a parameter, a `let`, a constant, each item of a list, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
+A constraint attaches to a field, a parameter, a `let`, a constant, each item of a list, a type argument, or a whole value or aggregate as an invariant. You leave out the first argument, because that is the thing it is attached to.
 
 On a field, with `where`:
 
@@ -106,6 +106,18 @@ On a [constant](03-constants.md):
 ```croft
 const MAX_CREW: Int where Range(1, 40) = 24
 ```
+
+On a type argument, inside the angle brackets, where it checks every item, key or value the type holds, or the value inside a `Some` or an `Ok`:
+
+```croft
+crew: List<String where Length(1, 24)> where Length(0, MAX_CREW)
+berths: Map<String where Length(1, 8), Int where Range(1, 40)>
+pilot: Option<String where Length(1, 24)>
+```
+
+A `Length` there sizes what the type holds, as it sizes a field. Each name in `crew` takes 24 characters, not 32, and a value in a map can be longer than a string with no `Length`, such as a long header in [Std.Http](35-serving-http.md#reading-requests). A generic value used with a constrained type argument, such as `Pair<String where Length(0, 8), Int>`, is a type of its own.
+
+Only one constraint fits inside the brackets, since a comma there starts the next type argument. A list can add more with `each`, and any type can use a constraint of its own that checks several things. A `Result`'s error type takes none, since each error is checked by its own fields where it's made.
 
 ## Invariants
 
