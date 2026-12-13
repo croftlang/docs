@@ -40,4 +40,10 @@ A constant's value is known when the program is compiled, so `croft check` tells
 error: `MAX_CREW` is `48`, which breaks `Range(1, 40)`
 ```
 
-A `Length` also says how much room a string, `Bytes` or list constant is kept in. Without one, a string constant gets the target's `strings_length`, which is 32 characters unless `croft.toml` says otherwise, so the longer text above needs its `Length`.
+A `Length` also says how much room a string, `Bytes` or list constant is kept in. Without one, a string constant gets the target's `strings_length`, which is 32 characters unless `croft.toml` says otherwise. A `Bytes` constant gets the target's `bytes_length`, which is 64 unless it says otherwise, and a list constant holds 16 items. `croft check` tells you when a constant's value is longer than that, so the longer text above needs its `Length`. Without it, you'd see:
+
+```
+error: `WELCOME` is 85 characters long, but a string constant without a `Length` holds up to 32. Add one that fits it, such as `where Length(0, 85)`.
+```
+
+When a target in `croft.toml` sets less room, the error names that target and its number.
