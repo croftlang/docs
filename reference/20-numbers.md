@@ -75,6 +75,24 @@ price.round() // 4, an Int
 
 That sample also shows that a `let` can name its type.
 
+Where a `Decimal` is expected, every whole number in a sum is made a `Decimal` before the arithmetic. That goes for an `Int` you've named as well as a number you write out, so `10 / 4` there is 2.50, and an average of two counts keeps its places. Anywhere else it's a sum of `Int`s, which gives 2.
+
+```croft
+let share: Decimal<2> = 10 / 4 // 2.50
+let count = 10 / 4 // 2, an Int
+
+fn average(total: Int, orders: Int): Decimal<2> = total / orders
+```
+
+A `Decimal` has no remainder, so `%` still works on whole numbers there, and its answer is made a `Decimal` afterwards.
+
+A whole number made a `Decimal<2>` has to fit in 21474836.47, which is less than an `Int` holds. So `30000 * 1000` is 30000000 as an `Int`, but it doesn't fit where a `Decimal<2>` is expected. `croft check` reports that when it knows the numbers, and otherwise the program stops with "a decimal doesn't fit in 32 bits".
+
+```croft
+// an error: `30000 * 1000` gives 30000000.00, which doesn't fit in 32 bits as a `Decimal<2>`
+fn total(): Decimal<2> = 30000 * 1000
+```
+
 ## Float
 
 `Float` is a floating-point number, for sums where a little rounding doesn't matter. A literal such as `2.5` is one. A whole number such as `10` works anywhere a `Float` does, too.
@@ -94,7 +112,7 @@ let ratio: Float = 10 / 4 // 2.5
 let count = 10 / 4 // 2, an Int
 ```
 
-This only goes for a number you write out. An `Int` you've named is still an `Int`, so it can't go where a `Float` does, and a `Float` can't go where an `Int` does.
+This only goes for a number you write out. An `Int` you've named is still an `Int`, so it can't go where a `Float` does, and a `Float` can't go where an `Int` does. That's where a `Float` differs from a `Decimal`, which takes a named `Int` too and works out `total / orders` with its places.
 
 ```croft
 // an error: expected `Float`, found `Int`: write `count.to_float()` to use it as a `Float`
