@@ -14,7 +14,7 @@ For each target, croft.toml says:
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
-Some settings ask more of the program on their target, such as [`debug = false`](#debugging) and [`stack`](#room-for-the-stack). `croft check` checks them on every target, and each error names the target it's for.
+Some settings ask more of the program on their target, such as [`debug = false`](#debugging), [`stack`](#room-for-the-stack), and a [`cc`](#will-it-fit) that builds with z88dk, whose `Float` can't hold every whole number exactly. `croft check` checks them on every target, and each error names the target it's for.
 
 ## An example
 
@@ -308,6 +308,8 @@ cc = "docker run --rm -v \"$PWD\":/src -w /src z88dk/z88dk zcc +zx -compiler=sdc
 ```
 
 Without `cc`, the code isn't measured, and static data counts only the generated C's own variables, so the total is less than the program needs.
+
+A `cc` that builds with z88dk also changes what a `Float` holds. z88dk's `Float` has 32 bits, and 24 of them hold its digits, so it can't hold every whole number past 16777216. `croft check` reports a whole number used as a `Float` that it can't hold exactly, such as `16777217`, where it's written, once for each target built with z88dk, and building for that target stops there. Write `16777217.0` instead if the nearest `Float` will do.
 
 The deepest stack follows the chain of calls from `main` whose variables add up to the most. It doesn't count return addresses, so leave a little room. Since no function [calls itself](19-functions.md#no-calling-itself), that chain always ends.
 
