@@ -110,7 +110,7 @@ fn count(voyages: Int) {
 }
 ```
 
-It goes to the same output as `Console.print`, in the order they're called. What it writes goes out with the next `Console.print`, before the next `Console.read_line`, or when the program ends, so a question shows before its answer is typed.
+It goes to the same output as `Console.print`, in the order they're called. On a terminal, what it writes shows with the next line `Console.print` writes. It always shows before the next `Console.read_line`, so a question appears before its answer is typed, and everything still waiting goes out when the program ends.
 
 `Console.write_bytes` writes bytes as they are, for output that isn't text, such as an image. Every byte goes out, 0 and 255 included, in order with what `Console.print` and `Console.write` write.
 
