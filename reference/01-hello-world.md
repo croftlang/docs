@@ -51,7 +51,7 @@ Without a croft.toml, the program runs on the `desktop` target. Add one to name 
 The `croft` command checks, compiles, runs, measures and lays out a project, a folder or a single file. If you haven't got it yet, [install](https://croftlang.com/install) it first.
 
 ```sh
-croft check .                        # compiler check
+croft check .                        # check the program on every target
 croft compile .                      # check and compile to C
 croft run .                          # check, compile and run the C
 croft size . --target spectrum_48k   # memory the program, its types and functions take
@@ -59,7 +59,9 @@ croft fmt .                          # lay out the source files in the Croft sty
 croft lsp                            # the language server, for editors
 ```
 
-`croft lsp` is the language server the editor extensions use. It gives you errors as you type, hover, go to definition, completion, what a call takes while you type its arguments, and formatting. Hovering over a built-in method, such as `fold` or `split`, shows what it takes and what it does. Hovering over a `let`, a parameter, a field or a function shows how much it holds on each target in `croft.toml`, the bytes it takes, and where that size comes from: your `Length`, its value, or the target's default such as `strings_length`.
+`croft check` also checks what each target in croft.toml asks of the program, such as [`debug = false`](30-project-file.md#debugging) and the room for its [stack](30-project-file.md#room-for-the-stack), so you don't find out only when you build for it. `croft check . --target spectrum_48k` checks just that one.
+
+`croft lsp` is the language server the editor extensions use. It gives you the errors `croft check` does as you type. The ones that need the program's C for every target, such as a stack too deep for one of them, show when you open or save a file. It also gives you hover, go to definition, completion, what a call takes while you type its arguments, and formatting. Hovering over a built-in method, such as `fold` or `split`, shows what it takes and what it does. Hovering over a `let`, a parameter, a field or a function shows how much it holds on each target in `croft.toml`, the bytes it takes, and where that size comes from: your `Length`, its value, or the target's default such as `strings_length`.
 
 ## A bigger program
 
