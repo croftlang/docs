@@ -152,7 +152,22 @@ Otherwise the program stops with "a whole number doesn't fit in 32 bits". So doe
 
 A target with `checks = false` gives -2147483648 or 2147483647 instead, whichever is nearer, and 0 for a `Float` that isn't a number.
 
-On z88dk a `Float` has 32 bits, and 24 of them hold its digits, so it can't hold every whole number past 16777216. Building for a target whose `cc` is z88dk's `zcc` stops at a whole number used as a `Float` that it can't hold exactly, such as `16777217`. Write `16777217.0` instead if the nearest `Float` will do.
+A `Float` can end in an exponent, as in C: an `e`, then the power of 10 to multiply by. So `1.5e-3` is 0.0015, `6.02E23` is 602000000000000000000000 and `2.5e+00` is 2.5. A number written with an exponent is always a `Float`, so `1e9` is one even without a point.
+
+```croft
+const SOLAR_MASS: Float = 3.94784176043574344e+01
+const SMALL: Float = 1.5e-3
+const BILLION: Float = 1e9
+```
+
+A `Float` holds up to about 1.8e308, and `croft check` reports a literal past that.
+
+```croft
+// an error: `1e400` is too large for a `Float`, which holds up to about 1.8e308
+const HUGE: Float = 1e400
+```
+
+On z88dk a `Float` has 32 bits, and 24 of them hold its digits, so it can't hold every whole number past 16777216. Building for a target whose `cc` is z88dk's `zcc` stops at a whole number used as a `Float` that it can't hold exactly, such as `16777217`. Write `16777217.0` or `1.6777217e7` instead if the nearest `Float` will do.
 
 ## More from Std.Numbers
 
