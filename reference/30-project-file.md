@@ -14,6 +14,8 @@ For each target, croft.toml says:
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
+Some settings ask more of the program on their target, such as [`debug = false`](#debugging) and [`stack`](#room-for-the-stack). `croft check` checks them on every target, and each error names the target it's for.
+
 ## An example
 
 The package comes first.
@@ -87,11 +89,17 @@ domain = "site.croft"
 
 A project doesn't need one. Without croft.toml, the program runs its domain on one `desktop` target, with checks on and no adapters. It is named after the domain in snake_case, so `domain Logistics` builds `logistics`.
 
-A folder with no domain has nothing to run, but can still be checked.
+A folder with no domain has nothing to run, but can still be checked. When there's a domain, `croft check` also checks the `desktop` target's rules, such as how deep its stack can go.
 
 ## Picking a target
 
 When croft.toml has only one target, `croft compile`, `croft run` and `croft size` use it without `--target`.
+
+`croft check` checks every target unless you name one with `--target`, as in `croft check . --target spectrum_48k`. A name croft.toml doesn't have is an error listing the ones it does:
+
+```
+error: croft.toml has no target `amiga`; it has `desktop`, `spectrum_48k`
+```
 
 Given a single file, as in `croft run main.croft`, they use the croft.toml in that file's folder.
 
@@ -123,17 +131,61 @@ Constraints with `or` are part of what the program does, so they are checked eit
 [`debug` and `debug_stop`](23-built-ins.md#looking-at-a-value) work on every target. `debug = false` stops a target being built while the program calls either one, so a release can't go out with one left in.
 
 ```toml
+[package]
+name = "freight"
+version = "0.1.0"
+
+[target.desktop]
+
 [target.spectrum_48k]
 debug = false
 ```
 
-Building it with a `debug` left in fails, naming where it is:
+This program weighs a load with a `debug` around the sum:
+
+```croft
+context Shipping {
+  export { Manifests }
+
+  fn weight(crates: Int): Int = debug(crates * 40)
+
+  service Manifests {
+    export { print }
+
+    fn print(): Unit {
+      calls { Console }
+    } = {
+      Console.print(weight(12).to_string())
+    }
+  }
+}
+
+domain Freight {
+  contexts { Shipping }
+  import { Manifests } from Shipping
+} = {
+  Manifests.print()
+}
+```
+
+`croft check` reports the `debug` once for each target that turns it off, at the call:
 
 ```
-error: ward.croft:31:28: `debug` is turned off for target `spectrum_48k`: take it out, or remove `debug = false` from `[target.spectrum_48k]`
+./shipping.croft:4:33: error: `debug` is turned off for target `spectrum_48k`: take it out, or remove `debug = false` from `[target.spectrum_48k]`
+  |
+4 |   fn weight(crates: Int): Int = debug(crates * 40)
+  |                                 ^
+
+1 error found
 ```
 
-`croft check` still passes, since the program is fine on the targets that allow it.
+Building for that target fails the same way, naming where it is:
+
+```
+error: shipping.croft:4:33: `debug` is turned off for target `spectrum_48k`: take it out, or remove `debug = false` from `[target.spectrum_48k]`
+```
+
+The program still runs on `desktop`, which allows it, and `croft check . --target desktop` passes.
 
 ## Room for bytes and strings
 
@@ -261,7 +313,7 @@ The deepest stack follows the chain of calls from `main` whose variables add up 
 
 ## Room for the stack
 
-`stack` says how many bytes the program's stack may take on this target. `croft compile`, `croft run` and `croft size` work out the deepest stack, and when it's over `stack` they stop before the program is built, rather than let it crash when it runs out. The error names the chain of calls and the function on it whose own variables take the most, which is where a shorter `Length` helps most.
+`stack` says how many bytes the program's stack may take on this target. `croft check`, `croft compile`, `croft run` and `croft size` work out the deepest stack, and when it's over `stack` they stop before the program is built, rather than let it crash when it runs out. `croft check` does it for every target, without writing any C to disk. The error names the chain of calls and the function on it whose own variables take the most, which is where a shorter `Length` helps most.
 
 ```toml
 [target.spectrum_48k]
@@ -293,6 +345,19 @@ error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more 
 ```
 
 The names are the C functions Croft writes: `Shipping_count` is `count` in the `Shipping` context, and `Shipping_Manifests_print` is the `print` operation of its `Manifests` service.
+
+`croft check` gives the same error at the target's name in croft.toml, once for each target whose stack is too small:
+
+```
+./croft.toml:5:9: error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count` > `croft_check_Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
+  |
+5 | [target.spectrum_48k]
+  |         ^
+
+1 error found
+```
+
+Working out the stack means writing the program's C for every target, which takes too long to do on every key you press. So the editor shows this error when you open or save a file.
 
 A target that doesn't set `stack` gets 1 MiB (1048576 bytes), the main thread's stack on Windows. Linux and macOS give 8 MiB, so the default keeps a program to what all three can give it. If yours only runs where there's more, set `stack` higher.
 
