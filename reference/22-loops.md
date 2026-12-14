@@ -80,6 +80,15 @@ let seen: List<Int> = []
 set seen = seen.add(1)
 ```
 
+`set` with a place changes one item. Written with the list's own name on both sides, it changes the list where it is, so a loop over a long list doesn't copy it each time.
+
+```croft
+// adds 1 to each of the 200 squares
+loop (let n where Range(0, 199)) {
+  set squares = squares.set(n, squares.get(n).unwrap_or(0) + 1)
+}
+```
+
 The `let` keeps its constraints whatever `set` gives it. A value known when the program is compiled that breaks one is an error, and so is a counted loop known to add more items than the `Length` allows.
 
 ```croft

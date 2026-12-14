@@ -151,7 +151,7 @@ items.contains(item)
 items.index_of(item)
 ```
 
-`add`, `drop`, `take`, `reverse`, `+`, `unique` and `insert` don't change the list. Each gives back a new one and leaves the old one as it was.
+`add`, `drop`, `take`, `reverse`, `+`, `unique`, `insert` and `set` don't change the list. Each gives back a new one and leaves the old one as it was.
 
 `add` puts an item on the end.
 
@@ -196,6 +196,14 @@ items.insert(0, item)
 ```
 
 A place known to be below 0 is a `croft check` error. One past either end stops the program, unless the target sets `checks = false`, when the item goes at the nearest end.
+
+`set` gives a copy with the item at a place changed, counting from 0. Written as `set items = items.set(i, x)`, it changes the list where it is, with no copy.
+
+```croft
+items.set(0, item)
+```
+
+A place known to be below 0, or past the end of a list whose length is known, is a `croft check` error. One that's only known while the program runs stops it, unless the target sets `checks = false`, when the list stays as it was.
 
 Methods that take a lambda call it with each item in turn.
 
@@ -302,6 +310,8 @@ lines.contains(line_id)
 ```croft
 lines.replace(line)
 ```
+
+A list of entities has no `set`, since an entity is found by its identity. Change one with `replace` instead.
 
 `remove` gives back the list without the entity with that identity.
 
