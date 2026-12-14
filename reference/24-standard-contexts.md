@@ -58,6 +58,18 @@ Console.print("hello")
 Console.print_error("no such voyage")
 ```
 
+Writing text as it is, without starting a new line, so a line can be built from pieces.
+
+```croft
+Console.write("Voyages: ")
+```
+
+Writing bytes as they are, for output that isn't text, such as an image.
+
+```croft
+Console.write_bytes([80, 52, 10])
+```
+
 Reading a line of input. It gives `None` at the end of the input.
 
 ```croft

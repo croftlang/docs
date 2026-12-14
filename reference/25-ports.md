@@ -99,6 +99,32 @@ A line is never cut short with checks on. One longer than a string stops the pro
 
 `Console.print_error` writes to the error output, kept apart from what `Console.print` writes.
 
+`Console.write` writes the text as it is, without starting a new line.
+
+```croft
+fn count(voyages: Int) {
+  calls { Console }
+} = {
+  Console.write("Voyages: ")
+  Console.print(voyages.to_string())
+}
+```
+
+It goes to the same output as `Console.print`, in the order they're called. On a terminal, what it writes shows with the next line `Console.print` writes. It always shows before the next `Console.read_line`, so a question appears before its answer is typed, and everything still waiting goes out when the program ends.
+
+`Console.write_bytes` writes bytes as they are, for output that isn't text, such as an image. Every byte goes out, 0 and 255 included, in order with what `Console.print` and `Console.write` write.
+
+```croft
+fn header(width: Int, height: Int) {
+  calls { Console }
+} = {
+  Console.write("P4\n{width} {height}\n")
+  Console.write_bytes([0, 255])
+}
+```
+
+On a machine whose output is its screen, such as the ZX Spectrum, `Console.write` shows the text without a line break, and `Console.write_bytes` shows each byte as the character with that code, if the screen has one.
+
 `Environment` gives an environment variable, or None when it isn't set.
 
 ```croft
