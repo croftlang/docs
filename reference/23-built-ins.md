@@ -127,6 +127,18 @@ distance.floor()
 
 A whole number past 32 bits is a mistake, as [Numbers](20-numbers.md#float) explains.
 
+`format` writes a number or a string as format codes say, the same codes a string's braces take, which [Formatting](21-body-expressions.md#formatting) lists. It works on `Int`, `Float`, `Decimal` and `String`. `fuel.format(".2")` is `"182.46"`.
+
+```croft
+fuel.format(".2")
+```
+
+The codes have to be a string written in the call, since the compiler works out how long the text can be from them:
+
+```croft
+fuel.format(codes) // error: `format` takes its codes as a string written in the call, such as `format(".2")`, so the compiler can work out how long the text can be.
+```
+
 ## Lists
 
 `length` gives how many items a list has.

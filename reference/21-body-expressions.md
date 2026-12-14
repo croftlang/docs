@@ -122,6 +122,121 @@ let page = "<ul class='containers'>
 
 The two middle lines of `page` start with two spaces, just as they do in the source. Each value in braces still has to end on the line its `{` is on.
 
+### Formatting
+
+A `:` after a value in braces starts its format codes, which say how the value is written. `"{fuel:.2}"` writes a `Float` with two places after its point, and `"{container.bay:03}"` pads a number with zeros to three digits.
+
+```croft
+let line = "Bay {container.bay:>3} | {container.destination:<10} | {container.weight_kg:>6} kg"
+```
+
+That gives `"Bay   7 | Rotterdam  |   1250 kg"`. The codes are the ones Python and Rust use. Each is optional, and they go in this order: a fill and an alignment, a sign, `0`, a width, `.` and places, then a kind.
+
+A width is the fewest characters to write. A shorter value is padded with spaces, at the end of a string and at the start of a number. A longer one is written in full.
+
+```croft
+"{container.weight_kg:8}" // "    1250"
+```
+
+`<`, `>` and `^` put the value at the start, at the end or in the middle of its width. When the padding can't be split evenly, the extra space goes after it.
+
+```croft
+"{container.destination:^12}" // " Rotterdam  "
+```
+
+A character before the alignment is the fill, which pads in place of spaces. It's any one ASCII character.
+
+```croft
+"{container.destination:*^13}" // "**Rotterdam**"
+```
+
+`+` writes a `+` in front of a number that's zero or more. A number below zero always gets its `-`.
+
+```croft
+"{change:+}" // "+3"
+```
+
+`0` pads a number with zeros after its sign, so `-5` with `05` is `-0005`. To pad text with zeros, write a fill of `0` instead, as in `0>8`.
+
+```croft
+"{container.bay:03}" // "007"
+```
+
+`.` and a number give a `Float` that many places after its point, rounded as C's `printf` rounds it with `%.2f`. Without places a `Float` is written as its `to_string` writes it, with six significant digits.
+
+```croft
+"{fuel:.2}" // "182.46"
+```
+
+On a `String`, places keep only that many characters from the start.
+
+```croft
+"{container.destination:.5}" // "Rotte"
+```
+
+`x` writes an `Int` in hexadecimal, `X` the same in capitals, and `b` in binary. A number below zero is written with a `-`, so `-255` with `x` is `-ff`.
+
+```croft
+"{flags:08b}" // "00000101"
+```
+
+Each type takes the codes that mean something for it:
+
+| Type | Fill and alignment | Sign | `0` | Width | Places | Kind |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Int` | yes | yes | yes | yes | no | `x`, `X`, `b` |
+| `Float` | yes | yes | yes | yes | 0 to 17 | no |
+| `Decimal` | yes | yes | yes | yes | no | no |
+| `String` | yes | no | no | yes | keeps the first characters | no |
+
+A `Decimal` is always written with the places its type gives it, so a `Decimal<2>` of 4 is `4.00`.
+
+The codes are written in the source, so the compiler works out how long the text can be from them, as it does for any string. A `Float` with places can be long: the largest one has 309 digits before its point, so a string holding one has room for 310 characters as well as the point and places, even though most numbers need far fewer. On an 8-bit machine built with z88dk, a `Float` holds about seven significant digits, so places past those, and halves, can come out differently from the desktop.
+
+The same codes work through `format`, which [Built-ins](23-built-ins.md#strings-and-numbers) describes.
+
+`croft check` stops at codes that don't read, or that the value's type can't take, and says why:
+
+```croft
+"{bay:.2}" // error: `.2` gives a number of places, which an `Int` doesn't have.
+```
+
+```croft
+"{fuel:x}" // error: `x` writes a whole number in hexadecimal, which a `Float` isn't.
+```
+
+```croft
+"{fuel:.20}" // error: `.20` asks for 20 places, but a `Float` holds only about 17 significant digits, so places go from 0 to 17.
+```
+
+```croft
+"{name:+8}" // error: `+` writes a number's sign, which a `String` doesn't have.
+```
+
+```croft
+"{bay:>}" // error: `>` lines a value up within a width, so it needs one after it, such as `>8`.
+```
+
+```croft
+"{bay:<08}" // error: `0` pads a number with zeros after its sign, so it can't follow an alignment such as `<`. To pad with zeros on one side, write `0>8` or `0<8`.
+```
+
+```croft
+"{bay:300}" // error: `300` is too wide: a width can be at most 255.
+```
+
+Codes that start with `%` are kept for dates, which can't be put in a string yet:
+
+```croft
+"{bay:%Y-%m-%d}" // error: Codes starting with `%` are for dates, which can't be formatted yet.
+```
+
+A `:` inside brackets belongs to the value, so a named argument or a record in the braces works as it does anywhere else:
+
+```croft
+"{fee_for(container: container):>8}"
+```
+
 ## Lambdas
 
 A lambda is a parameter, `->` and a value: `c -> c.id`. List methods take them to do the iterating, since domain bodies have no [loops](22-loops.md).
