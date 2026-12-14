@@ -77,9 +77,22 @@ That sample also shows that a `let` can name its type.
 
 ## More from Std.Numbers
 
-Std.Numbers also has `clamp`, `pow` and `sign`, listed with the [standard contexts](24-standard-contexts.md).
+Std.Numbers also has `clamp`, `pow`, `sign` and `sqrt`, listed with the [standard contexts](24-standard-contexts.md).
 
 A `pow` past 32 bits is a mistake, as `*` is. So are an exponent below zero and a `clamp` whose low is above its high. `croft check` reports them when the values are known, and otherwise the program stops. With `checks = false`, `pow` gives 0 for an exponent below zero, and `clamp` gives its low.
+
+`sqrt` gives the square root of a `Float`. The square root of a number below zero is a mistake, as dividing by zero is, and `croft check` reports it when the number is known.
+
+```croft
+import { sqrt } from Std.Numbers
+
+fn distance(x: Float, y: Float): Float = sqrt(x * x + y * y)
+
+// an error: `sqrt(-1.0)` has a number below zero
+fn odd(): Float = sqrt(-1.0)
+```
+
+Otherwise the program stops with "sqrt's number is below zero". With `checks = false`, it gives whatever the C library's `sqrt` gives, which on a desktop isn't a number at all.
 
 `checked_add`, `checked_subtract` and `checked_multiply` give an `Option<Int>` instead: `None` when the answer doesn't fit in 32 bits, whatever the checks.
 

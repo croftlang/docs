@@ -16,7 +16,7 @@ An import covers every file of the context. A standard context needs no `uses` l
 context Notes
 
 import { trim, split, to_upper, to_bytes, to_text, replace, join, code_at, from_code, to_hex, from_hex, to_decimal } from Std.Text
-import { Decimal, max, min, abs, clamp, pow, sign, checked_add } from Std.Numbers
+import { Decimal, max, min, abs, clamp, pow, sign, sqrt, checked_add } from Std.Numbers
 import { Files, FileError } from Std.Files
 ```
 
@@ -185,6 +185,12 @@ pow(2, 10) // 1024
 
 ```croft
 sign(n)
+```
+
+`sqrt` gives the square root of a `Float`. A number below zero is a mistake, as dividing by zero is.
+
+```croft
+sqrt(16.0) // 4.0
 ```
 
 The checked versions give `None` when the answer goes past 32 bits. [Numbers](20-numbers.md) says what happens to the mistakes above.
