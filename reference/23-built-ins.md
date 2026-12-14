@@ -107,6 +107,26 @@ name.is_empty()
 count.to_string()
 ```
 
+`to_float` gives the same number as a `Float`.
+
+```croft
+count.to_float()
+```
+
+`round` gives the nearest whole number to a `Float`, as an `Int`. A half rounds to the even one, so `2.5` gives 2.
+
+```croft
+distance.round()
+```
+
+`floor` gives the largest whole number that isn't above a `Float`, so `-2.5` gives -3.
+
+```croft
+distance.floor()
+```
+
+A whole number past 32 bits is a mistake, as [Numbers](20-numbers.md#float) explains.
+
 ## Lists
 
 `length` gives how many items a list has.

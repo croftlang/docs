@@ -1,6 +1,6 @@
 # Numbers
 
-Croft has whole numbers, exact decimals and bytes. A sum gives the same answer on every machine, and stays small and quick on an 8-bit one.
+Croft has whole numbers, exact decimals, floating-point numbers and bytes. A sum of whole numbers or decimals gives the same answer on every machine, and stays small and quick on an 8-bit one.
 
 ## Int
 
@@ -74,6 +74,43 @@ price.round() // 4, an Int
 ```
 
 That sample also shows that a `let` can name its type.
+
+## Float
+
+`Float` is a floating-point number, for sums where a little rounding doesn't matter, such as drawing a picture. A literal such as `2.5` is a `Float` wherever one is expected. On most machines it's a C `double`, and on z88dk it has 32 bits.
+
+An `Int` can't go where a `Float` does, or the other way round. These three methods change one into the other.
+
+`to_float` gives the same number as a `Float`.
+
+```croft
+fn place(x: Int, width: Int): Float = 2.0 * x.to_float() / width.to_float()
+```
+
+On z88dk a number further from 0 than 16777216 can come out a little nearer 0, because a 32-bit `Float` can't hold every whole number that big.
+
+`round` gives the nearest whole number as an `Int`. A half rounds to the even one, as it does for a `Decimal`, so `2.5` gives 2 and `-1.5` gives -2.
+
+```croft
+fn nearest(x: Float): Int = x.round()
+```
+
+`floor` gives the largest whole number that isn't above it, as an `Int`. So `2.5` gives 2 and `-2.5` gives -3.
+
+```croft
+fn below(x: Float): Int = x.floor()
+```
+
+A whole number past 32 bits is a mistake, as it is for `+`. Where the value is known, `croft check` reports it.
+
+```croft
+// an error: `3000000000.0.round()` gives 3000000000, which doesn't fit in 32 bits
+fn big(): Int = 3000000000.0.round()
+```
+
+Otherwise the program stops with "a whole number doesn't fit in 32 bits". So does an infinity, or a `Float` that isn't a number, such as the answer to `0.0 / 0.0`.
+
+A target with `checks = false` gives -2147483648 or 2147483647 instead, whichever is nearer, and 0 for a `Float` that isn't a number.
 
 ## More from Std.Numbers
 
