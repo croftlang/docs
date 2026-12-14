@@ -70,6 +70,8 @@ Writing bytes as they are, for output that isn't text, such as an image.
 Console.write_bytes([80, 52, 10])
 ```
 
+On a desktop, output to a terminal appears a line at a time, and output to a file or a pipe is written in blocks.
+
 Reading a line of input. It gives `None` at the end of the input.
 
 ```croft
