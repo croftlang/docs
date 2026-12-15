@@ -251,7 +251,7 @@ A `Length` that asks for more than a target's `max_length` is an error on that t
 1 error found
 ```
 
-A value that holds that much still needs room on the [stack](#room-for-the-stack). A list of 100,000 `Int`s takes 400,000 bytes, which fits the default stack of 1 MiB, but three of them in one function don't.
+A value that holds that much doesn't need room on the stack. A list of 100,000 `Int`s takes 400,000 bytes, and on a target whose lengths take 4 bytes, Croft keeps a value that big in static storage, so three of them in one function still leave the default stack of 1 MiB free. See [Large values](#large-values).
 
 An aggregate a repository keeps can't hold a string, `Bytes`, list, map or set with room for more than 65535, whatever the target's `max_length`. A save writes each length in two bytes, so a save made on the desktop still loads on a Spectrum. `croft check` reports it at the aggregate:
 
@@ -384,7 +384,7 @@ For a GCC or Clang build, `croft size` uses the `size` tool beside the compiler,
 cc = "docker run --rm -v \"$PWD\":/src -w /src z88dk/z88dk zcc +zx -compiler=sdcc"
 ```
 
-Without `cc`, the code isn't measured, and static data counts only the generated C's own variables, so the total is less than the program needs.
+Without `cc`, the code isn't measured, and static data counts only the generated C's own variables, so the total is less than the program needs. Those include the [large values](#large-values) kept in static storage rather than on the stack.
 
 A `cc` that builds with z88dk also changes what a `Float` holds. z88dk's `Float` has 32 bits, and 24 of them hold its digits, so it can't hold every whole number past 16777216. `croft check` reports a whole number used as a `Float` that it can't hold exactly, such as `16777217`, where it's written, once for each target built with z88dk, and building for that target stops there. Write `16777217.0` instead if the nearest `Float` will do.
 
@@ -441,6 +441,73 @@ Working out the stack means writing the program's C for every target, which take
 A target that doesn't set `stack` gets 1 MiB (1048576 bytes), the main thread's stack on Windows. Linux and macOS give 8 MiB, so the default keeps a program to what all three can give it. If yours only runs where there's more, set `stack` higher.
 
 The estimate counts each function's own variables, laid out as the target's compiler does (see [Sizes for `croft size`](#sizes-for-croft-size)), but not the return addresses and saved registers every call adds. Leave room for them: set `stack` a little below what the machine really has.
+
+### Large values
+
+On a target whose `max_length` is past 65535, so its lengths take 4 bytes, a value bigger than 64 KiB (65536 bytes) is kept in static storage instead of on the stack. That's any `let`, or any value Croft works out on the way, such as the list a `filter` gives back. You don't write anything for it. The program reserves the room when it starts, as it does for its other variables, and Linux and macOS only count the pages a value has written to as memory in use.
+
+This program keeps three lists of 100,000 `Int`s, 400,004 bytes each:
+
+```toml
+[target.desktop]
+main = "Manifests.print"
+```
+
+```croft
+context Shipping {
+  const MOST_CONTAINERS: Int = 100000
+
+  service Manifests {
+    // The weight of each container on a voyage, in tonnes.
+    fn weights(containers: Int where Range(1, MOST_CONTAINERS)): List<Int> where Length(0, MOST_CONTAINERS) = {
+      let weights: List<Int> where Length(0, MOST_CONTAINERS) = []
+      loop (let i where Range(1, containers)) {
+        set weights = weights + [10 + i % 20]
+      }
+      weights
+    }
+
+    fn print(): Unit {
+      calls { Console }
+    } = {
+      let weights = weights(MOST_CONTAINERS)
+      let heavy = weights.filter(tonnes -> tonnes > 25)
+      Console.print("{heavy.length()} of {weights.length()} containers are heavy")
+    }
+  }
+}
+```
+
+On the stack they'd take 1.2 MB, more than the default stack. Kept in static storage, they leave the stack almost empty, and `croft size . --target desktop` counts them under static data and lists them, each with the `let` it holds and the function it's in:
+
+```
+Program                   Bytes
+Code                  not built
+Static data             1200222
+Deepest stack               114
+Total, without code     1200336
+Stack                   1048576
+Stack free              1048462
+```
+
+```
+Largest static values            Function                      Bytes
+`heavy` at shipping.croft:18     Shipping_Manifests_print     400004
+`weights` at shipping.croft:17   Shipping_Manifests_print     400004
+`weights` at shipping.croft:7    Shipping_Manifests_weights   400004
+Lengths on this target are 32 bits, so a value over 64 KiB is kept in static storage instead of on the stack. Static data counts these, and the stack doesn't.
+```
+
+`stack` and the stack check count only what's left on the stack, so a function whose small values add up to too much is still stopped.
+
+A value in static storage has one place for the whole run, so it's only used where no call of its function can start while another is still going. Since no function [calls itself](19-functions.md#no-calling-itself), that holds almost everywhere. Two cases keep their large values on the stack:
+
+- A function that takes a `Next`, since a [chain](36-named-signatures.md#chains) can list it twice, and then it runs inside itself.
+- In a program that [spawns tasks](34-tasks-and-channels.md#taking-turns), every operation and policy. The tasks take turns while code outside them waits at a port call or a channel, so a task could call an operation while an earlier call of it is waiting. A task's own operations keep their values in its slot, as they always have.
+
+Stack room is shared: two functions that never run at the same time use the same bytes. Static storage isn't, so each large value takes its own room for the whole run.
+
+On a Spectrum or an ST, where `max_length` is 65535 and lengths take 2 bytes, every value stays on the stack, as before.
 
 ## Size hints
 
