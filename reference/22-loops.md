@@ -99,7 +99,7 @@ loop (let n where Range(1, 200)) {
 }
 ```
 
-A value only known while the program runs stops it with a message naming the operation or function, as a parameter's does, such as `Manifests.build: let weights must satisfy Length(0, 200)`. A target with `checks = false` skips that.
+A value only known while the program runs stops it with a message naming the operation or function, as a parameter's does, such as `Manifests.build: let weights must satisfy Length(0, 200)`.
 
 A constraint's arguments are worked out once, when the `let` is made. Later `set`s are checked against those values, even if the names in them change.
 

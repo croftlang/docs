@@ -72,7 +72,7 @@ containers: List<Container> where Length(0, MAX_CONTAINERS), each Loaded
 title: String where Length(1, 12)
 ```
 
-So do the strings made from it, such as `title.trim()` or each part of a split. Longer text is cut short, and the program stops and names the field.
+So do the strings made from it, such as `title.trim()` or each part of a split. Longer text stops the program, and the message names the field.
 
 It counts bytes, as `length` does, so `é` takes two of the 12.
 
@@ -190,7 +190,7 @@ When either value is only known while the program runs, it is checked then.
 
 Some values are only known while the program runs, such as input or something read from a [port](25-ports.md). These are checked when they reach the constraint. A broken one stops the program with exit code 1, and a message on standard error naming it: `give: mg must satisfy Overdose(4000)`.
 
-This happens on every target, unless its section of [`croft.toml`](30-project-file.md) sets `checks = false`.
+This happens on every target, and there's no setting that turns it off.
 
 ## Failing with an error
 

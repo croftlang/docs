@@ -25,7 +25,7 @@ A contract line, a line of the contract block such as `from != to`, is a constra
 
 ## A caller's mistake
 
-A constraint without `or` is a mistake by the caller if it is broken. When the values it reads are known, it is an error from `croft check`. Otherwise the program stops while it runs, unless the target sets `checks = false`.
+A constraint without `or` is a mistake by the caller if it is broken. When the values it reads are known, it is an error from `croft check`. Otherwise the program stops while it runs.
 
 ```croft
 fn average(numbers: List<Int>): Int {

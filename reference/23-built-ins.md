@@ -234,7 +234,7 @@ A place known to be below 0 is a `croft check` error. So is one at or past the m
 fn add_last(stops: List<Int> where Length(0, 10)): List<Int> = stops.insert(10, 0)
 ```
 
-One past either end that's only known while the program runs stops it, unless the target sets `checks = false`, when the item goes at the nearest end.
+One past either end that's only known while the program runs stops it.
 
 `set` gives a copy with the item at a place changed, counting from 0. Written as `set items = items.set(i, x)`, it changes the list where it is, with no copy.
 
@@ -251,7 +251,7 @@ fn reroute(stops: List<Int> where Length(0, 10), at: Int): List<Int> = stops.set
 fn last_stop(stops: List<Int> where Length(0, 10)): List<Int> = reroute(stops, 10)
 ```
 
-`get` at such a place is fine: it gives `None`. A place that's only known while the program runs stops `set` when it's out of reach, unless the target sets `checks = false`, when the list stays as it was.
+`get` at such a place is fine: it gives `None`. A place that's only known while the program runs stops `set` when it's out of reach.
 
 Methods that take a lambda call it with each item in turn.
 
@@ -321,7 +321,7 @@ items.fold(0, (total, i) -> total + i.weight)
 words.split(w -> w == "and") // ["pack", "and", "ship"] gives [["pack"], ["ship"]]
 ```
 
-Each group has room for the whole list, so splitting a list of 16 items keeps 17 lists of 16. More groups than the list of them has room for stops the program, unless the target sets `checks = false`, when the groups that fit are kept.
+Each group has room for the whole list, so splitting a list of 16 items keeps 17 lists of 16. More groups than the list of them has room for stops the program.
 
 ## Sorting
 

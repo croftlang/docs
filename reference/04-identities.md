@@ -36,7 +36,7 @@ The number is checked against the identity's constraints, as a [single-value typ
 error: `VoyageId` is given `1000` for `value`, which breaks `Range(1, 999)`
 ```
 
-Otherwise the program stops when it runs with `VoyageId: value must satisfy Range(1, 999)`, unless the target turns checks off.
+Otherwise the program stops when it runs with `VoyageId: value must satisfy Range(1, 999)`.
 
 Only the identity's own context can make one from a number. Other contexts get theirs from that context, through its services and events:
 

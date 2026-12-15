@@ -40,8 +40,6 @@ fn grown(): Int = grow(5000000)
 
 Otherwise the program stops with "a whole number doesn't fit in 32 bits" or "division by zero".
 
-A target with `checks = false` wraps the answer around in 32 bits instead, and dividing by zero gives 0.
-
 ## Decimal
 
 `Decimal<2>` is a fixed-point number with two decimal places. It is exact, and works on machines without floating point. It comes from Std.Numbers.
@@ -150,8 +148,6 @@ fn big(): Int = 3000000000.0.round()
 
 Otherwise the program stops with "a whole number doesn't fit in 32 bits". So does an infinity, or a `Float` that isn't a number, such as the answer to `0.0 / 0.0`.
 
-A target with `checks = false` gives -2147483648 or 2147483647 instead, whichever is nearer, and 0 for a `Float` that isn't a number.
-
 A `Float` can end in an exponent, as in C: an `e`, then the power of 10 to multiply by. So `1.5e-3` is 0.0015, `6.02E23` is 602000000000000000000000 and `2.5e+00` is 2.5. A number written with an exponent is always a `Float`, so `1e9` is one even without a point.
 
 ```croft
@@ -173,7 +169,7 @@ On z88dk a `Float` has 32 bits, and 24 of them hold its digits, so it can't hold
 
 Std.Numbers also has `clamp`, `pow`, `sign` and `sqrt`, listed with the [standard contexts](24-standard-contexts.md).
 
-A `pow` past 32 bits is a mistake, as `*` is. So are an exponent below zero and a `clamp` whose low is above its high. `croft check` reports them when the values are known, and otherwise the program stops. With `checks = false`, `pow` gives 0 for an exponent below zero, and `clamp` gives its low.
+A `pow` past 32 bits is a mistake, as `*` is. So are an exponent below zero and a `clamp` whose low is above its high. `croft check` reports them when the values are known, and otherwise the program stops.
 
 `sqrt` gives the square root of a `Float`. The square root of a number below zero is a mistake, as dividing by zero is, and `croft check` reports it when the number is known.
 
@@ -186,9 +182,9 @@ fn distance(x: Float, y: Float): Float = sqrt(x * x + y * y)
 fn odd(): Float = sqrt(-1.0)
 ```
 
-Otherwise the program stops with "sqrt's number is below zero". With `checks = false`, it gives whatever the C library's `sqrt` gives, which on a desktop isn't a number at all.
+Otherwise the program stops with "sqrt's number is below zero".
 
-`checked_add`, `checked_subtract` and `checked_multiply` give an `Option<Int>` instead: `None` when the answer doesn't fit in 32 bits, whatever the checks.
+`checked_add`, `checked_subtract` and `checked_multiply` give an `Option<Int>` instead: `None` when the answer doesn't fit in 32 bits, where `+`, `-` and `*` would stop the program.
 
 ## Bits
 
@@ -217,7 +213,7 @@ fn flag(bit: Int): Int = 1 << bit
 fn far(): Int = flag(40)
 ```
 
-An amount only known while the program runs stops it with "shift by less than 0 or more than 31" when it's outside that, unless the target sets `checks = false`. Then only the amount's lowest 5 bits count, so shifting by 40 shifts by 8, and shifting by -1 shifts by 31.
+An amount only known while the program runs stops it with "shift by less than 0 or more than 31" when it's outside that.
 
 ## Bytes
 
@@ -229,7 +225,7 @@ let header: Bytes = [0x44, 0x4E, 1]
 
 It has `length`, `get`, `set`, `add` and `slice`, and `+` joins two together.
 
-A byte known to be outside 0 to 255, in a list or given to `add` or `set`, is an error from `croft check`. One found only while the program runs stops it with checks on, and keeps its lowest 8 bits with `checks = false`.
+A byte known to be outside 0 to 255, in a list or given to `add` or `set`, is an error from `croft check`. One found only while the program runs stops it.
 
 `add_u16` and `get_u16` write and read a number in two bytes, the low byte first.
 
@@ -246,8 +242,8 @@ A `Bytes` with a `Length` keeps room for that many values, however many that is.
 
 One without, such as a field, a `let` that `set` changes, or an HTTP response's body, keeps room for the target's `bytes_length`. That is 64 unless [croft.toml](30-project-file.md) says otherwise, so one long `Length` doesn't make every `Bytes` as long.
 
-A longer value going into one stops the program, or is cut short when the target sets `checks = false`.
+A longer value going into one stops the program.
 
-A `Bytes` parameter borrows what it is given rather than copying it, and takes as many values as any other `Bytes`: as many as its `Length` says, or `bytes_length` without one. A longer value stops the program at the call, or is cut short when the target sets `checks = false`. The operations a standard adapter does in C, such as `Files.write`, take one of any length, and so does a [constraint](09-constraints.md), which reads what it checks where it is.
+A `Bytes` parameter borrows what it is given rather than copying it, and takes as many values as any other `Bytes`: as many as its `Length` says, or `bytes_length` without one. A longer value stops the program at the call. The operations a standard adapter does in C, such as `Files.write`, take one of any length, and so does a [constraint](09-constraints.md), which reads what it checks where it is.
 
 [Std.Encoding](24-standard-contexts.md) writes `Bytes` as hex or base64 and reads them back, and gives their CRC-16 or CRC-32.
