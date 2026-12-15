@@ -12,10 +12,11 @@ For each target, croft.toml says:
 - for a program that spawns [tasks](34-tasks-and-channels.md), how many can run at once
 - for a server, its timeouts, sizes and processes
 - optionally, whether to build the program [for speed or for size](#speed-or-size)
+- optionally, [the most a value holds](#the-most-a-value-holds), when its compiler's default doesn't suit
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
-Some settings ask more of the program on their target, such as [`debug = false`](#debugging), [`stack`](#room-for-the-stack), and a [`cc`](#will-it-fit) that builds with z88dk, whose `Float` can't hold every whole number exactly. `croft check` checks them on every target, and each error names the target it's for.
+Some settings ask more of the program on their target, such as [`debug = false`](#debugging), [`stack`](#room-for-the-stack), [`max_length`](#the-most-a-value-holds), and a [`cc`](#will-it-fit) that builds with z88dk, whose `Float` can't hold every whole number exactly. `croft check` checks them on every target, and each error names the target it's for.
 
 ## An example
 
@@ -217,13 +218,59 @@ error: shipping.croft:4:33: `debug` is turned off for target `spectrum_48k`: tak
 
 The program still runs on `desktop`, which allows it, and `croft check . --target desktop` passes.
 
+## The most a value holds
+
+`max_length` is the most a string, `Bytes`, list, map or set can hold on a target, so it's also the most any `Length` can ask for there. When you leave it out, it comes from the target's compiler, the first word of `cc`, as the [layout](#sizes-for-croft-size) does:
+
+- No `cc`, or `cc`, `gcc` or `clang`, or a 32-bit or 64-bit cross-compiler Croft knows, such as `x86_64-w64-mingw32-gcc`: 2147483647, the largest `Int`.
+- `zcc` or `sdcc`, any compiler starting with `m68k-`, or a compiler Croft doesn't know: 65535.
+
+You can set it yourself, from 1 to 2147483647, on any target:
+
+```toml
+[target.desktop]
+
+[target.spectrum_48k]
+cc = "zcc +zx -compiler=sdcc"
+
+[target.atari_st]
+cc = "m68k-atari-mint-gcc"
+max_length = 200000
+```
+
+It decides how much room each length takes. With a `max_length` of 65535 or less, the C keeps every length in 2 bytes. Past 65535 it takes 4, so on that target every string, `Bytes`, list, map and set is 2 bytes bigger, and a map or set with room for more than 65535 entries keeps 4 bytes for each slot of its hash index. That's why the Spectrum and the ST keep 65535 unless you say otherwise: their values stay as small as they were.
+
+A `Length` that asks for more than a target's `max_length` is an error on that target, at the `Length`. `croft check` reports it for each target it's too long for, and the program still builds for the others:
+
+```
+./shipping.croft:16:37: error: `Length(0, MOST_READINGS)` is more than target `spectrum_48k`'s `max_length` (65535): use a smaller `Length`, or raise `max_length` under `[target.spectrum_48k]` in croft.toml
+   |
+16 |       let readings: List<Int> where Length(0, MOST_READINGS) = []
+   |                                     ^
+
+1 error found
+```
+
+A value that holds that much still needs room on the [stack](#room-for-the-stack). A list of 100,000 `Int`s takes 400,000 bytes, which fits the default stack of 1 MiB, but three of them in one function don't.
+
+An aggregate a repository keeps can't hold a string, `Bytes`, list, map or set with room for more than 65535, whatever the target's `max_length`. A save writes each length in two bytes, so a save made on the desktop still loads on a Spectrum. `croft check` reports it at the aggregate:
+
+```
+./shipping.croft:11:13: error: `Voyage.containers` has room for 70000 items, but a saved aggregate keeps each length in two bytes, so nothing in `Voyage` can hold more than 65535: give it a `Length` of at most 65535
+   |
+11 |   aggregate Voyage {
+   |             ^
+
+1 error found
+```
+
 ## Room for bytes and strings
 
-A `Bytes` with no `Length` of its own keeps room for 64 values. `bytes_length` sets how many for a target, from 1 to 65535: fewer on a small machine, more where HTTP bodies are large.
+A `Bytes` with no `Length` of its own keeps room for 64 values. `bytes_length` sets how many for a target, from 1 to its [`max_length`](#the-most-a-value-holds): fewer on a small machine, more where HTTP bodies are large.
 
 A `Bytes` with a `Length`, and what `Files.read(path, most)` gives back, keep their own room either way.
 
-A string with no `Length` of its own keeps room for 32 characters. That covers a field, a list item, a map key, or a line read from the console. `strings_length` sets how many for a target, from 1 to 65535.
+A string with no `Length` of its own keeps room for 32 characters. That covers a field, a list item, a map key, or a line read from the console. `strings_length` sets how many for a target, from 1 to its `max_length`.
 
 ```toml
 [target.spectrum_48k]
@@ -271,7 +318,7 @@ Fields, exported operations, exported functions, translations and ports never ge
 main.croft:11:29: error: `Note` is given 63 characters for `text`, more than the 32 a `String` holds on `desktop`, so it would always be cut short: give the field a `Length`, such as `text: String where Length(0, 63)`
 ```
 
-A value whose inferred size is more than any string can hold stops the build:
+A value whose inferred size is more than the target's [`max_length`](#the-most-a-value-holds) stops the build. On a Spectrum, whose `max_length` is 65535:
 
 ```
 error: main.croft:15:9: `report` can hold 80000 characters, more than any string can (65535): give it a `Length`, such as `let report: String where Length(0, 4000) = ""`

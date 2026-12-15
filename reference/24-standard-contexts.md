@@ -219,7 +219,7 @@ checked_multiply(a, b) // Option<Int>
 
 `Map<K, V>` and `Set<T>` hold as many entries as their `Length` constraints allow.
 
-A map or set with room for more than 32 entries also keeps a hash index, so finding a key takes about as long however many it holds. The index takes 2 to 8 bytes for each entry there's room for, and isn't saved. A smaller one looks through its keys in order, which is quicker at that size and needs no more memory.
+A map or set with room for more than 32 entries also keeps a hash index, so finding a key takes about as long however many it holds. The index takes 2 to 8 bytes for each entry there's room for, or 8 to 16 on a map or set with room for more than 65535 entries, and isn't saved. A smaller one looks through its keys in order, which is quicker at that size and needs no more memory.
 
 ```croft
 import { Map, Set } from Std.Collections
