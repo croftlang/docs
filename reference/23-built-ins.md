@@ -227,7 +227,14 @@ items.unique() // [3, 1, 3].unique() is [3, 1]
 items.insert(0, item)
 ```
 
-A place known to be below 0 is a `croft check` error. One past either end stops the program, unless the target sets `checks = false`, when the item goes at the nearest end.
+A place known to be below 0 is a `croft check` error. So is one at or past the most items the list's `Length` allows: the list would need to be full for the place to be at its end, and then there's no room for one more.
+
+```croft
+// error: `insert` needs a place from 0 to the list's length, with room for one more item, so from 0 to 9 with `Length(0, 10)`, found 10
+fn add_last(stops: List<Int> where Length(0, 10)): List<Int> = stops.insert(10, 0)
+```
+
+One past either end that's only known while the program runs stops it, unless the target sets `checks = false`, when the item goes at the nearest end.
 
 `set` gives a copy with the item at a place changed, counting from 0. Written as `set items = items.set(i, x)`, it changes the list where it is, with no copy.
 
@@ -235,7 +242,16 @@ A place known to be below 0 is a `croft check` error. One past either end stops 
 items.set(0, item)
 ```
 
-A place known to be below 0, or past the end of a list whose length is known, is a `croft check` error. One that's only known while the program runs stops it, unless the target sets `checks = false`, when the list stays as it was.
+A place known to be below 0, past the end of a list whose length is known, or at or past the most items the list's `Length` allows, is a `croft check` error, through calls to functions as well. The place can be known from constants, arithmetic, or a name with a `Range`, such as a loop's counter, and it counts only when none of the values it can be is in reach.
+
+```croft
+fn reroute(stops: List<Int> where Length(0, 10), at: Int): List<Int> = stops.set(at, 0)
+
+// error: `reroute(..., 10)` works out `stops.set(10, 0)`, where `set` needs a place from 0 to one less than the list's length, so from 0 to 9 with `Length(0, 10)`, found 10
+fn last_stop(stops: List<Int> where Length(0, 10)): List<Int> = reroute(stops, 10)
+```
+
+`get` at such a place is fine: it gives `None`. A place that's only known while the program runs stops `set` when it's out of reach, unless the target sets `checks = false`, when the list stays as it was.
 
 Methods that take a lambda call it with each item in turn.
 
