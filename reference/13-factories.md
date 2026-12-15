@@ -40,6 +40,24 @@ voyages.save(voyage)?
 
 Only the context that owns the aggregate calls its factories.
 
+An aggregate with no errors and no invariants can't fail, so its factories give back the aggregate itself. There's nothing to pass up, so a `?` after one is an error, as it is after any value that isn't a `Result`.
+
+```croft
+aggregate Manifest {
+  id: ManifestId
+  containers: Int
+
+  factory Open(id: ManifestId) = Manifest { id, containers: 0 }
+
+  command Load(more: Int) = {
+    set containers = containers + more
+  }
+}
+
+// in a service's operation
+let manifest = Manifest.Open(id: FIRST_MANIFEST)
+```
+
 ## Writing an aggregate out
 
 An aggregate written out with its fields is only allowed in two places: inside its own factories, and in an [adapter](28-adapters.md) written for its [repository](26-repositories.md), which builds it from what it kept.
