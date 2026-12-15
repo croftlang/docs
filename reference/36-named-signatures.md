@@ -1,6 +1,6 @@
 # Named signatures
 
-Every [function](19-functions.md) has a signature: its parameters and what it gives back. A named signature gives one a name of its own, so a parameter, a field or a list can hold any function that fits it. A port charges for each container by weight, and each port works it out its own way:
+Every [function](19-functions.md) has a signature: its parameters and what it gives back. A named signature gives one a name of its own, so a function can take another function as a parameter, and a field or a list can hold one. A port charges for each container by weight, and each port works it out its own way:
 
 ```croft
 // How much a port charges for one container, in pounds.
@@ -8,23 +8,18 @@ signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
 fn flat_charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = 40
 fn by_weight(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = weight_kg / 100
+
+fn charge_for(weight_kg: Int where Range(0, MAX_WEIGHT_KG), charge: Charge): Int = charge(weight_kg)
+
+fn oban_charge(): Int = charge_for(2000, flat_charge)
+fn stornoway_charge(): Int = charge_for(2000, by_weight)
 ```
 
-A named signature has no body. It's a type, written like any other.
+A named signature has no body. It's a type, written like any other, so `charge_for` takes a `Charge` the way it takes an `Int`. Inside `charge_for`, the parameter is called like a function, with its name in front of the brackets. Each caller passes the function it wants by writing its name without brackets.
 
 ## What fits
 
-A function fits a named signature when its parameters have the same types, with the same constraints, in the same order, and it gives back the same type. Its parameters can have other names. Both functions above fit `Charge`.
-
-Write the function's name where a `Charge` is expected, and it's held as a value:
-
-```croft
-signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
-
-fn flat_charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int = 40
-
-fn harbour_charge(): Charge = flat_charge
-```
+A function fits a named signature when its parameters have the same types, with the same constraints, in the same order, and it gives back the same type. Its parameters can have other names. Both `flat_charge` and `by_weight` fit `Charge`.
 
 One that doesn't fit stops the program from compiling, and the message says which part is different:
 
@@ -33,8 +28,10 @@ signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
 fn any_weight(weight_kg: Int): Int = 40
 
+fn charge_for(weight_kg: Int where Range(0, MAX_WEIGHT_KG), charge: Charge): Int = charge(weight_kg)
+
 // error: `any_weight` doesn't fit `Charge`: its parameter `weight_kg` is `Int`, and a `Charge`'s `weight_kg` is `Int where Range(0, MAX_WEIGHT_KG)`
-fn harbour_charge(): Charge = any_weight
+fn oban_charge(): Int = charge_for(2000, any_weight)
 ```
 
 The constraints have to match because a call through a `Charge` passes its arguments the way `Charge` describes them. A `Range` decides how many bytes a number takes, and a `Length` decides how much room a string gets.
@@ -43,26 +40,39 @@ A function's name on its own, with nowhere a named signature is expected, is sti
 
 ## Lambdas
 
-A [lambda](21-body-expressions.md) can be given where a named signature is expected, too:
+A [lambda](21-body-expressions.md) can be passed where a named signature is expected, too, so a function that's only needed once doesn't need a name:
 
 ```croft
 signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
-fn free_charge(): Charge = weight_kg -> 0
+fn charge_for(weight_kg: Int where Range(0, MAX_WEIGHT_KG), charge: Charge): Int = charge(weight_kg)
+
+fn eigg_charge(): Int = charge_for(2000, weight_kg -> weight_kg / 50)
 ```
 
 The compiler writes it as a function of its own.
 
 ## Closures
 
-A lambda given as a value can read names from around it. It's then a closure: it keeps a copy of each name it reads, made when the lambda is, and the copy goes wherever the value goes. So a function can make one and give it back:
+A lambda can read names from around it. It's then a closure: it keeps a copy of each name it reads, made when the lambda is, and the copy goes wherever the value goes:
+
+```croft
+signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
+
+fn charge_for(weight_kg: Int where Range(0, MAX_WEIGHT_KG), charge: Charge): Int = charge(weight_kg)
+
+fn charge_with_rate(weight_kg: Int where Range(0, MAX_WEIGHT_KG), rate: Int where Range(0, 10)): Int =
+  charge_for(weight_kg, kg -> kg * rate)
+```
+
+Since the copy goes with the value, a function can also make a closure and give it back. Here `charge_at` gives back a `Charge` that keeps a copy of `rate`, and `heavy_charge` calls it later:
 
 ```croft
 signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
 
 fn charge_at(rate: Int where Range(0, 10)): Charge = weight_kg -> weight_kg * rate
 
-fn harbour_charge(): Int = {
+fn heavy_charge(): Int = {
   let heavy = charge_at(3)
   heavy(200)
 }
@@ -88,17 +98,9 @@ A closure can't keep a `Next`, a port, a repository or a channel, only values. I
 
 The copies take room. A named signature that has a closure anywhere in the program keeps room in every value of it for the largest closure's copies, and `croft size` shows how much. A named signature with no closures is still only a pointer.
 
-## Calling one
+## Fields
 
-A value of a named signature is called like a function, with the value's name in front of the brackets:
-
-```croft
-signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
-
-fn charge_for(container: Voyage.Container, charge: Charge): Int = charge(container.weight_kg)
-```
-
-It works the same on a field. Here each port keeps its own way of charging:
+A field can hold a function too, and it's called the same way as a parameter. Here each port keeps its own way of charging:
 
 ```croft
 signature Charge(weight_kg: Int where Range(0, MAX_WEIGHT_KG)): Int
