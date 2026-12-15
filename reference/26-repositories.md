@@ -50,7 +50,7 @@ repository Beds for Bed {
 }
 ```
 
-One broken while the program runs stops it with a message naming the operation, `Beds.save: bed must satisfy Made`, unless the target sets `checks = false`. When the repository has an adapter of its own, the message names that adapter's operation instead, as a port's does: `ListBeds.save: bed must satisfy Made`.
+One broken while the program runs stops it with a message naming the operation, `Beds.save: bed must satisfy Made`. When the repository has an adapter of its own, the message names that adapter's operation instead, as a port's does: `ListBeds.save: bed must satisfy Made`.
 
 ## Issuing commands through a repository
 

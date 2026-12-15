@@ -89,7 +89,7 @@ domain = "site.croft"
 
 ## Without a project file
 
-A project doesn't need one. Without croft.toml, the program runs its domain on one `desktop` target, with checks on and no adapters. It is named after the domain in snake_case, so `domain Logistics` builds `logistics`.
+A project doesn't need one. Without croft.toml, the program runs its domain on one `desktop` target, with no adapters. It is named after the domain in snake_case, so `domain Logistics` builds `logistics`.
 
 A folder with no domain has nothing to run, but can still be checked. When there's a domain, `croft check` also checks the `desktop` target's rules, such as how deep its stack can go.
 
@@ -107,26 +107,17 @@ Given a single file, as in `croft run main.croft`, they use the croft.toml in th
 
 ## Runtime checks
 
-Every target checks, while the program runs, the [constraints](09-constraints.md) without `or` that the compiler could not work out. When one is broken, the program stops with a message.
+Every target checks, while the program runs, the [constraints](09-constraints.md) without `or` that the compiler could not work out. When one is broken, the program stops with a message. So do arithmetic past 32 bits, dividing by zero, and text too long for where it goes. There's no setting that turns this off, so a rule you've written always holds.
 
-`checks = false` turns that off for a target, saving the code and time the checks take on a small machine. A broken rule then goes unnoticed, a number too big for its `Range` is cut down to fit, arithmetic past 32 bits wraps around, a shift keeps only the lowest 5 bits of its amount, and dividing by zero gives 0.
+Constraints with `or` are part of what the program does, so a broken one fails the call with its error.
 
-Text that doesn't fit where it goes, such as what `percent_decode` gives back from a string longer than its result can hold, is cut short without an error. Nothing is ever written past the end of its room.
+Croft used to have a `checks = false` setting that turned these checks off for a target. It has been removed, and a target that still sets it is an error at that line:
 
-```toml
-# The same program, measured and trusted, without its runtime checks.
-[target.spectrum_48k_unchecked]
-native = ["platform/spectrum.c"]
-checks = false
-
-[target.spectrum_48k_unchecked.adapters]
-Display = "SpectrumDisplay"
-Radio = "SpectrumRadio"
-Files = "DivmmcFiles"
-Voyages = "FileStorage"
+```
+croft.toml:8:1: error: `checks` under `[target.spectrum_48k]` has been removed: Croft always checks its constraints at run time where it can't at compile time, so delete this line
 ```
 
-Constraints with `or` are part of what the program does, so they are checked either way.
+Delete the line and the target builds with its checks, as every other target does.
 
 ## Speed or size
 
@@ -281,9 +272,9 @@ strings_length = 24
 
 A string with a `Length`, shorter or longer, keeps its own room. So one long `Length`, such as the 1024 characters of Std.Http's URL, doesn't make every string as long.
 
-A longer value going into a string with no `Length` stops the program, or is cut short when the target sets `checks = false`.
+A longer value going into a string with no `Length` stops the program.
 
-A string parameter borrows what it is given rather than copying it, and takes as many characters as any other string: as many as its `Length` says, or `strings_length` without one. A longer value stops the program at the call, or is cut short when the target sets `checks = false`, so give the parameter a `Length` to take longer ones, as in `fn shout(text: String where Length(0, 200))`. `Console.print` and the operations a standard adapter does in C, such as `Files.write`, take one of any length, and so does a [constraint](09-constraints.md), which reads what it checks where it is.
+A string parameter borrows what it is given rather than copying it, and takes as many characters as any other string: as many as its `Length` says, or `strings_length` without one. A longer value stops the program at the call, so give the parameter a `Length` to take longer ones, as in `fn shout(text: String where Length(0, 200))`. `Console.print` and the operations a standard adapter does in C, such as `Files.write`, take one of any length, and so does a [constraint](09-constraints.md), which reads what it checks where it is.
 
 ### Inferred sizes
 
@@ -308,9 +299,9 @@ service Voyage {
 }
 ```
 
-With `strings_length = 8`, `route` still keeps room for the 18 characters of `Leith to Rotterdam`, `stop` takes 18 too, and `label` gives back 30. Nothing is cut short, checked or not.
+With `strings_length = 8`, `route` still keeps room for the 18 characters of `Leith to Rotterdam`, `stop` takes 18 too, and `label` gives back 30. Nothing is cut short.
 
-A `Length` you write always wins. When every value a `let` is given is shorter than its `Length`, it's kept in the longest of them, and the `Length` is still checked. It never holds more than its `Length` either: a longer value stops the program, or is cut short when the target sets `checks = false`. A string `set` from itself in a loop, such as `set report = report + ","`, has no end the compiler can see, so it keeps the target's `strings_length`; give it a `Length` to hold more.
+A `Length` you write always wins. When every value a `let` is given is shorter than its `Length`, it's kept in the longest of them, and the `Length` is still checked. It never holds more than its `Length` either: a longer value stops the program. A string `set` from itself in a loop, such as `set report = report + ","`, has no end the compiler can see, so it keeps the target's `strings_length`; give it a `Length` to hold more.
 
 Fields, exported operations, exported functions, translations and ports never get an inferred size: they're what other code and saved data rely on, so they keep their `Length` or the target's room. A field given a literal that's always too long for it is an error from `croft check`:
 

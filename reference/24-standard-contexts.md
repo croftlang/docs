@@ -125,7 +125,7 @@ line.split(",")
 text.lines()
 ```
 
-A list of strings holds 16 unless a `Length` on one in the program says more. A string with more parts or lines than that stops the program, unless the target sets `checks = false`, when the ones that fit are kept.
+A list of strings holds 16 unless a `Length` on one in the program says more. A string with more parts or lines than that stops the program.
 
 Building strings. `join` is for a `List<String>`.
 
@@ -329,7 +329,7 @@ Text is checked through its bytes.
 
 ### How long the results are
 
-Each result has room for all of it: two characters for each byte of hex, four for each three bytes of base64, and three for each character percent-encoded. That goes up to what a string or `Bytes` with no `Length` holds. A longer result stops the program, or is cut short when the target sets `checks = false`, as a string is.
+Each result has room for all of it: two characters for each byte of hex, four for each three bytes of base64, and three for each character percent-encoded. That goes up to what a string or `Bytes` with no `Length` holds. A longer result stops the program, as a string does.
 
 ### Hex in two places
 
@@ -537,7 +537,7 @@ let took = Clock.elapsed() - started // in milliseconds
 
 A `Date` is a day on the Gregorian calendar, carried back before 1582, from year 1 to 9999.
 
-A date is only ever one its month has. Its invariant `DayInMonth` makes a 29 February in 2025 an error from `croft check`, and with checks on, such a date made while the program runs stops it.
+A date is only ever one its month has. Its invariant `DayInMonth` makes a 29 February in 2025 an error from `croft check`, and such a date made while the program runs stops it.
 
 ```croft
 // `Date { year: 2025, month: 2, day: 29 }` doesn't compile: it breaks `DayInMonth`
@@ -551,7 +551,7 @@ add_days(Date { year: 2024, month: 2, day: 28 }, 1) // 29 February 2024, a leap 
 days_between(today, Date { year: 2027, month: 1, day: 1 }) // 35
 ```
 
-A date past either end is an error from `croft check` when the date and the days are known. Otherwise it stops the program with checks on.
+A date past either end is an error from `croft check` when the date and the days are known. Otherwise it stops the program.
 
 ### Building on the calendar
 

@@ -120,6 +120,6 @@ let wide = Span { low: 1, high: 9 }
 let backwards = Span { low: 9, high: 1 }
 ```
 
-Otherwise, with checks on, a broken one stops the program with a message naming it: `Span must satisfy Ordered`.
+Otherwise a broken one stops the program with a message naming it: `Span must satisfy Ordered`.
 
 Storage checks them on each value it reads back.

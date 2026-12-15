@@ -45,7 +45,7 @@ Broken by known arguments, it is an error from `croft check`:
 let highest = Tides.highest(6, 1)
 ```
 
-Otherwise the program stops when the adapter's operation starts, unless the target sets `checks = false`. The message names the adapter's operation, and uses the port's names for the parameters, whatever the adapter calls them: `TideTables.highest: first_day <= last_day must hold`.
+Otherwise the program stops when the adapter's operation starts. The message names the adapter's operation, and uses the port's names for the parameters, whatever the adapter calls them: `TideTables.highest: first_day <= last_day must hold`.
 
 A port has nowhere to fail, so its contract lines can't end with `or` and an error. An operation that can fail gives back a `Result`.
 
@@ -95,7 +95,7 @@ fn echo() {
 
 `Console.read_line()` gives the next line without its `"\n"` or `"\r\n"`, and None at the end of the input. A target with nothing to read gives None.
 
-A line is never cut short with checks on. One longer than a string stops the program, as an argument longer than a string does. With `checks = false`, as much of the line as a string holds is kept, and the rest of that line is skipped.
+A line is never cut short. One longer than a string stops the program, as an argument longer than a string does.
 
 `Console.print_error` writes to the error output, kept apart from what `Console.print` writes.
 
@@ -135,7 +135,7 @@ fn home(): String {
 
 `Environment.get(name)` reads the variable through C's `getenv`. A target without environment variables gives None. So does a name no variable can have: an empty one, one longer than 127 characters, or one holding `=` or a NUL byte.
 
-A value is never cut short with checks on. One longer than a string stops the program, as an argument does. With `checks = false`, as much of it as a string holds is kept.
+A value is never cut short. One longer than a string stops the program, as an argument does.
 
 `Process` stops the program at once, with an exit code from 0 to 255.
 
@@ -145,6 +145,6 @@ fn quit() {
 } = Process.exit(2)
 ```
 
-A code known to be outside 0 to 255 is an error from `croft check`. One found only while the program runs stops it with checks on, and keeps its lowest 8 bits with `checks = false`.
+A code known to be outside 0 to 255 is an error from `croft check`. One found only while the program runs stops it.
 
 A port of the program's own with the same name replaces the built-in one.
