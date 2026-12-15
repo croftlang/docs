@@ -472,7 +472,8 @@ context Shipping {
     } = {
       let weights = weights(MOST_CONTAINERS)
       let heavy = weights.filter(tonnes -> tonnes > 25)
-      Console.print("{heavy.length()} of {weights.length()} containers are heavy")
+      let light = weights.filter(tonnes -> tonnes <= 25)
+      Console.print("{heavy.length()} of {weights.length()} containers are heavy, and {light.length()} are light")
     }
   }
 }
@@ -484,19 +485,21 @@ On the stack they'd take 1.2 MB, more than the default stack. Kept in static sto
 Program                   Bytes
 Code                  not built
 Static data             1200222
-Deepest stack               114
-Total, without code     1200336
+Deepest stack               162
+Total, without code     1200384
 Stack                   1048576
-Stack free              1048462
+Stack free              1048414
 ```
 
 ```
-Largest static values            Function                      Bytes
-`heavy` at shipping.croft:18     Shipping_Manifests_print     400004
-`weights` at shipping.croft:17   Shipping_Manifests_print     400004
-`weights` at shipping.croft:7    Shipping_Manifests_weights   400004
+Largest static values            Function                    Bytes
+`heavy` at shipping.croft:18     Shipping_Manifests_print   400004
+`light` at shipping.croft:19     Shipping_Manifests_print   400004
+`weights` at shipping.croft:17   Shipping_Manifests_print   400004
 Lengths on this target are 32 bits, so a value over 64 KiB is kept in static storage instead of on the stack. Static data counts these, and the stack doesn't.
 ```
+
+`weights` in `print` is the only list of weights there is. The `weights` function makes its list straight in the place `print` keeps it, as [Copies of large values](#copies-of-large-values) explains, so the function has no list of its own.
 
 `stack` and the stack check count only what's left on the stack, so a function whose small values add up to too much is still stopped.
 
@@ -508,6 +511,67 @@ A value in static storage has one place for the whole run, so it's only used whe
 Stack room is shared: two functions that never run at the same time use the same bytes. Static storage isn't, so each large value takes its own room for the whole run.
 
 On a Spectrum or an ST, where `max_length` is 65535 and lengths take 2 bytes, every value stays on the stack, as before.
+
+### Copies of large values
+
+On those same targets, copying a value over 64 KiB is an error. A copy needs as much room again, and nothing in the source shows it, so a list of 100 MB copied once would quietly take 200 MB.
+
+Most of the time Croft doesn't need to copy:
+
+- A `let` that a function gives back at its end is made straight in the place its caller keeps the result, so the function has no room of its own for it.
+- `set weights = weights + [40]` adds to the list where it is. Setting a map's key with `set counts = counts.set(...)` changes the map where it is too.
+- `set heavy = weights.filter(...)`, or `set` with a call to a function, writes the new value straight into `heavy`.
+- `let all = weights` gives the same list a second name, when neither is changed afterwards.
+- Emptying a large map or set with `[:]` or `[]` clears only the parts of its hash index that its entries used, so a map with room for a million entries that holds a thousand doesn't touch the rest.
+
+Each copy that's left is an error at its line, naming the value and its size and saying what to write instead:
+
+```croft
+context Shipping {
+  const MOST_CONTAINERS: Int = 100000
+
+  service Manifests {
+    // The weight of each container on a voyage, in tonnes.
+    fn weights(containers: Int where Range(1, MOST_CONTAINERS)): List<Int> where Length(0, MOST_CONTAINERS) = {
+      let weights: List<Int> where Length(0, MOST_CONTAINERS) = []
+      loop (let i where Range(1, containers)) {
+        set weights = weights + [10 + i % 20]
+      }
+      weights
+    }
+
+    fn print(): Unit {
+      calls { Console }
+    } = {
+      let weights: List<Int> where Length(0, MOST_CONTAINERS) = weights(MOST_CONTAINERS)
+      // error: this copies `weights`, which takes 400004 bytes. Target `desktop` doesn't copy a value over 64 KiB, since a copy needs as much room again. Use `weights` itself, or give it a smaller `Length`
+      let before = weights
+      set weights = weights + [40]
+      Console.print("{before.length()} containers became {weights.length()}")
+    }
+  }
+}
+```
+
+```
+./shipping.croft:19:11: error: this copies `weights`, which takes 400004 bytes. Target `desktop` doesn't copy a value over 64 KiB, since a copy needs as much room again. Use `weights` itself, or give it a smaller `Length`
+   |
+19 |       let before = weights
+   |           ^
+
+1 error found
+```
+
+Here `let count = weights.length()`, before the `set`, keeps all that `print` needs in 4 bytes. These are the copies `croft check` reports:
+
+- `let b = a`, when `a` or `b` is changed afterwards.
+- `set a = f(a)`, when `f` still reads `a` after it has started on its result, and `set a = a.filter(...)`. The new value is made from `a`, so it's made somewhere else and then copied over `a`. Keep it in a new `let` instead.
+- A function that gives back one of its parameters, or a field of one. Read the value where it's kept instead of calling the function.
+- `with` that makes a new value from another one, such as `let later = manifest with { ... }`. To change `manifest` itself, write `set manifest = manifest with { ... }`.
+- `a + b` on lists, giving a new list. To add to `a` itself, write `set a = a + b`.
+- A large value given to a field of a record or an event, when it's kept somewhere else already. Make the value right where the record is made, such as with a call or a `filter`.
+
+On a Spectrum or an ST, where lengths take 2 bytes, values are copied as before, however large they are.
 
 ## Size hints
 
