@@ -11,6 +11,7 @@ For each target, croft.toml says:
 - optionally, a `main` operation to run instead of the domain, such as a test entry point
 - for a program that spawns [tasks](34-tasks-and-channels.md), how many can run at once
 - for a server, its timeouts, sizes and processes
+- optionally, whether to build the program [for speed or for size](#speed-or-size)
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
@@ -125,6 +126,35 @@ Voyages = "FileStorage"
 ```
 
 Constraints with `or` are part of what the program does, so they are checked either way.
+
+## Speed or size
+
+Croft builds each target's C with the C compiler's usual optimisations, which give a balance of fast and small code. `optimise` asks for one over the other. `"speed"` is for a desktop program that does heavy work: its code runs faster, though the program usually gets bigger. `"size"` is for a small machine where every byte counts: the program gets smaller, though it may run a little slower. Without `optimise`, a target keeps the usual balance.
+
+```toml
+[target.desktop]
+optimise = "speed"
+
+[target.spectrum_48k]
+cc = "zcc +zx -compiler=sdcc"
+optimise = "size"
+```
+
+With GCC and Clang, `"speed"` builds with `-O3` and `"size"` with `-Os`, where a target without `optimise` gets `-O2`. z88dk has options of its own. There `"speed"` builds with `-SO3`, its most thorough tidying of the finished code, and `"size"` adds `--opt-code-size` to that. A target without `optimise` gets neither, and z88dk uses whatever its `cc` says. z88dk's own option for speed, `--opt-code-speed`, made two of the three Z80 programs below bigger and slower, so Croft doesn't use it.
+
+Here's what each one did to a few programs:
+
+- An n-body simulation on a Mac took 0.56 seconds with `"speed"`, where it took 1.06 seconds without `optimise`. With `"size"` its code was a quarter smaller and it took 1.16 seconds.
+- On the Atari ST, `"size"` made two test programs' own code 13% and 11% smaller than `-O2`. The C library is most of an ST program, so the whole program shrank by about 1%.
+- On the Z80, `"size"` made three test programs 0.3% to 2% smaller, z88dk's own library included, though they ran up to 5% slower. `"speed"` made them a little smaller and up to about 1% faster. On the Z80, neither setting changes much.
+
+When a target sets `optimise`, `croft size` builds with the same options, so it measures the program you'll run.
+
+`optimise` is `"speed"` or `"size"`, and `croft check` reports anything else:
+
+```
+./croft.toml:5:12: error: `optimise` is "fast" under `[target.desktop]`, but it's "speed" for faster code or "size" for smaller code
+```
 
 ## Debugging
 
@@ -288,7 +318,7 @@ These settings only change what `croft size` and the editor report. The C that C
 
 `croft size` starts with the whole program: its code, its static data and its deepest stack, added up. Two settings tell it how to measure the code and what the total has to fit in:
 
-- `cc`: the command that builds C for this target. `croft size` builds the program with it and reads back the code and static data, C library included. Put the options you build with in it too, as they change the size.
+- `cc`: the command that builds C for this target. `croft size` builds the program with it and reads back the code and static data, C library included. Put the options you build with in it too, as they change the size. A target's [`optimise`](#speed-or-size) is added for you.
 - `memory`: the bytes free for the program on this target. `croft size` shows how many are left, or how far over the program is. A program that doesn't fit makes `croft size` fail, so a CI job can catch it.
 
 ```toml
