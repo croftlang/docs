@@ -40,7 +40,7 @@ constraint Length(items: String or List<T>, low: Int, high: Int) = items.length(
 
 `Length` with one argument means exactly that long, so `Length(4)` is exactly 4.
 
-A string, `Bytes`, list, map or set holds at most 65535, so a `Length` can't ask for more: `Length(0, 70000)` is an error.
+A string, `Bytes`, list, map or set holds at most its target's [`max_length`](30-project-file.md#the-most-a-value-holds): 65535 on a Z80 or an Atari ST, and the largest `Int` on a desktop. A `Length` can't ask for more than that, so `Length(0, 70000)` is fine on the desktop and an error on a Spectrum.
 
 `Range` also limits a `Float` or a `Decimal`, with bounds of its own type or whole numbers:
 
