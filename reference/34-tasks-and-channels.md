@@ -86,6 +86,8 @@ tasks = 64
 
 A slot is as big as the largest operation any `spawn` starts, with every operation it calls that can pause. Croft works that out when it compiles, and the program never allocates memory for a task. `croft size` counts the slots in the program's static data.
 
+In a program that spawns tasks, operations and policies keep even [large values](30-project-file.md#large-values) on the stack, since a task could call one while an earlier call of it waits for its turn. Only functions, commands and factories keep values over 64 KiB in static storage there.
+
 When every slot is in use, `spawn` gives the running tasks turns until one of them finishes, then starts the new one. A server with 64 slots serves 64 connections at once, and the 65th waits for a free slot.
 
 ## Channels
