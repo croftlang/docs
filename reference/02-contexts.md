@@ -2,7 +2,7 @@
 
 Everything in Croft is declared inside a context. A context is a bounded context: its own small world, where each term has its own meaning.
 
-> **In DDD terms:** contexts are bounded contexts, and the `contexts` list in the [domain](29-domain.md) is the context map that says which ones depend on which. In other languages a context is closest to a module or namespace, but its edges are stricter. Other contexts see only what it exports, which never includes an aggregate, and they can only import from it when the context map allows it.
+> **In DDD terms:** the `contexts` list in the [domain](29-domain.md) is DDD's context map, showing which bounded contexts depend on which. You can think of a context as a module or namespace with firmer walls: other contexts only see what it exports, which is never an aggregate, and they can only import from it where the context map allows.
 
 ## Publishing and using terms
 

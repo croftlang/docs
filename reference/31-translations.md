@@ -2,7 +2,7 @@
 
 A translation is the anti-corruption layer. It maps one context's term to another's, so neither leaks into the other.
 
-> **In DDD terms:** an anti-corruption layer sits between your context and another one, often an older system, so you can use its data without taking on its model. In other languages a translation is closest to a mapping function, such as one that turns an API's response into your own types. In Croft it can't call ports, so all it does is convert what it's given.
+> **In DDD terms:** an anti-corruption layer sits between your context and another one, often an older system, so you can use that system's data without taking on its model. You've probably written one already, as a function that turns an API's response into your own types. A translation can't call ports, so it only converts what it's given.
 
 ## Writing one
 

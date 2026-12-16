@@ -2,7 +2,7 @@
 
 Values are value objects. A value is defined only by its fields, two values are equal when their fields are equal, and a value never changes.
 
-> **In DDD terms:** a value object describes something, such as a position or an amount of money, and has no identity of its own. In other languages it's closest to an immutable struct or a record, like a record in Java or C#.
+> **In DDD terms:** a value describes something, like a position or an amount of money, and has no identity of its own. Records in Java and C#, and immutable structs elsewhere, work much the same way.
 
 ## Declaring a value
 

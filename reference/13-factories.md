@@ -2,7 +2,7 @@
 
 A factory is the only way to make a new aggregate. Because every new aggregate comes from one, it is the place to say what a valid starting state looks like.
 
-> **In DDD terms:** a factory is the DDD factory, which keeps the work of building a complex aggregate out of the code that asks for one. In other languages it's closest to a constructor or a static creation method such as `Voyage.plan(...)`. Unlike most constructors, it can raise events and fail with one of the aggregate's errors, and an aggregate can have as many as it needs, each with its own name.
+> **In DDD terms:** a factory keeps the work of building a complex aggregate away from the code that asks for one. Most languages would use a constructor or a static method such as `Voyage.plan(...)` here. A factory can also raise events and fail with one of the aggregate's errors, and an aggregate can have several, each with its own name.
 
 ## Declaring a factory
 

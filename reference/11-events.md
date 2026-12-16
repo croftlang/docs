@@ -2,7 +2,7 @@
 
 An event is something that happened, named in the past tense. Other parts of the program, such as [policies](18-policies.md), can react to it.
 
-> **In DDD terms:** an event is a domain event, something that people who know the domain would want to hear about. If you've used an event bus, it's close to a message you'd publish there, except that only an aggregate's commands and factories can raise one, and policies only see it once the aggregate is saved.
+> **In DDD terms:** an event is a domain event, something people who know the domain would want to hear about. It's a lot like a message on an event bus, with two rules of its own. Only an aggregate's commands and factories can raise one, and policies only see it after the aggregate is saved.
 
 ## Declaring events
 

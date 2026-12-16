@@ -2,7 +2,7 @@
 
 An aggregate is the consistency boundary around its entities and values. Its invariants hold for all of it at once, and it only changes through its own commands.
 
-> **In DDD terms:** an aggregate is a group of entities and values that's loaded and saved as one unit, and an entity is an object that's known by its identity. In other languages an aggregate is closest to a class that owns its child objects, where outside code can read them but only the class's own methods can change them.
+> **In DDD terms:** Evans describes an aggregate as a group of entities and values that's loaded and saved together, and an entity as an object known by its identity. If it helps, picture a class that owns its child objects: outside code can read them, but only the class's own methods can change them.
 
 ## The root and its entities
 

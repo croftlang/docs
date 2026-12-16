@@ -2,7 +2,7 @@
 
 The domain is the whole program, declared once, outside every [context](02-contexts.md). Like a [function](19-functions.md), it has a [contract block](12-contracts.md) and a body.
 
-> **In DDD terms:** the domain holds the context map, which in DDD shows every bounded context and which ones depend on which. Its body is closest to a main function, since it's the code that runs first. Unlike most main functions, it can't loop, so long-running work goes in a service it calls.
+> **In DDD terms:** the domain declares the context map, which lists every bounded context and which ones depend on which. Its body runs first, like a `main` function, but it can't loop, so long-running work goes in a service it calls.
 
 ## The contract block
 

@@ -2,7 +2,7 @@
 
 A port says what the domain needs from the outside world, such as a display or a radio. It gives the signatures only, never how the work is done, so the domain stays the same whatever machine it runs on.
 
-> **In DDD terms:** ports come from the ports and adapters (hexagonal) architecture that's often used with DDD. In other languages a port is closest to an interface the domain owns, with the implementation passed in through dependency injection. In Croft the project file picks the implementation for each target when the program is built, and each service operation names the ports it uses in `calls`.
+> **In DDD terms:** ports come from ports and adapters, also called hexagonal architecture, which is often used alongside DDD. A port is an interface the domain owns. Where other languages pass the implementation in through dependency injection, Croft picks the adapter for each target when it builds the program, and every service operation names the ports it uses in `calls`.
 
 ## Declaring a port
 
