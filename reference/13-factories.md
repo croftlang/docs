@@ -2,6 +2,8 @@
 
 A factory is the only way to make a new aggregate. Because every new aggregate comes from one, it is the place to say what a valid starting state looks like.
 
+> **In DDD terms:** a factory keeps the work of building an aggregate away from the code that asks for one. Most languages would use a constructor or a static method such as `Voyage.plan(...)`.
+
 ## Declaring a factory
 
 A factory is declared inside its aggregate. It takes named arguments, can have a [contract](12-contracts.md), and has a body that gives back the new aggregate. It can raise [events](11-events.md) with `emit`.

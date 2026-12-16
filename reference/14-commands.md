@@ -2,6 +2,8 @@
 
 A command is the only way to change an aggregate. A new one is made by a [factory](13-factories.md); after that, every change goes through a command.
 
+> **In DDD terms:** the word comes from CQRS and event storming. A command plays the part of a method that changes an object, but it can only set its aggregate's fields and emit events.
+
 ## Declaring a command
 
 A command is declared inside its aggregate. It can have a [contract](12-contracts.md), and it has a body.

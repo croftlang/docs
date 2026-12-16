@@ -2,6 +2,8 @@
 
 An aggregate is the consistency boundary around its entities and values. Its invariants hold for all of it at once, and it only changes through its own commands.
 
+> **In DDD terms:** Evans describes an aggregate as a group of entities and values that's loaded and saved together. Picture a class that owns its child objects and is the only code that can change them.
+
 ## The root and its entities
 
 An aggregate's own fields form the root. An entity is declared inside the aggregate that owns it, and lives only there. Outside the aggregate, an entity is known by its [identity](04-identities.md). Fields can have [starting values](06-values.md#starting-values), like a vessel's `crew` here, which a factory can leave out.

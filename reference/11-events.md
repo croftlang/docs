@@ -2,6 +2,8 @@
 
 An event is something that happened, named in the past tense. Other parts of the program, such as [policies](18-policies.md), can react to it.
 
+> **In DDD terms:** an event is a domain event. It's a lot like a message on an event bus, but only commands and factories raise one, and policies see it once the aggregate is saved.
+
 ## Declaring events
 
 An event is declared inside the aggregate that raises it, with fields for what is worth knowing about it.

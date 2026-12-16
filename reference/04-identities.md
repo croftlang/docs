@@ -2,6 +2,8 @@
 
 An identity is a distinct type whose only job is to tell entities apart. A `ContainerId` can never be passed where a `VoyageId` is expected, however alike the two numbers look.
 
+> **In DDD terms:** an entity is known by its identity, so two with the same fields are still different things. An identity works like a typed primary key, or a newtype in Rust.
+
 ## Declaring an identity
 
 An identity is declared in the context. After `for`, it names the aggregate or entity it identifies.

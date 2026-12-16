@@ -2,6 +2,8 @@
 
 A translation is the anti-corruption layer. It maps one context's term to another's, so neither leaks into the other.
 
+> **In DDD terms:** this is the anti-corruption layer that keeps another system's model out of yours. You've probably written one already, as a function that turns an API's response into your own types.
+
 ## Writing one
 
 A translation is written like a [function](19-functions.md): it takes the other context's term and gives back your own. Here Billing turns Shipping's consignment into one of its own charges.

@@ -2,6 +2,8 @@
 
 Services are the outer layer, where the program meets the world. A service is a named group of operations. Each operation lists the [ports](25-ports.md) it calls, loads aggregates, [issues commands](15-issuing-commands.md) and calls ports.
 
+> **In DDD terms:** a service is what DDD calls an application service: it runs a use case and leaves the rules to the aggregates. Logic that belongs to no aggregate goes in a [function](19-functions.md).
+
 ## A service
 
 This one has a single operation. It applies one position report to the voyage, saves the voyage and marks the vessel on the display. It finds the voyage through the `Voyages` [repository](26-repositories.md), which is a port too, so it goes in `calls` beside `Display`.

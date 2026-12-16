@@ -2,6 +2,8 @@
 
 A policy reacts to an [event](11-events.md) by issuing a [command](14-commands.md), often on another aggregate or in another context. This is how a change spreads without one command touching two aggregates.
 
+> **In DDD terms:** a policy is a rule of the form "when this happens, do that", close to an event listener that can only issue commands. Evans's book uses "policy" for the Strategy pattern, which is a different idea.
+
 ## Reacting in the same context
 
 `when` names the event, and the body comes after `=`, like a function's. Inside the body, `event` is the event that happened, and `event.source` is the identity of the aggregate that raised it.

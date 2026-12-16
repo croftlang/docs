@@ -2,6 +2,8 @@
 
 Values are value objects. A value is defined only by its fields, two values are equal when their fields are equal, and a value never changes.
 
+> **In DDD terms:** a value describes something, like a position or an amount of money, and has no identity of its own. Records in Java and C# work much the same way.
+
 ## Declaring a value
 
 Values can be declared at context level and shared.
