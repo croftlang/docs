@@ -2,7 +2,7 @@
 
 A command is the only way to change an aggregate. A new one is made by a [factory](13-factories.md); after that, every change goes through a command.
 
-> **In DDD terms:** the word comes from CQRS and event storming, where a command is a request to change one aggregate. It plays the part of a method that changes an object's fields, but all it can do is set its aggregate's fields and emit events. It can't call a port, load another aggregate or issue another command.
+> **In DDD terms:** the word comes from CQRS and event storming. A command plays the part of a method that changes an object, but it can only set its aggregate's fields and emit events.
 
 ## Declaring a command
 

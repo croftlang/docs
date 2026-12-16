@@ -2,7 +2,7 @@
 
 A repository is a [port](25-ports.md) for keeping one aggregate. You declare its operations, named in the ubiquitous language, and an adapter decides where the aggregates actually live.
 
-> **In DDD terms:** a repository lets the domain find and save aggregates as if they were in a collection in memory. Many codebases write the same idea as a repository class or a data access object. Because Croft's is a port, the same domain code works with whatever storage each target picks.
+> **In DDD terms:** a repository lets the domain find and save aggregates as if they were in a collection in memory. Many codebases call the same idea a repository class or a data access object.
 
 ## The rules for operations
 

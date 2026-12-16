@@ -2,7 +2,7 @@
 
 An adapter implements a [port](25-ports.md), in Croft or with native C. Adapters usually live in a Platform context, and croft.toml chooses which targets use each one, so one adapter can serve several.
 
-> **In DDD terms:** an adapter is the other half of ports and adapters, the code that talks to a real screen, file system or database on the domain's behalf. A database driver that implements an interface is one, and so is a test fake. Adapters are the only Croft code that can call native C.
+> **In DDD terms:** an adapter is the other half of ports and adapters, the code that talks to a real screen, file or database. Database drivers and test fakes are both adapters.
 
 ## Writing one
 

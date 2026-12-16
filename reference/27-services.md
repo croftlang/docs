@@ -2,7 +2,7 @@
 
 Services are the outer layer, where the program meets the world. A service is a named group of operations. Each operation lists the [ports](25-ports.md) it calls, loads aggregates, [issues commands](15-issuing-commands.md) and calls ports.
 
-> **In DDD terms:** a Croft service is what DDD calls an application service, a thin layer that runs a use case and leaves the rules to the aggregates. Think of a stateless service class with injected dependencies, except that each operation lists the ports it uses and the compiler keeps it to that list. Logic that belongs to no aggregate, which Evans would put in a domain service, goes in a [function](19-functions.md).
+> **In DDD terms:** a service is what DDD calls an application service: it runs a use case and leaves the rules to the aggregates. Logic that belongs to no aggregate goes in a [function](19-functions.md).
 
 ## A service
 
