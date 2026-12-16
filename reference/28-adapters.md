@@ -2,6 +2,8 @@
 
 An adapter implements a [port](25-ports.md), in Croft or with native C. Adapters usually live in a Platform context, and croft.toml chooses which targets use each one, so one adapter can serve several.
 
+> **In DDD terms:** an adapter is the other half of ports and adapters, the code that talks to a real screen, file system or database for the domain. In other languages it's closest to a class that implements an interface, such as a database driver or a test fake registered with dependency injection. Adapters are the only Croft code allowed to call native C.
+
 ## Writing one
 
 An adapter is a declaration, not a body: its fields and operations go straight in braces, like an aggregate's members. It provides every operation its port declares, and the types come from the port, so the operations only name their parameters. Their constraints come from the port too, so an adapter's operation has no [contract](12-contracts.md) of its own: put any rule on the port's operation, where every caller keeps it.
