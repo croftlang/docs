@@ -39,6 +39,57 @@ port Tariffs {
 
 The standard contexts work the same way: `Std.Files` declares `NotFound`, `NoRoom` and `Unreadable` in the context, and gathers them in the enum `FileError` that its `Files` port fails with.
 
+## Errors that hold errors
+
+An error's field can hold another error, which keeps the cause of a failure with it. The field can be a single error, an aggregate's error set such as `Voyage.Error`, or an enum of errors such as `ShippingError`:
+
+```croft
+error Delayed {
+  hours: Int
+}
+
+error Rerouted {
+  cause: Delayed
+  port_code: String
+}
+
+error Refused {
+  cause: Voyage.Error
+}
+
+error Cancelled {
+  cause: ShippingError
+}
+```
+
+The error has to be the field's whole type. `croft check` won't let an error keep another one inside a `List`, an `Option` or a value:
+
+```croft
+error Rerouted {
+  causes: List<Delayed>
+}
+// error: error `Rerouted` can only hold another error directly, but its field
+// `causes` keeps `Delayed` inside `List<Delayed>`; give `Rerouted` a field of
+// type `Delayed` instead
+```
+
+An error can't hold itself either. That includes holding an enum or another error that could turn out to be it:
+
+```croft
+error Rerouted {
+  cause: Holdup
+}
+
+enum Holdup {
+  include Delayed
+  include Rerouted
+}
+// error: error `Rerouted` can't hold itself, but its field `cause` can; give
+// `cause` an error that never holds `Rerouted`
+```
+
+An aggregate can keep an error that holds another in one of its fields, and its [repository](26-repositories.md) saves it along with everything else.
+
 ## Naming an error with fields
 
 When an error has fields, you fill them in where you name it, for example in a [contract](12-contracts.md):
@@ -70,6 +121,15 @@ fn missing(error: ShippingError): Option<ContainerId> = match error {
 ```
 
 Name every field, or leave the braces out to match the error whatever its fields hold. Brackets work too, `ContainerMissing(container_id)`, and bind the fields in the order they're declared.
+
+When an error holds another, you can read the one inside with `.` as well, as in `error.cause.hours`, or swap it with `with`, as in `error with { cause: Delayed { hours: 9 } }`. To match on it, put one pattern inside another:
+
+```croft
+fn missing(error: Cancelled): Option<ContainerId> = match error {
+  Cancelled(ContainerMissing(container_id)) -> Some(container_id)
+  _ -> None
+}
+```
 
 ## Messages
 
