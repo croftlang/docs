@@ -28,6 +28,8 @@ aggregate Voyage {
 }
 ```
 
+A factory's body doesn't read the aggregate's fields, since there's no aggregate yet. So its parameters can share their names, as `id`, `vessel` and `destination` do here. A [command's](14-commands.md#parameters-and-fields) parameters can't.
+
 The aggregate is held to its invariants before it exists. If one breaks, the factory fails with that invariant's error, and its events are dropped.
 
 ## Calling a factory

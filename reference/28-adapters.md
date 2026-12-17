@@ -56,6 +56,8 @@ void croft_files_read(croft_string_view path, croft_int most, croft_bytes_writer
 
 Adapters may hold state, changed with `set`. Every adapter field needs a [starting value](06-values.md#starting-values), written after its type and constraints, which it holds when the program starts.
 
+An operation reads the adapter's fields by their plain names, so, as in a [command](14-commands.md#parameters-and-fields), its parameters and the names its body brings in can't share a name with one of them.
+
 This one is written in Croft, for tests. It hands out a fixed list of position reports, then None.
 
 ```croft
