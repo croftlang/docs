@@ -51,3 +51,18 @@ aggregate Voyage {
   error ContainersOverlap
 }
 ```
+
+The error an invariant names has to be one of the aggregate's own, and so does the error each of its entities' invariants names. The aggregate's commands and factories can only fail with its own errors, so naming an error declared somewhere else, such as at the top of the context, is a `croft check` error:
+
+```croft
+error Uncharted
+
+aggregate Voyage {
+  id: VoyageId
+  destination: Position
+
+  // error: `Voyage.Error` doesn't include `Uncharted`, so this invariant
+  // can't fail with it: declare the error in `Voyage`
+  invariant DestinationCharted or Uncharted
+}
+```
