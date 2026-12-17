@@ -32,6 +32,26 @@ command Unload(container_id: ContainerId, weight_kg: Int where Range(1, 5000)) {
 
 `emit` raises an [event](11-events.md). You don't list a command's events anywhere: the compiler works out which ones it raises from the body.
 
+## Parameters and fields
+
+A command's body reads the aggregate's fields by their plain names, just as it reads its parameters. So a parameter can't have the same name as one of the fields. If it could, the body would read the parameter while `set` changed the field. `croft check` says so, and you give the parameter a different name:
+
+```croft
+aggregate Voyage {
+  id: VoyageId
+  destination: Position
+
+  // error: `Voyage` has a field named `destination`, so in this command
+  // `destination` would mean the parameter and the field couldn't be read:
+  // give the parameter a different name
+  command Steer(destination: Position) = {
+    set destination = destination
+  }
+}
+```
+
+Written as `command Steer(to: Position) = { set destination = to }`, it changes the voyage's destination. The same goes for the names a command's body brings in itself, such as a `let`, a name in a `match` pattern or a lambda's parameter.
+
 ## All or nothing
 
 Nothing changes unless the whole command succeeds. If its contract fails, or the result would break one of the aggregate's invariants, the aggregate is left as it was.
