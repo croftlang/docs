@@ -674,6 +674,8 @@ Croft finds each library in one of three ways:
 
 Libraries are linked after the program's own files, which is the order the linker needs.
 
+A library's header folders are given to GCC and Clang as system headers, so warnings inside the library's own headers aren't shown. Warnings in your native files still are.
+
 Set the folders when pkg-config can't find a library. Homebrew keeps libpq out of the usual folders, for example:
 
 ```toml
