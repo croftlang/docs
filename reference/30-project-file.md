@@ -8,6 +8,7 @@ For each target, croft.toml says:
 
 - the [adapter](28-adapters.md) that fills each [port](25-ports.md)
 - the C files holding the adapters' native functions
+- the [C libraries](#c-libraries) that C calls, and where they are
 - optionally, a `main` operation to run instead of the domain, such as a test entry point
 - for a program that spawns [tasks](34-tasks-and-channels.md), how many can run at once
 - for a server, its timeouts, sizes and processes
@@ -652,3 +653,41 @@ cc -std=c89 -pedantic -Wall -Wextra -Wdeclaration-after-statement -O2
 ```
 
 Every warning is an error in the C Croft writes, standard adapters included. In native files the warnings are shown, but don't stop the build. z88dk's `zcc` takes its own options, so it gets none of these.
+
+## C libraries
+
+Native C can call a C library, such as libpq for Postgres. List it in the target's `libraries`, by the name the linker uses for it, so `pq` for libpq:
+
+```toml
+[target.desktop]
+native = ["postgres.c"]
+libraries = ["pq"]
+```
+
+The library has to be installed already, from Homebrew, apt or similar. Croft doesn't download or build it.
+
+Croft finds each library in one of three ways:
+
+1. If the target sets `include_folders` or `library_folders`, it uses those folders.
+2. Otherwise, if the target's compiler builds for this machine, it asks pkg-config, first for `pq` and then for `libpq`.
+3. If neither finds it, the library is linked as `-lpq`, and the linker looks in its usual folders.
+
+Libraries are linked after the program's own files, which is the order the linker needs.
+
+Set the folders when pkg-config can't find a library. Homebrew keeps libpq out of the usual folders, for example:
+
+```toml
+[target.desktop]
+native = ["postgres.c"]
+libraries = ["pq"]
+include_folders = ["/opt/homebrew/opt/libpq/include"]
+library_folders = ["/opt/homebrew/opt/libpq/lib"]
+```
+
+A folder that doesn't start with `/` is read from the project folder.
+
+pkg-config only knows about this machine's libraries, so Croft doesn't ask it when a target builds with a cross-compiler such as `m68k-atari-mint-gcc` or z88dk's `zcc`. Give those targets their folders.
+
+If the build fails after a library was linked by name alone, the error says which one Croft didn't find and suggests setting the folders.
+
+The standard adapters find their libraries the same way. `CurlHttp` links `curl`.
