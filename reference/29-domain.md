@@ -6,7 +6,7 @@ The domain is the whole program, declared once, outside every [context](02-conte
 
 ## The contract block
 
-The contract block holds the context map: every context, and which contexts each one uses. A `uses` line names the downstream context first, so `Billing uses Shipping` says Billing is downstream of Shipping and may import what Shipping exports. A context may only import from contexts it uses, and the `uses` lines may not go round in a circle. A context that uses nothing and that nothing uses is written on its own.
+The contract block holds the context map: every context, and which contexts each one uses. A `uses` line names the downstream context first, so `Billing uses Shipping` says Billing is downstream of Shipping and may import what Shipping exports. A context may only import from contexts it uses, and the `uses` lines may not go round in a circle. A context that uses nothing and that nothing uses is written on its own. A [package's](30-project-file.md#packages) context is written with the package's name in front, as in `Billing uses Tariffs.Customs`.
 
 ```croft
 contexts {

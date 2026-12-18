@@ -88,6 +88,67 @@ domain = "site.croft"
 
 `croft check`, `croft run`, `croft fmt` and the editor all read only those files. In the editor, a .croft file that isn't one of them is checked as a program of its own.
 
+## Packages
+
+A program can use the contexts of another project, called a package. Every project with a croft.toml can be one. List the packages a program uses in `[dependencies]`, each with the `path` of the folder that holds it:
+
+```toml
+[package]
+name = "shipping"
+version = "0.1.0"
+
+[dependencies]
+tariffs = { path = "../tariffs" }
+```
+
+The name on the left must be the `name` in the package's own croft.toml. A `path` that doesn't start with `/` is read from the project folder.
+
+The program imports a package's contexts with the package's name in front, in PascalCase, so the package `tariffs` gives `Tariffs.Customs`. A package called `sea-tariffs` would give `SeaTariffs.Customs`. The prefix means two packages can each have a context called `Customs`.
+
+```croft
+context Billing {
+  export { Invoicing }
+
+  import { duty } from Tariffs.Customs
+
+  service Invoicing {
+    export { print_duty }
+
+    fn print_duty() {
+      calls { Console }
+    } = {
+      let owed = duty(20000, 1500)
+
+      Console.print("Duty: {owed}")
+    }
+  }
+}
+```
+
+Only what a package's context exports can be imported from it. The package's own files name its contexts without the prefix, so inside `tariffs`, `Customs` imports from `Rates`.
+
+A package's context goes in the [domain's](29-domain.md) context map like any other, because using it means depending on someone else's model:
+
+```croft
+domain Logistics {
+  contexts {
+    Billing uses Tariffs.Customs
+  }
+
+  import { Invoicing } from Billing
+} = {
+  Invoicing.print_duty()
+}
+```
+
+The package's other contexts, such as `Tariffs.Rates`, stay out of the map. The package decides how they use each other.
+
+Croft only reads the contexts of a package that the program reaches. That means the ones it imports from or names in full, the ones holding an adapter its croft.toml binds, and whatever those use. A package's domain and its targets are never read, so it can keep a domain and a test target for running by itself.
+
+A context of the program can't have the same name as a package's prefix, or `Std`, because a name like `Tariffs.Customs` would then mean two things.
+
+For now, packages are found by `path` only, and a package can't use packages of its own.
+
 ## Without a project file
 
 A project doesn't need one. Without croft.toml, the program runs its domain on one `desktop` target, with no adapters. It is named after the domain in snake_case, so `domain Logistics` builds `logistics`.
