@@ -1,6 +1,6 @@
 # Enums
 
-An enum is a fixed set of named variants. Use one when a thing can be exactly one of a few known options.
+An enum is a fixed set of named variants. Use one when a thing can be exactly one of a few known options. An enum can have up to 256 variants, and `croft check` reports one that has more.
 
 ## Simple variants
 
