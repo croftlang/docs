@@ -192,6 +192,8 @@ Some values are only known while the program runs, such as input or something re
 
 This happens on every target, and there's no setting that turns it off.
 
+On a ZX Spectrum, a Commodore 64 or a Plus/4, the message is printed through the machine's own ROM rather than the C library's standard output, so a program doesn't need that just to say why it stopped. It appears where `Console.print` would print. A Spectrum program that prints nothing through `Console` or `debug` also leaves out z88dk's own console, which saves about 1.6 KB, and the ROM prints the message in 32 columns. If your [native C](38-native-c.md#native-c-files) prints through z88dk's console, see there how to keep it.
+
 ## Failing with an error
 
 A constraint on a parameter can end with `or` and an [error](16-errors.md). Breaking it is then not a mistake but a failure the domain expects. The call fails with that error, and the caller [handles it](17-handling-failure.md) like any other.
