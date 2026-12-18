@@ -261,7 +261,7 @@ tariffs = { path = "../.." }
 
 ## Packages with native C
 
-Croft code can only reach the outside world through [ports](25-ports.md), and the program picks the adapter for each one. Native C can do anything. A package can carry native C for an adapter, with an [`[adapter]` table](30-project-file.md#c-for-one-adapter) in its croft.toml:
+Croft code can only reach the outside world through [ports](25-ports.md), and the program picks the adapter for each one. Native C can do anything. A package can carry native C for an adapter, with an [`[adapter]` table](38-native-c.md#c-for-one-adapter) in its croft.toml:
 
 ```toml
 [package]
@@ -306,7 +306,7 @@ cc = "zcc +zx -compiler=sdcc"
 Display = "NativeDisplay"
 ```
 
-`croft check` reports a target that binds `NativeDisplay` without a `machine`, or with one the adapter has no C for. See [C for each machine](30-project-file.md#c-for-each-machine).
+`croft check` reports a target that binds `NativeDisplay` without a `machine`, or with one the adapter has no C for. See [C for each machine](38-native-c.md#c-for-each-machine).
 
 `croft add` says when a package, or any package it uses, has native C, and which C libraries it links:
 
