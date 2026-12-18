@@ -153,4 +153,12 @@ croft_int weigh(croft_int weight)
 }
 ```
 
+Each one checks its own arguments when it starts, against everything its parameters' constraints and contract say, so C can't give it a value that doesn't fit. Say `reading` took `weight: Int where Range(1, 40)`. Calling `Weights_Scales_reading(200, &reading)` from C then stops the program with the same message a call in Croft would give:
+
+```
+Scales.reading: weight must satisfy Range(1, 40)
+```
+
+It checks even when every call in Croft passes a weight that fits. For that reason a whole number with a `Range` comes as a `croft_int`, however narrow the `Range` is, so the check sees all of the number C passed. A function nothing exports can leave a `Range` check out when every call in Croft passes a number that's known to fit, and then it takes that number in a narrower C type.
+
 A function that nothing calls and nothing exports is left out of `program.c`, and so are the functions a [standard context](24-standard-contexts.md) or a [package](37-packages.md) exports that the program never calls. Those exports are for the Croft code that uses them.
