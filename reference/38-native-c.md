@@ -18,6 +18,13 @@ cc -std=c89 -pedantic -Wall -Wextra -Wdeclaration-after-statement -O2
 
 Every warning is an error in the C Croft writes, standard adapters included. In native files the warnings are shown, but don't stop the build. z88dk's `zcc` takes its own options, so it gets none of these.
 
+On a ZX Spectrum, a program that prints nothing through `Console` or `debug` has z88dk's console sent through the ROM, which prints in 32 columns, so that z88dk's own console, with its 64-column font, isn't built in. If your native C prints through z88dk's console itself, with `printf` for example, add `-DCROFT_Z88DK_CONSOLE` to the target's `cc` to keep it:
+
+```toml
+[target.spectrum_48k]
+cc = "zcc +zx -compiler=sdcc --reserve-regs-iy -DCROFT_Z88DK_CONSOLE"
+```
+
 ## C libraries
 
 Native C can call a C library, such as libpq for Postgres. List it in the target's `libraries`, by the name the linker uses for it, so `pq` for libpq:
