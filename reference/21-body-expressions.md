@@ -26,7 +26,7 @@ A guard whose block only takes steps, such as `set`, `emit` or a port call, runs
 
 ## Match
 
-`match` chooses by enum variant, and must handle every one.
+`match` chooses by enum variant or whole number, and must handle every value.
 
 ```croft
 match kind {
@@ -69,6 +69,50 @@ An arm the arms above it already cover is an error too. Move `Some(Err(NotFound)
 
 ```croft
 // `Some(Err(NotFound))` is handled more than once
+```
+
+### Numbers
+
+A whole number is a pattern too, written as anywhere else: `0`, `-1`, `0x4F` or `1_000`. It matches an `Int`, and a last arm of `_` handles the numbers the arms above it don't.
+
+```croft
+match crates {
+  0 -> "empty"
+  1 -> "one crate"
+  _ -> "{crates} crates"
+}
+```
+
+Leave out the `_` and the compiler says:
+
+```croft
+// this match doesn't handle every number: add a `_` arm for the rest
+```
+
+When the `Int` has a `Range` of at most 256 numbers and each of them has an arm, nothing is left for `_`, so you leave it out.
+
+```croft
+fn quay(berth: Int where Range(1, 3)): String = match berth {
+  1 -> "north"
+  2 -> "east"
+  3 -> "south"
+}
+```
+
+A number outside the `Range` would never match, so it's an error too. Add `4 -> "west"` above and the compiler says:
+
+```croft
+// `berth` is only ever 1 to 3, so `4` never matches
+```
+
+Numbers go inside brackets and braces as well, as in `Some(0)` or `Err(Held { bay: 0 })`. A plain name there binds the numbers the arms above it leave.
+
+```croft
+match free_bay {
+  Some(0) -> "the loading bay"
+  Some(bay) -> "bay {bay}"
+  None -> "no bay free"
+}
 ```
 
 ## Lists, sets and maps
