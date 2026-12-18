@@ -32,6 +32,7 @@ An adapter can also be written with a [header line](02-contexts.md#braces-or-a-h
 Only adapters may call native C functions. A native function gets:
 
 - numbers by value, each whole number as a `croft_int` unless it has a narrow `Range` (see below)
+- each plain enum, whose variants carry no fields, as its variant's number (see below)
 - each string as a `croft_string_view`, its characters and length, borrowed for the call
 - each `Bytes` as a `croft_bytes_view`, its values and length, borrowed the same way
 - anything else by pointer
@@ -49,6 +50,20 @@ void zx_print_at(croft_ranged_u8 row, croft_int column, croft_string_view text, 
 Where `int` has 16 bits, as on the Z80 and the 6502, the `croft_ranged_*` types are that narrow, so the call passes one or two bytes where a `croft_int` takes four, and the native's arithmetic on it is worked out in an `int`. Everywhere else they're a `croft_int`. The number has always been checked against its `Range` before the call, so it fits.
 
 A native called in more than one place takes, for each whole number, a type that holds what every call gives it, and a `croft_int` if any call gives one with no `Range`. Every native's prototype is in `program.h`, so include it in the native's C file and copy the types from there: then the C compiler reports a type that doesn't match.
+
+An enum whose variants carry no fields comes as its variant's number, 0 for the first, in the enum's own C type, a `croft_u8`. `program.h` names each number with a `#define`, the context's name, the enum's and the variant's joined by `_`, with a package's name in front for an enum from a package (`Air_Screen_Colour_Black`). So with `enum Direction { North, East, South, West }` in Shipping, an adapter's `fn point(heading) = native zx_arrow(heading)` calls:
+
+```c
+// program.h has `#define Shipping_Direction_North 0` and so on.
+void zx_arrow(Shipping_Direction heading, croft_unit *out)
+{
+    if (heading == Shipping_Direction_South) {
+        // ...
+    }
+}
+```
+
+A native giving back such an enum writes its number the same way. An enum whose variants carry fields comes by pointer, like any other value.
 
 A native giving back `Bytes`, alone or in a `Result`, is given a `croft_bytes_writer *` before that last pointer. The writer says where the values go, where their length goes, and how many there is room for, which is as many as the result keeps.
 
