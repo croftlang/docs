@@ -8,6 +8,7 @@ For each target, croft.toml says:
 
 - the [adapter](28-adapters.md) that fills each [port](25-ports.md)
 - the C files holding the adapters' native functions
+- optionally, the machine it builds for, for an adapter with [C for each machine](#c-for-each-machine)
 - the [C libraries](#c-libraries) that C calls, and where they are
 - optionally, a `main` operation to run instead of the domain, such as a test entry point
 - for a program that spawns [tasks](34-tasks-and-channels.md), how many can run at once
@@ -726,8 +727,47 @@ Voyages = "FileStorage"
 
 The desktop build compiles `libpq_voyages.c` and links libpq. The Spectrum build binds another adapter, so it never sees either. The C files must be inside the project folder, and `croft check` reports a table that names no adapter of the program.
 
-A [package's](37-packages.md) `[adapter]` tables travel with it. When a program binds one of its adapters, Croft copies the package's C files beside the generated C with the package's name in front, so the `postgres` package's `storage.c` becomes `postgres_storage.c`. Two packages can then each have a `storage.c`.
+Croft copies the files in an `[adapter]` table beside the generated C with the package's name in front, so the `postgres` package's `storage.c` becomes `postgres_storage.c`. Two packages can then each have a `storage.c`. A [package's](37-packages.md) `[adapter]` tables travel with it, and its files get the same names whether a program that uses it is built or the package is built with its own targets. So when one of those C files includes another, it uses that name: `#include "postgres_storage.h"`. The files in a target's own `native` list keep their names.
 
 The program's own targets still say where libraries are, with `include_folders` and `library_folders`. Where a library is installed depends on the machine that builds the program.
 
 Native function names are shared by the whole program, so a package and the program, or two packages, can't call native functions of the same name. `croft check` reports the second one. Package authors should put the package's name in front of theirs, as in `postgres_storage_load`.
+
+## C for each machine
+
+An adapter's C is often mostly the same on every machine, with a part that isn't, such as the code that draws on the screen. Rather than writing an adapter for each machine, give the adapter's table a table for each machine, and say in each target which machine it's for with `machine`:
+
+```toml
+[adapter.NativeDisplay]
+native = ["c/display.c", "c/display.h"]
+
+[adapter.NativeDisplay.spectrum]
+native = ["c/spectrum.c"]
+
+[adapter.NativeDisplay.desktop]
+native = ["c/desktop.c"]
+libraries = ["SDL2"]
+
+[target.spectrum_48k]
+machine = "spectrum"
+cc = "zcc +zx -compiler=sdcc"
+
+[target.spectrum_48k.adapters]
+Display = "NativeDisplay"
+
+[target.desktop]
+machine = "desktop"
+
+[target.desktop.adapters]
+Display = "NativeDisplay"
+```
+
+A machine's table takes `native` and `libraries`, like the adapter's own table. A target that binds the adapter builds the C in the adapter's own table on every machine, and adds the C for its machine. Here the Spectrum build compiles `display.c` and `spectrum.c`, and the desktop build compiles `display.c` and `desktop.c` and links SDL2. A machine's name is made of ASCII letters, digits, `_` and `-`, like a target's.
+
+When a target binds an adapter that has machine tables, it has to say which machine it's for, and the adapter needs a table for that machine. Otherwise `croft check` reports it at the binding:
+
+```
+error: `NativeDisplay` has C for the machines `desktop` and `spectrum`, but target `spectrum_48k` doesn't say which machine it's for: add one under `[target.spectrum_48k]`, such as `machine = "spectrum"`
+```
+
+An adapter with no machine tables builds the same C on every target, whatever its `machine` says. Nothing else reads `machine` yet.

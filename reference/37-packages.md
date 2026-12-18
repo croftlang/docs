@@ -240,11 +240,44 @@ name = "postgres"
 version = "0.1.0"
 
 [adapter.PostgresVoyages]
-native = ["postgres_voyages.c"]
+native = ["c/voyages.c", "c/voyages.h"]
 libraries = ["pq"]
 ```
 
 A target only compiles that C, and links libpq, when it binds `PostgresVoyages`. The same program can use the package on the desktop and bind a different adapter on the ZX Spectrum, which never sees libpq.
+
+Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/voyages.c` becomes `postgres_voyages.c`. They get those names in a program that uses the package and in the package's own targets alike, so `voyages.c` includes its header as `#include "postgres_voyages.h"`, and builds both ways.
+
+A package that works on several machines can keep one adapter, and give it C for each machine in a table of its own:
+
+```toml
+[package]
+name = "displays"
+version = "0.1.0"
+
+[adapter.NativeDisplay]
+native = ["c/display.c", "c/display.h"]
+
+[adapter.NativeDisplay.spectrum]
+native = ["c/spectrum.c"]
+
+[adapter.NativeDisplay.desktop]
+native = ["c/desktop.c"]
+libraries = ["SDL2"]
+```
+
+Every target that binds `NativeDisplay` builds `c/display.c`, and adds the C for its machine. The program's target says which machine that is:
+
+```toml
+[target.spectrum_48k]
+machine = "spectrum"
+cc = "zcc +zx -compiler=sdcc"
+
+[target.spectrum_48k.adapters]
+Display = "NativeDisplay"
+```
+
+`croft check` reports a target that binds `NativeDisplay` without a `machine`, or with one the adapter has no C for. See [C for each machine](30-project-file.md#c-for-each-machine).
 
 `croft add` says when a package, or any package it uses, has native C, and which C libraries it links:
 
