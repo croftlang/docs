@@ -230,6 +230,35 @@ ledger = { git = "https://github.com/croftlang/ledger", version = "0.1.0" }
 
 `ledger` now uses `../tariffs` too. When you're done, publish a new version of `tariffs` and put the `git` line back.
 
+## Examples in a package
+
+A package can keep example programs in its own folder. Give each example a folder with a croft.toml of its own, and croft reads it as a project of its own:
+
+```
+tariffs/
+  croft.toml
+  customs.croft
+  rates.croft
+  examples/
+    invoice/
+      croft.toml
+      invoice.croft
+```
+
+The example's croft.toml uses the package by its folder, two levels up:
+
+```toml
+[package]
+name = "invoice"
+
+[dependencies]
+tariffs = { path = "../.." }
+
+[target.desktop]
+```
+
+`croft run` in `examples/invoice` builds the example with the package's contexts in it. `croft check` and `croft fmt` in `tariffs` leave the example's files out, so the package never reads them as its own. The editor does the same, and checks a file in `examples/invoice` with the example's program.
+
 ## Packages with native C
 
 Croft code can only reach the outside world through [ports](25-ports.md), and the program picks the adapter for each one. Native C can do anything. A package can carry native C for an adapter, with an [`[adapter]` table](30-project-file.md#c-for-one-adapter) in its croft.toml:
