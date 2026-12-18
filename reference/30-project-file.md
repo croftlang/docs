@@ -78,6 +78,8 @@ processes = "cores"
 
 A project is every .croft file in its folder and the folders inside it. Folders whose names start with `.` are left out, and so are folders called `target`, where croft writes its C, and `node_modules`, which holds JavaScript packages.
 
+A folder inside it that has a croft.toml of its own is a project of its own, so croft leaves that folder and everything in it out, as Cargo does with a package kept inside another. That's how a package can keep [example programs](37-packages.md#examples-in-a-package) in its own folder.
+
 `domain` in `[package]` names the file that holds the program's [domain](29-domain.md) instead. Then the program is that file and the files that declare the contexts its domain lists, and croft reads nothing else. A website, for example, can keep sample programs as page content beside its own code.
 
 ```toml
