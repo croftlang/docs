@@ -105,6 +105,17 @@ A number outside the `Range` would never match, so it's an error too. Add `4 -> 
 // `berth` is only ever 1 to 3, so `4` never matches
 ```
 
+When the number on the left of `%` can't be below 0, because its `Range` starts at 0 or above or it's a `length()`, and the one on the right is a number above 0 the compiler knows, the remainder counts as having the `Range` 0 to one less than that number, so this `match` needs no `_`.
+
+```croft
+fn lamp(tide: Int where Range(0, 999)): String = match tide % 4 {
+  0 -> "red"
+  1 -> "green"
+  2 -> "red"
+  3 -> "white"
+}
+```
+
 Numbers go inside brackets and braces as well, as in `Some(0)` or `Err(Held { bay: 0 })`. A plain name there binds the numbers the arms above it leave.
 
 ```croft
