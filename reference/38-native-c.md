@@ -120,3 +120,37 @@ error: `NativeDisplay` has C for the machines `desktop` and `spectrum`, but targ
 ```
 
 An adapter with no machine tables builds the same C on every target, whatever its `machine` says. Nothing else reads `machine` yet.
+
+## C that calls the program
+
+C outside the program can call into it too, such as a host that runs the program as WebAssembly and calls one of its functions for each request. It can call any function or service operation that the program's own contexts export:
+
+```croft
+context Weights
+
+export { Scales }
+
+service Scales {
+  export { reading }
+
+  // The host calls this for each weight.
+  fn reading(weight: Int): Int = weight * 10
+
+  fn start() = Unit
+}
+```
+
+Croft keeps each one in `program.c`, with its prototype in `program.h`, even when nothing in Croft calls it, and keeps whatever it calls as well. Its C name is its context's name and its own joined by `_`, with its service's name between them for an operation, so `Weights_Scales_reading` here. Copy the prototype from `program.h`, since the C types of its parameters and its result depend on what Croft works out about them. This one gives its result through a pointer:
+
+```c
+#include "program.h"
+
+croft_int weigh(croft_int weight)
+{
+    croft_int reading;
+    Weights_Scales_reading(weight, &reading);
+    return reading;
+}
+```
+
+A function that nothing calls and nothing exports is left out of `program.c`, and so are the functions a [standard context](24-standard-contexts.md) or a [package](37-packages.md) exports that the program never calls. Those exports are for the Croft code that uses them.
