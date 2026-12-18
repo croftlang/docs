@@ -754,3 +754,27 @@ pkg-config only knows about this machine's libraries, so Croft doesn't ask it wh
 If the build fails after a library was linked by name alone, the error says which one Croft didn't find and suggests setting the folders.
 
 The standard adapters find their libraries the same way. `CurlHttp` links `curl`.
+
+## C for one adapter
+
+A target's `native` and `libraries` are built into every program for that target. When C belongs to one adapter, give it an `[adapter]` table instead, and a target builds and links it only when it binds that adapter:
+
+```toml
+[adapter.LibpqVoyages]
+native = ["libpq_voyages.c"]
+libraries = ["pq"]
+
+[target.desktop.adapters]
+Voyages = "LibpqVoyages"
+
+[target.spectrum_48k.adapters]
+Voyages = "FileStorage"
+```
+
+The desktop build compiles `libpq_voyages.c` and links libpq. The Spectrum build binds another adapter, so it never sees either. The C files must be inside the project folder, and `croft check` reports a table that names no adapter of the program.
+
+A [package's](#packages) `[adapter]` tables travel with it. When a program binds one of its adapters, Croft copies the package's C files beside the generated C with the package's name in front, so the `postgres` package's `storage.c` becomes `postgres_storage.c`. Two packages can then each have a `storage.c`.
+
+The program's own targets still say where libraries are, with `include_folders` and `library_folders`. Where a library is installed depends on the machine that builds the program.
+
+Native function names are shared by the whole program, so a package and the program, or two packages, can't call native functions of the same name. `croft check` reports the second one. Package authors should put the package's name in front of theirs, as in `postgres_storage_load`.
