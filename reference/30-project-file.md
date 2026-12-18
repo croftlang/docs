@@ -429,7 +429,7 @@ context Shipping {
 With room for 2048 bytes, `croft compile --target spectrum_48k` stops:
 
 ```
-error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count` > `croft_check_Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
+error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
 ```
 
 The names are the C functions Croft writes: `Shipping_count` is `count` in the `Shipping` context, and `Shipping_Manifests_print` is the `print` operation of its `Manifests` service.
@@ -437,7 +437,7 @@ The names are the C functions Croft writes: `Shipping_count` is `count` in the `
 `croft check` gives the same error at the target's name in croft.toml, once for each target whose stack is too small:
 
 ```
-./croft.toml:5:9: error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count` > `croft_check_Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
+./croft.toml:5:9: error: the deepest stack on `spectrum_48k` takes at least 6827 bytes, 4779 more than its stack of 2048: `main` > `Shipping_Manifests_print` > `Shipping_count`, where `Shipping_Manifests_print` alone takes 3422. Make the values in `Shipping_Manifests_print` smaller, such as with a shorter `Length`, or raise `stack` under `[target.spectrum_48k]` in croft.toml
   |
 5 | [target.spectrum_48k]
   |         ^
