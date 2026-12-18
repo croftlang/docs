@@ -147,7 +147,65 @@ Croft only reads the contexts of a package that the program reaches. That means 
 
 A context of the program can't have the same name as a package's prefix, or `Std`, because a name like `Tariffs.Customs` would then mean two things.
 
-For now, packages are found by `path` only, and a package can't use packages of its own.
+A package can use packages of its own, listed in its own `[dependencies]`. The program and each package can only import from the packages their own croft.toml lists. A package the program only reaches through another one isn't the program's to import.
+
+### Packages from git
+
+There's no registry to host packages. Any project in a git repository can be one, once it has a version tag. Publishing version 0.1.0 means pushing a tag called `v0.1.0`, and the `version` in the package's croft.toml must say `0.1.0` too.
+
+A program names the repository and the version:
+
+```toml
+[dependencies]
+tariffs = { git = "https://github.com/croftlang/tariffs", version = "0.1.0" }
+```
+
+`croft add` writes that line for you, with the newest version the repository has tagged, and fetches it:
+
+```sh
+croft add https://github.com/croftlang/tariffs
+```
+
+It also says whether the package has [native C](#c-for-one-adapter), and which C libraries it links. Croft code can only reach the world through ports the program binds, but native C can do anything, so read it before you bind one of its adapters.
+
+`croft check`, `croft compile`, `croft run` and `croft size` fetch any package that's missing before they start. Croft runs the git already on the machine, so private repositories work with the login you already have. It only fetches from `https://` and `ssh://` addresses, or ones written like `git@github.com:croftlang/tariffs.git`, and never runs anything from a package while fetching it.
+
+Fetched packages go in a cache that every project on the machine shares, in `.croft/packages` in your home folder. Set `CROFT_PACKAGES` to keep them somewhere else. Once a package is in the cache, builds need no network. The editor never fetches. It asks you to run `croft check` instead.
+
+### croft.lock
+
+The first time Croft fetches a package, it writes the commit the tag pointed at and a hash of the package's files to `croft.lock`, beside croft.toml:
+
+```toml
+[[package]]
+name = "tariffs"
+git = "https://github.com/croftlang/tariffs"
+version = "0.1.0"
+commit = "b360f8d68f9f8c89d0d0b0bb9d469a3f1bbd2252"
+hash = "sha256:b6f0dbf5cb60ffae6ea8144a7aed9bea38c149c440ecf093e92d1754c9df1f44"
+```
+
+Commit it with the project. Another machine then builds from exactly the same files. If someone moves the tag to another commit, Croft refuses to use it until you take the package out of croft.lock. The hash is worked out from the files as git stores them, so line endings on Windows don't change it.
+
+Packages used by `path` aren't locked.
+
+### Which version is used
+
+A program uses one version of each package. The `version` in `[dependencies]` is the lowest version that will do. When the program asks for `tariffs` 0.1.0 and a package it uses asks for 0.1.2, both get 0.1.2, even if 0.1.5 is out. A new release never changes a build by itself.
+
+The versions asked for must be compatible: the same first number, such as 1.2.0 and 1.9.0, or before 1.0.0 the same first two, such as 0.1.0 and 0.1.2. If one package needs `tariffs` 0.1.0 and another needs 0.2.0, the program can't be built until one of them changes.
+
+A `path` in the program's own croft.toml beats every other copy of that package. If the program lists `tariffs = { path = "../tariffs" }`, the packages it uses get that folder too, so you can change a package and the program using it together. A package fetched with git can't name a package by `path`, since other machines don't have that folder.
+
+### croft update
+
+`croft update` moves every package fetched with git to the newest compatible version its repository has tagged. `croft update tariffs` moves just that one:
+
+```sh
+croft update tariffs
+```
+
+A package the program lists has its `version` changed in croft.toml. One the program only reaches through another package moves in croft.lock instead, since its versions count as lowest versions too. If there's a newer version that isn't compatible, `croft update` says so but leaves it alone, because moving to it means changing the version in croft.toml yourself.
 
 ## Without a project file
 
