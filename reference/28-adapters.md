@@ -31,7 +31,7 @@ An adapter can also be written with a [header line](02-contexts.md#braces-or-a-h
 
 Only adapters may call native C functions. A native function gets:
 
-- numbers by value
+- numbers by value, each whole number as a `croft_int` unless it has a narrow `Range` (see below)
 - each string as a `croft_string_view`, its characters and length, borrowed for the call
 - each `Bytes` as a `croft_bytes_view`, its values and length, borrowed the same way
 - anything else by pointer
@@ -41,15 +41,21 @@ So `zx_print_at` above is declared in C like this:
 
 ```c
 // platform/spectrum.c
-void zx_print_at(croft_int row, croft_int column, croft_string_view text, croft_unit *out);
+void zx_print_at(croft_ranged_u8 row, croft_int column, croft_string_view text, croft_unit *out);
 ```
+
+`row` is a parameter with the port's `Range(0, 23)`, which fits in a byte, so it comes as a `croft_ranged_u8`. The `0` is just a number written in the call, with no `Range` of its own, so it comes as a `croft_int`. Each whole number with a `Range` comes as the first of `croft_ranged_u8`, `croft_ranged_i8`, `croft_ranged_i16` and `croft_ranged_u16` that holds all of it, and as a `croft_int` when none does. A whole number has a `Range` here when it names a parameter, `let` or loop counter written with one, reads a field written with one, such as `position.latitude`, or calls a function whose result is written with one, and both ends of that `Range` are constants. Arithmetic such as `row + 1` has no `Range` of its own, so give it a `let` with one first if the native should take it narrow.
+
+Where `int` has 16 bits, as on the Z80 and the 6502, the `croft_ranged_*` types are that narrow, so the call passes one or two bytes where a `croft_int` takes four, and the native's arithmetic on it is worked out in an `int`. Everywhere else they're a `croft_int`. The number has always been checked against its `Range` before the call, so it fits.
+
+A native called in more than one place takes, for each whole number, a type that holds what every call gives it, and a `croft_int` if any call gives one with no `Range`. Every native's prototype is in `program.h`, so include it in the native's C file and copy the types from there: then the C compiler reports a type that doesn't match.
 
 A native giving back `Bytes`, alone or in a `Result`, is given a `croft_bytes_writer *` before that last pointer. The writer says where the values go, where their length goes, and how many there is room for, which is as many as the result keeps.
 
 The last pointer is then for the `Result` without the bytes, a `croft_result_unit_error`. For plain `Bytes` there is no last pointer at all. StdioFiles reads a file this way:
 
 ```c
-void croft_files_read(croft_string_view path, croft_int most, croft_bytes_writer *into, croft_result_unit_error *out);
+void croft_files_read(croft_string_view path, croft_ranged_u16 most, croft_bytes_writer *into, croft_result_unit_error *out);
 ```
 
 ## Adapters with state
