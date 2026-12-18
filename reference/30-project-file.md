@@ -15,6 +15,7 @@ For each target, croft.toml says:
 - for a server, its timeouts, sizes and processes
 - optionally, whether to build the program [for speed or for size](#speed-or-size)
 - optionally, [the most a value holds](#the-most-a-value-holds), when its compiler's default doesn't suit
+- optionally, whether a failed check prints a [short code](#short-codes) in place of its message
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 
@@ -136,6 +137,49 @@ croft.toml:8:1: error: `checks` under `[target.spectrum_48k]` has been removed: 
 ```
 
 Delete the line and the target builds with its checks, as every other target does.
+
+### Short codes
+
+Each message is kept in the program as text, and on a small machine the messages can take more room than the checks. A target that sets `error_short_codes = true` prints a short code instead, followed by the name the message starts with, when it starts with one:
+
+```toml
+[target.spectrum_48k]
+main = "Manifests.print"
+error_short_codes = true
+```
+
+```croft
+context Shipping {
+  fn weight(crates: Int where Range(1, 40)): Int = crates * 25
+
+  service Manifests {
+    fn print(): Unit {
+      calls { Arguments, Console }
+    } = {
+      Console.print(weight(Arguments.all().length() * 50).to_string())
+    }
+  }
+}
+```
+
+Given an argument, this program stops with:
+
+```
+E1 weight
+```
+
+The build writes every message the program can stop with into `errors.txt`, beside the C in `target/croft/<target>`, one line for each code:
+
+```
+E1 weight: crates must satisfy Range(1, 40)
+E2 there are more arguments than a list can hold
+E3 too many events at once
+E4 an argument is longer than a string can hold
+```
+
+Every message the checks in Croft's own C can stop with has a code. That's each constraint, contract, invariant and result check, and the runtime's own, such as arithmetic past 32 bits, dividing by zero, and text too long for where it goes. Native C keeps its own messages. The codes are numbered in the order the messages come in the C, so a change to the program can change them: read them in the `errors.txt` of the build that printed them.
+
+It's off unless a target sets it, so a target that doesn't, such as the desktop, prints whole messages.
 
 ## Speed or size
 
