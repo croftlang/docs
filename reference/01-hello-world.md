@@ -46,6 +46,35 @@ The compiler reads either ending in capitals too, as in `CARGO.CRO`.
 
 Without a croft.toml, the program runs on the `desktop` target. Add one to name adapters, add targets or set the program's name. The [project file](30-project-file.md) explains how.
 
+## Comments
+
+A comment starts with `//` and runs to the end of the line, or starts with `/*` and runs to the first `*/`. A `/* */` comment can sit in the middle of a line, as in `greet` below, or run over several lines.
+
+```croft
+// The greetings the program knows.
+context Greeter {
+  export { greet }
+
+  /*
+   * Says hello to someone by name.
+   * Everyone gets the same greeting.
+   */
+  fn greet(/* who to greet */ name: String): String = "Hello, {name}"
+}
+```
+
+Block comments don't nest, just as in C. A `/*` inside one is only text, and the first `*/` ends it. A `/*` with no `*/` after it is an error at the `/*`:
+
+```
+error: this comment starts here and never ends: close it with `*/`
+```
+
+A `*/` outside a comment is an error too. Inside a string, `//` and `/*` are just text.
+
+A `/* */` comment can go anywhere a space can. One that runs over several lines counts as a line break, the same as the line breaks inside it would. `croft fmt` keeps every comment where it is, with its text exactly as you wrote it.
+
+A comment directly above a declaration, with no blank line between them, documents it, and editors show it when you hover over the name. Either kind of comment works. When a block comment has a column of stars down its left side, as above, the doc is shown without them.
+
 ## The croft command
 
 The `croft` command checks, compiles, runs, measures and lays out a project, a folder or a single file. If you haven't got it yet, [install](https://croftlang.com/install) it first.
