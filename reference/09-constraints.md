@@ -152,6 +152,7 @@ A value is known when it is:
 
 - a literal or a constant
 - a list of known values
+- a single value or identity made from a known value, such as `Tile(65)`, and its `.value`
 - arithmetic or `length()` on known values
 - a `let` name that nothing in the body changes with `set`
 - what a function or translation gives back for known arguments
@@ -187,6 +188,21 @@ let width = span(5, 2)
 ```
 
 When either value is only known while the program runs, it is checked then.
+
+A constraint added where a single-value type is used is worked out the same way.
+
+```croft
+value Tile: Int where Range(32, 191)
+
+constraint OwnTile(tile: Tile) = tile.value >= 128
+
+fn load_tile(tile: Tile where OwnTile): Int = tile.value
+
+// error: `load_tile` is given `65` for `tile`, which breaks `OwnTile`
+let loaded = load_tile(Tile(65))
+```
+
+A known value that keeps its constraints costs nothing while the program runs. When every call to a function gives a parameter values the compiler has worked out and found keep its constraints, the function doesn't check them again. A function your own contexts export still checks every argument, since C outside the program may call it.
 
 Some values are only known while the program runs, such as input or something read from a [port](25-ports.md). These are checked when they reach the constraint. A broken one stops the program with exit code 1, and a message on standard error naming it: `give: mg must satisfy Overdose(4000)`.
 
