@@ -16,6 +16,7 @@ For each target, croft.toml says:
 - optionally, whether to build the program [for speed or for size](#speed-or-size)
 - optionally, [the most a value holds](#the-most-a-value-holds), when its compiler's default doesn't suit
 - optionally, whether a failed check prints a [short code](#short-codes) in place of its message
+- optionally, values of its own for [exported constants](03-constants.md#overriding-a-constant-for-a-target), such as a smaller screen's width
 
 Services only ask for ports. They never name adapters. The compiler checks every name in croft.toml against the program.
 

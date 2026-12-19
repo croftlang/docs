@@ -47,3 +47,55 @@ error: `WELCOME` is 85 characters long, but a string constant without a `Length`
 ```
 
 When a target in `croft.toml` sets less room, the error names that target and its number.
+
+## Overriding a constant for a target
+
+A target can give an exported constant a value of its own in croft.toml, under `[target.<name>.constants]`. It's like a scene in Unity overriding a public field's default. The code is unchanged, and every other target keeps its value:
+
+```croft
+context Screen {
+  export { COLUMNS, ROWS, LAST_COLUMN, draw_tile }
+
+  const COLUMNS: Int where Range(1, 40) = 40
+  const ROWS: Int where Range(1, 25) = 25
+  const LAST_COLUMN: Int = COLUMNS - 1
+
+  fn draw_tile(column: Int where Range(0, LAST_COLUMN), tile: Int): Int = column + tile
+}
+```
+
+```toml
+[target.spectrum_48k.constants]
+COLUMNS = 32
+ROWS = 24
+```
+
+On `spectrum_48k`, `COLUMNS` is 32, and `LAST_COLUMN`, worked out from it, is 31. On every other target they're 40 and 39. If a target sets a constant that's worked out from others, its value wins.
+
+Only a constant its context exports can be set. What a context exports is its public face, and a constant it keeps to itself might hold something up inside it, so croft.toml can't change it:
+
+```
+error: [target.spectrum_48k.constants] sets `Screen.SPACE`, but `Screen` doesn't export `SPACE`, so croft.toml can't change it
+```
+
+A constant of the program's own is written as its bare name, `COLUMNS`. When two of its contexts export a constant with that name, `croft check` asks which one you mean, `"Screen.COLUMNS"`. A [package](37-packages.md)'s constant is written with its package and context in front, as the program's code names it: `"Air.Screen.COLUMNS"`. A name with dots goes in quotes, so TOML doesn't read the dots as tables. A name that isn't an exported constant is an error, with the nearest one if there is one:
+
+```
+error: [target.spectrum_48k.constants] sets `COLUMS`, but no context exports a constant by that name. Did you mean `COLUMNS`?
+```
+
+croft.toml can set `Int`, `Bool` and `String` constants for now, with a whole number, `true` or `false`, or text.
+
+`croft check` checks the program again for each target that sets constants, so every constraint that reads them is checked against that target's values. Each value has to be of the constant's type and keep its constraints:
+
+```
+error: [target.spectrum_48k.constants] sets `ROWS` to 0, but `ROWS` must satisfy `Range(1, 25)`
+```
+
+A call that only breaks on one target says which, and what the constants it reads are there. Drawing at column 35 is fine on a 40-column screen, but not on the Spectrum's:
+
+```
+error: on target `spectrum_48k`, `draw_tile` is given `35` for `column`, which breaks `Range(0, LAST_COLUMN)`, and `LAST_COLUMN` is 31 there
+```
+
+The C gets the target's values too, so [native C](38-native-c.md) reading `Screen_COLUMNS` from `program.h` sees 32 on `spectrum_48k`. Hovering over a constant in your editor shows the value in the code and what each target sets it to.
