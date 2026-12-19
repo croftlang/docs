@@ -73,7 +73,7 @@ A `*/` outside a comment is an error too. Inside a string, `//` and `/*` are jus
 
 A `/* */` comment can go anywhere a space can. One that runs over several lines counts as a line break, the same as the line breaks inside it would. `croft fmt` keeps every comment where it is, with its text exactly as you wrote it.
 
-A comment directly above a declaration, with no blank line between them, documents it, and editors show it when you hover over the name. Either kind of comment works. When a block comment has a column of stars down its left side, as above, the doc is shown without them.
+A comment directly above a declaration, with no blank line between them, documents it, and editors show it when you hover over the name. Either kind of comment works. A comment at the end of a line of code belongs to that line, so it doesn't document the declaration below it. When a block comment has a column of stars down its left side, as above, the doc is shown without them.
 
 ## The croft command
 
