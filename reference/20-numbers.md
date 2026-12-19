@@ -6,7 +6,28 @@ Croft has whole numbers, exact decimals, floating-point numbers and bytes. A sum
 
 `Int` is a whole number of exactly 32 bits on every machine, from -2147483648 to 2147483647.
 
-Where the compiler knows which values an `Int` can hold, it keeps it in the smallest type that holds them. It knows from a `Range` on a field, parameter or loop counter, from a length, or from arithmetic on those.
+Where the compiler knows which values an `Int` can hold, it keeps it in the smallest type that holds them. It knows from a `Range` on a field, parameter, `let` or loop counter, from the `Range` on the result of a function or port operation, from a length, or from arithmetic on those.
+
+A `let` without a type, that nothing changes with `set`, holds only what its value can be. So it takes the `Range` of the call it's given, and arithmetic on it that can't go past 32 bits isn't checked:
+
+```croft
+port Dice {
+  fn roll(): Int where Range(1, 6)
+}
+
+service Game {
+  export { score }
+  calls { Dice }
+
+  // `rolled` is from 1 to 6, so `rolled * 1000` always fits.
+  fn score(): Int = {
+    let rolled = Dice.roll()
+    rolled * 1000
+  }
+}
+```
+
+A `let` that's changed with `set` takes no `Range` from its value, so it can be set to any whole number. To keep it to a `Range`, write one, as in `let passed: Int where Range(1, 4) = Screen.frames_since_last_draw()`, and each `set` is checked against it.
 
 When every value fits in 16 bits, the arithmetic is done in 16 bits, which is what 8-bit machines do fastest. The answer is always the one 32 bits would give.
 
