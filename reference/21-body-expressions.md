@@ -116,6 +116,29 @@ fn lamp(tide: Int where Range(0, 999)): String = match tide % 4 {
 }
 ```
 
+A call has the `Range` on its function's or port operation's result, and a `let` that's never changed with `set` has the `Range` of what it's given. So a `let` given `Screen.frames_since_last_draw()`, which is from 1 to 4, can be matched with an arm for each of them and no `_`, and so can `frames % 4`.
+
+```croft
+port Screen {
+  fn frames_since_last_draw(): Int where Range(1, 4)
+}
+
+service Walk {
+  export { step }
+  calls { Screen }
+
+  fn step(): String = {
+    let frames = Screen.frames_since_last_draw()
+    match frames {
+      1 -> "walk"
+      2 -> "stride"
+      3 -> "run"
+      4 -> "sprint"
+    }
+  }
+}
+```
+
 Numbers go inside brackets and braces as well, as in `Some(0)` or `Err(Held { bay: 0 })`. A plain name there binds the numbers the arms above it leave.
 
 ```croft

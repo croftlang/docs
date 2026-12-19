@@ -27,6 +27,8 @@ service Game {
 }
 ```
 
+`croft check` knows it too, so a `match` on `rolled` needs no `_` once each of 1 to 6 has an arm, as [Body expressions](21-body-expressions.md#numbers) shows.
+
 A `let` that's changed with `set` takes no `Range` from its value, so it can be set to any whole number. To keep it to a `Range`, write one, as in `let passed: Int where Range(1, 4) = Screen.frames_since_last_draw()`, and each `set` is checked against it.
 
 When every value fits in 16 bits, the arithmetic is done in 16 bits, which is what 8-bit machines do fastest. The answer is always the one 32 bits would give.
