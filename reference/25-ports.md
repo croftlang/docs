@@ -47,7 +47,7 @@ Broken by known arguments, it is an error from `croft check`:
 let highest = Tides.highest(6, 1)
 ```
 
-Otherwise the program stops when the adapter's operation starts. The message names the adapter's operation, and uses the port's names for the parameters, whatever the adapter calls them: `TideTables.highest: first_day <= last_day must hold`.
+Otherwise the program stops when the adapter's operation starts. The message names the port's operation and uses the port's names for the parameters, whatever the adapter calls them: `Tides.highest: first_day <= last_day must hold`.
 
 A port has nowhere to fail, so its contract lines can't end with `or` and an error. An operation that can fail gives back a `Result`.
 
@@ -66,7 +66,7 @@ fn greet() {
 
 `Console`, `Arguments`, `Environment` and `Process` are declared in Std.Console, which every program has without an import. Every target supplies them, so croft.toml never names an adapter for them.
 
-They have no adapter, so a broken contract on one of them names the port instead, such as `Process.exit: code must satisfy Range(0, 255)`.
+As with any port, a broken contract on one of them names the port, such as `Process.exit: code must satisfy Range(0, 255)`.
 
 `Arguments` gives the command-line arguments, and is empty on machines without a command line.
 
