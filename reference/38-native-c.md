@@ -6,6 +6,8 @@ Croft code reaches the outside world through [ports](25-ports.md), and an [adapt
 
 `native` lists the project's own C files for a target. `croft compile` copies them beside the generated C.
 
+A native file includes `program.h`, which declares every native function an adapter calls. Declare each whole number a native takes with the type name `program.h` gives it, such as `chart_plot_x`. Its C type can change from target to target, and the name always matches it. [Adapters](28-adapters.md#native-c) says how the names are made.
+
 So a native file can't share a name with a file Croft writes there: `program.c`, `program.h`, `croft.h`, `croft_runtime.c`, or a standard adapter's `croft_files.c`, `croft_http.c`, `croft_random.c` or `croft_time.c`. Case doesn't matter, since macOS and Windows don't tell `Program.c` from `program.c`. `croft check` reports a native file that would replace one of Croft's own, on its line in `croft.toml`.
 
 Two native files in one target can't share a file name either, even in different folders: `a/keys.c` and `b/keys.c` would overwrite each other, so `croft check` reports the second one. Case doesn't matter here either.

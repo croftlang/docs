@@ -40,11 +40,12 @@ Only adapters may call native C functions. A native function gets:
 - anything else by pointer
 - a pointer for its result, last
 
-So `zx_print_at` above is declared in C like this:
+So `program.h` declares `zx_print_at` above like this:
 
 ```c
-// platform/spectrum.c
-void zx_print_at(croft_ranged_u8 row, croft_int column, croft_string_view text, croft_unit *out);
+typedef croft_ranged_u8 zx_print_at_row;
+typedef croft_int zx_print_at_argument_2;
+void zx_print_at(zx_print_at_row, zx_print_at_argument_2, croft_string_view, croft_unit *);
 ```
 
 `row` is a parameter with the port's `Range(0, 23)`, which fits in a byte, so it comes as a `croft_ranged_u8`. The `0` is just a number written in the call, with no `Range` of its own, so it comes as a `croft_int`. Each whole number with a `Range` comes as the first of `croft_ranged_u8`, `croft_ranged_i8`, `croft_ranged_i16` and `croft_ranged_u16` that holds all of it, and as a `croft_int` when none does. A whole number has a `Range` here when it names a parameter, `let` or loop counter written with one, reads a field written with one, such as `position.latitude`, or calls a function whose result is written with one, and both ends of that `Range` are constants. Arithmetic such as `row + 1` has no `Range` of its own, so give it a `let` with one first if the native should take it narrow.
@@ -52,6 +53,30 @@ void zx_print_at(croft_ranged_u8 row, croft_int column, croft_string_view text, 
 Where `int` has 16 bits, as on the Z80 and the 6502, the `croft_ranged_*` types are that narrow, so the call passes one or two bytes where a `croft_int` takes four, and the native's arithmetic on it is worked out in an `int`. Everywhere else they're a `croft_int`. The number has always been checked against its `Range` before the call, so it fits.
 
 A native called in more than one place takes, for each whole number, a type that holds what every call gives it, and a `croft_int` if any call gives one with no `Range`. Every native's prototype is in `program.h`, so include it in the native's C file and copy the types from there: then the C compiler reports a type that doesn't match.
+
+Each whole number a native takes also has a type name of its own in `program.h`, made of the native's name and the argument's, such as `zx_print_at_row`. An argument that isn't a name, such as the `0`, is named after its place instead, counted from 1, and so is one that the native's calls give different names. Declare the native's parameters with these names:
+
+```c
+// platform/spectrum.c
+#include "program.h"
+
+void zx_print_at(zx_print_at_row row, zx_print_at_argument_2 column, croft_string_view text, croft_unit *out)
+{
+    // ...
+}
+```
+
+The names matter when a `Range` reads a constant that a target [sets in croft.toml](03-constants.md#overriding-a-constant-for-a-target), since the C type can then change from target to target. Say a port's `plot` takes `x: Int where Range(0, LAST_X)`, `LAST_X` is 319, and the `spectrum_48k` target sets it to 255. On the Spectrum `x` fits in a byte, and everywhere else it needs 16 bits, so `fn plot(x, y) = native chart_plot(x, y)` gives:
+
+```c
+/* program.h for spectrum_48k */
+typedef croft_ranged_u8 chart_plot_x;
+
+/* program.h for every other target */
+typedef croft_ranged_i16 chart_plot_x;
+```
+
+C that declares `chart_plot_x x` builds for every target. C that writes `croft_ranged_u8 x` or `croft_ranged_i16 x` doesn't build where `int` has 16 bits on the target whose type differs, because it no longer matches the prototype in `program.h`.
 
 An enum whose variants carry no fields comes as its variant's number, 0 for the first, in the enum's own C type, a `croft_u8`. `program.h` names each number with a `#define`, the context's name, the enum's and the variant's joined by `_`, with a package's name in front for an enum from a package (`Air_Screen_Colour_Black`). So with `enum Direction { North, East, South, West }` in Shipping, an adapter's `fn point(heading) = native zx_arrow(heading)` calls:
 
