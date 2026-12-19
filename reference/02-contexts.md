@@ -130,6 +130,6 @@ fn show(text, row) = {
 
 ## Documenting a context
 
-A comment directly above `context` documents it, like the one above `Shipping` earlier.
+A comment directly above `context` documents it, like the one above `Shipping` earlier. It can be `//` lines or a `/* */` [block comment](01-hello-world.md#comments).
 
 When a context is written in several files, each part can have its own `export`, and the context exports everything they name together. The comment above the part with `export` is the context's doc. The comments above the other parts describe their own file.
