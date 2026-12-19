@@ -98,4 +98,10 @@ A call that only breaks on one target says which, and what the constants it read
 error: on target `spectrum_48k`, `draw_tile` is given `35` for `column`, which breaks `Range(0, LAST_COLUMN)`, and `LAST_COLUMN` is 31 there
 ```
 
+Each target is checked with its own values only, so a target can raise a constant past the code's value as well as lower it, and the code's value is checked only on the targets that don't set it. A map's widest row can be 0 in the code and 96 on a target that sets `MAX_COLUMNS = 96`, which can then draw a row 64 wide. `croft check` still checks every target, so a target that keeps the code's 0 says so:
+
+```
+error: on target `desktop`, `draw_row` is given `64` for `columns`, which breaks `Range(1, MAX_COLUMNS)`
+```
+
 The C gets the target's values too, so [native C](38-native-c.md) reading `Screen_COLUMNS` from `program.h` sees 32 on `spectrum_48k`. Hovering over a constant in your editor shows the value in the code and what each target sets it to.
