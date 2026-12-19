@@ -27,7 +27,7 @@ context Platform {
 
 An adapter can also be written with a [header line](02-contexts.md#braces-or-a-header-line), `adapter SpectrumDisplay for Display`, and split across files.
 
-A program only pays for the operations it calls. When nothing in the program can call one of them, its C is left out, along with the checks of its arguments, so a program that uses three of a port's twenty operations carries the C for those three. Native C files are built as they are, though, so a native function stays in the program even when no operation calls it.
+A program only pays for the operations it calls. When nothing in the program can call one of them, its C is left out, along with the checks of its arguments, so a program that uses three of a port's twenty operations carries the C for those three. Native C files are built as they are, though, so a native function stays in the program even when no operation calls it, unless its C leaves it out with the `#define` that `program.h` gives each native the program calls. [Native C](38-native-c.md#leaving-out-natives-the-program-doesnt-call) shows how.
 
 ## Native C
 

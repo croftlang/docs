@@ -130,6 +130,93 @@ error: `NativeDisplay` has C for the machines `desktop` and `spectrum`, but targ
 
 An adapter with no machine tables builds the same C on every target, whatever its `machine` says. Nothing else reads `machine` yet.
 
+## Leaving out natives the program doesn't call
+
+Croft leaves out the C for an adapter operation that nothing in the program can call, but it builds native C files whole. So a package's native C is in every program that uses the package, even the natives that program never calls. On an 8-bit machine that can cost more than the program has room for.
+
+To help with that, `program.h` defines `CROFT_USES_` followed by the native's name for each native the program calls. Wrap a native in `#ifdef` with it, and a program that doesn't call that native leaves it out. Take a chart drawn by native C:
+
+```croft
+context Charts
+
+export { Chart, NativeChart, Start }
+
+port Chart {
+  fn plot(x: Int where Range(0, 319), y: Int where Range(0, 199))
+  fn draw_grid()
+}
+
+adapter NativeChart for Chart {
+  fn plot(x, y) = native chart_plot(x, y)
+  fn draw_grid() = native chart_draw_grid()
+}
+
+service Start {
+  export { run }
+
+  fn run() {
+    calls { Chart }
+  } = {
+    Chart.plot(10, 20)
+  }
+}
+```
+
+This program plots a point but never draws the grid, so its `program.h` still declares both natives, and defines only one of them:
+
+```c
+void chart_draw_grid(croft_unit *);
+typedef croft_ranged_i16 chart_plot_x;
+typedef croft_ranged_u8 chart_plot_y;
+void chart_plot(chart_plot_x, chart_plot_y, croft_unit *);
+/* The natives the program calls, so native C can leave out the rest with `#ifdef`. */
+#define CROFT_USES_chart_plot
+```
+
+The C for `chart_draw_grid` goes inside `#ifdef CROFT_USES_chart_draw_grid`, so it's built only for a program that draws the grid:
+
+```c
+/* chart.c */
+#include <stdio.h>
+#include "program.h"
+
+/* Every program that draws calls this, and chart_draw_grid calls it too,
+   which Croft can't see, so it's always built. */
+void chart_plot(chart_plot_x x, chart_plot_y y, croft_unit *out)
+{
+    printf("%d %d\n", (int)x, (int)y);
+    (void)out;
+}
+
+#ifdef CROFT_USES_chart_draw_grid
+/* Only chart_draw_grid calls this, so it goes inside the same #ifdef. */
+static void draw_line(int y)
+{
+    croft_unit done;
+    int x;
+
+    for (x = 0; x < 320; x += 8) {
+        chart_plot(x, y, &done);
+    }
+}
+
+void chart_draw_grid(croft_unit *out)
+{
+    int y;
+
+    for (y = 0; y < 200; y += 8) {
+        draw_line(y);
+    }
+
+    (void)out;
+}
+#endif
+```
+
+A native counts as called when the program can still reach it once Croft has left out the functions nothing calls. So a native that only an unused adapter operation calls gets no `#define`. Each target works this out for itself, so a native can be defined for one target and not for another.
+
+Croft only sees the calls a Croft adapter makes. It can't see one native's C calling another, as `chart_draw_grid` calls `chart_plot` here, or a helper of your own. So keep that C outside every `#ifdef`, as `chart_plot` is above, or wrap it in all the natives that call it: `#if defined(CROFT_USES_chart_plot) || defined(CROFT_USES_chart_draw_grid)`. A `static` helper only one native calls goes inside that native's `#ifdef`, as `draw_line` does, or the C compiler warns that it's unused in programs that leave the native out.
+
 ## C that calls the program
 
 C outside the program can call into it too, such as a host that runs the program as WebAssembly and calls one of its functions for each request. It can call any function or service operation that the program's own contexts export:
