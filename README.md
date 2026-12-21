@@ -1,7 +1,7 @@
 # Croft documentation
 
-The documentation for [Croft](https://github.com/croftlang/lang), a domain-driven programming
-language that compiles to portable C89.
+The documentation for [Croft](https://github.com/croftlang/lang), a pure functional language
+with checked constraints that compiles to portable C89.
 
 Read it at [croftlang.com/learn](https://croftlang.com/learn).
 
