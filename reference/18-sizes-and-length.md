@@ -163,8 +163,9 @@ Some sizes depend on the machine. A desktop can read a 200-byte line of input, a
 
 - `std.console.TEXT_LENGTH`, the most bytes a line from `read_line`, an argument or an environment variable holds, 32 unless a target says otherwise
 - `std.console.ARGUMENTS`, the most arguments `arguments()` gives, 16
-- `std.http.REQUEST_BODY_LENGTH`, the most bytes a request's body holds, 64
-- `std.http.BODY_LENGTH`, `PATH_LENGTH`, `QUERY_LENGTH` and `HEADER_LENGTH`, which [Serving HTTP](21-serving-http.md#settings) covers
+- `std.http.REQUEST_BODY_LENGTH`, the most bytes a request served over HTTP holds in its body, 64
+
+`std.http`'s other sizes, such as `BODY_LENGTH` for a response's body, are set in the target's `server` table instead, which [Serving HTTP](21-serving-http.md#settings) covers.
 
 ```toml
 [package]
