@@ -118,7 +118,11 @@ An adapter's parameters and result have the port's types, and `croft check` name
 error: `points` is `Int` in port function `snake.score`, found `String`
 ```
 
-The constraints on a port's parameters belong to the port, and every caller keeps them, whatever adapter fills it. So an adapter can leave them off, as Snake's `fixed_random` does below.
+The constraints on a port's parameters belong to the port, and every caller keeps them, whatever adapter fills it. So an adapter either leaves them out, as Snake's `fixed_random` does below, or writes exactly the port's, as `over` does above. Any other constraint is an error, since an adapter can't change what its port promises:
+
+```
+error: `high` is `Int & AtLeast(low)` in port function `std.random.between`, found `Int & Range(0, 99)`: an adapter keeps its port's constraints, so leave them out or write the port's
+```
 
 A program only pays for the adapters it calls. When nothing in the program can reach a port, its adapter's C is left out.
 
