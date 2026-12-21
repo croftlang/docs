@@ -178,7 +178,7 @@ On a ZX Spectrum, a Commodore 64 or a Plus/4, the message is printed through the
 
 ## Failing with an error
 
-A constraint on a parameter can end with `or` and an [error](10-errors.md). Breaking it is then not a mistake but a failure the program expects: the call fails with that error, and the caller [handles it](10-errors.md#handling-a-failure) like any other.
+A constraint on a parameter can end with `or` and an [error](10-errors.md). Breaking it is then a failure the program expects. The call fails with that error, and the caller [handles it](10-errors.md#handling-a-failure) like any other.
 
 ```croft
 error OffGrid { column: Int }
