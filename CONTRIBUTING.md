@@ -8,14 +8,14 @@ Each chapter of the reference is one Markdown file in `reference/`, and
 ```
 reference/
 ├── 01-hello-world.md            → croftlang.com/learn/hello-world
-├── 02-contexts.md               → croftlang.com/learn/contexts
+├── 02-modules-and-imports.md    → croftlang.com/learn/modules-and-imports
 └── ...
 ```
 
 - The number is the reading order. The rest of the file name is the page's address.
-- The first line is the chapter's title: `# Contexts`.
-- Link to another chapter by its file name, `[contexts](02-contexts.md)`. That works here on
-  GitHub, and the website turns it into `/learn/contexts`.
+- The first line is the chapter's title: `# Modules and imports`.
+- Link to another chapter by its file name, `[modules](02-modules-and-imports.md)`. That works
+  here on GitHub, and the website turns it into `/learn/modules-and-imports`.
 - Croft code goes in ` ```croft ` blocks, so the site can highlight it.
 
 ## Writing
