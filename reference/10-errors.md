@@ -102,7 +102,7 @@ fn tick(game: Game): Result<Game, Crash> {
 That works when the body's error is the same error, or one that takes it in. A function failing with `HitWall` can pass it up through `Crash`, since `Crash` takes in `HitWall`. One failing with `ScoresError` can't:
 
 ```
-error: `ScoresError` doesn't include `HitWall`, so it can't be passed up here
+error: `ScoresError` doesn't take in `HitWall`, so it can't be passed up here
 ```
 
 An error made only of others, such as `Crash`, passes up through any error that takes in each of them. One with variants of its own, such as `ScoresError` with `TooMany`, passes up only through an error that takes in `ScoresError` itself, since nothing else has room for `TooMany`.
