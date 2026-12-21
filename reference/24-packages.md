@@ -1,12 +1,12 @@
 # Packages
 
-A package is a Croft project whose contexts another program uses. There's nothing special to write: every project with a croft.toml can be one. There's no registry to sign up to either. A package lives in a git repository, and a program names that repository and a version in its croft.toml.
+A package is a Croft project whose modules another program uses. There's nothing special to write: every project with a croft.toml can be one. There's no registry to sign up to either. A package lives in a git repository, and a program names that repository and a version in its croft.toml.
 
 This chapter makes a small package called `tariffs`, which works out the duty owed on goods, and uses it from a `shipping` program.
 
 ## Writing a package
 
-`tariffs` has a croft.toml and two contexts:
+`tariffs` has a croft.toml and two modules:
 
 ```
 tariffs/
@@ -22,30 +22,32 @@ version = "0.1.0"
 ```
 
 ```croft
-context Rates {
-  export { percent_for }
+module rates
 
-  // The duty on goods, as a percentage of what they're worth.
-  fn percent_for(kilos: Int): Int = 2 + kilos / 1000
+// The duty on goods, as a percentage of what they're worth.
+@export
+fn percent_for(kilos: Int): Int {
+  2 + kilos / 1000
 }
 ```
 
 ```croft
-context Customs {
-  export { duty }
+module customs
 
-  import { percent_for } from Rates
+import { percent_for } from rates
 
-  // The duty owed on goods worth `worth` pence that weigh `kilos`.
-  fn duty(worth: Int, kilos: Int): Int = worth * percent_for(kilos) / 100
+// The duty owed on goods worth `worth` pence that weigh `kilos`.
+@export
+fn duty(worth: Int, kilos: Int): Int {
+  worth * percent_for(kilos) / 100
 }
 ```
 
-What a context exports is the package's public face. Anything a context doesn't export stays inside the package, so the package can change it without breaking the programs that use it.
+What a module exports is the package's public face. Anything a module doesn't export stays inside the package, so the package can change it without breaking the programs that use it.
 
-A package's files name its own contexts plainly, as `Customs` imports from `Rates` here.
+A package's files name its own modules plainly, as `customs` imports from `rates` here, and import its root module by the package's name.
 
-A package can have a `domain` and targets of its own, to run it or test it by itself. A program that uses the package never reads them.
+A package can have targets of its own, to run it or test it by itself. A program that uses the package never reads them.
 
 ## Using it from a folder
 
@@ -64,35 +66,16 @@ tariffs = { path = "../tariffs" }
 
 The name on the left has to be the `name` in the package's own croft.toml. A `path` that doesn't start with `/` is read from the program's folder.
 
-The program imports a package's contexts with the package's name in front, in PascalCase, so `tariffs` gives `Tariffs.Customs`. A package called `sea-tariffs` would give `SeaTariffs.Customs`. The name in front means two packages can each have a context called `Customs`.
+The program imports a package's root module by the package's name, and its other modules with the package's name in front, so `tariffs`'s `customs` is `tariffs.customs`. The name in front means two packages can each have a module called `customs`:
 
 ```croft
-context Billing {
-  export { Invoicing }
+import { print } from std.console
+import { duty } from tariffs.customs
 
-  import { duty } from Tariffs.Customs
+fn main() {
+  let owed = duty(20000, 1500)
 
-  service Invoicing {
-    export { print_duty }
-
-    fn print_duty() {
-      calls { Console }
-    } = {
-      let owed = duty(20000, 1500)
-
-      Console.print("Duty: {owed}")
-    }
-  }
-}
-
-domain Logistics {
-  contexts {
-    Billing uses Tariffs.Customs
-  }
-
-  import { Invoicing } from Billing
-} = {
-  Invoicing.print_duty()
+  print("Duty: {owed}")
 }
 ```
 
@@ -101,11 +84,11 @@ $ croft run
 Duty: 600
 ```
 
-The package's context goes in the [domain's](29-domain.md) context map like any other, since using it means depending on someone else's model. Only the contexts the program uses go in the map. How `Tariffs.Customs` gets its rates is the package's business, so `Tariffs.Rates` stays out.
+Croft only reads the package modules the program reaches: the ones it imports from or names in full, the ones holding an adapter its croft.toml lists, and whatever those use in turn. A module of the program can't have the package's name, since a name like `tariffs.customs` would then mean two things:
 
-Croft only reads the package contexts the program reaches: the ones it imports from or names in full, the ones holding an adapter its croft.toml binds, and whatever those use in turn.
-
-A context of the program can't be called `Tariffs`, or `Std`, because a name like `Tariffs.Customs` would then mean two things.
+```
+error: a module can't be called `tariffs`, because the program uses a package by that name
+```
 
 ## Publishing it
 
@@ -133,8 +116,14 @@ tariffs is all Croft. It has no native C.
 It writes the package into `[dependencies]` with its address and version:
 
 ```toml
+[package]
+name = "shipping"
+version = "0.1.0"
+
 [dependencies]
 tariffs = { git = "https://github.com/croftlang/tariffs", version = "0.1.0" }
+
+[target.desktop]
 ```
 
 You can write that line by hand instead. `croft check`, `croft compile`, `croft run` and `croft size` fetch any package that's missing before they start.
@@ -150,23 +139,23 @@ The editor never fetches. When a package is missing, it asks you to run `croft c
 The first time Croft fetches a package, it writes down the commit the tag pointed at and a hash of the package's files, in `croft.lock` beside croft.toml:
 
 ```toml
+# Written by Croft: the commit and files of each package fetched with git.
+
 [[package]]
 name = "tariffs"
 git = "https://github.com/croftlang/tariffs"
-version = "0.1.0"
-commit = "a1e0de3982d877e7c0b7debfc2330ac06f510e37"
-hash = "sha256:1d39e5da822178754692510df1298545f975f41e6ea2dbd2aada73e8f2a1701f"
+version = "0.1.1"
+commit = "2caa4b3f9b2b06b8e575766bc4b6824bdef4f14d"
+hash = "sha256:4db27f7991e2b9df5be5a3b492b7c5746910f5003af1d7fbdade21e21b23923f"
 ```
 
 Croft writes this file, so you don't edit it, but do commit it with the project. Every machine then builds the program from exactly the same files. If someone moves the tag to another commit later, Croft won't use it:
 
 ```
-error: the tag `v0.1.0` of package `tariffs` has moved since croft.lock was written: it was at a1e0de3982d8 and is now at 95ab286848d4, so Croft won't use it. If you trust the new commit, take `tariffs` out of croft.lock
+error: the tag `v0.1.1` of package `tariffs` has moved since croft.lock was written: it was at 2caa4b3f9b2b and is now at eee4b475ea46, so Croft won't use it. If you trust the new commit, take `tariffs` out of croft.lock
 ```
 
-The hash is worked out from the files as git stores them, so Windows line endings don't change it.
-
-A package used by `path` isn't locked, since it's on your machine.
+The hash is worked out from the files as git stores them, so Windows line endings don't change it. A package used by `path` isn't locked, since it's on your machine.
 
 ## Which version a program gets
 
@@ -210,10 +199,7 @@ tariffs = { git = "https://github.com/croftlang/tariffs", version = "0.1.1" }
 A program that uses `ledger` gets `tariffs` too, but it can't import from `tariffs` unless its own croft.toml lists it. Otherwise dropping `tariffs` from `ledger` would break the program:
 
 ```
-./logistics.croft:4:24: error: `Tariffs.Customs` is in a package that this project's croft.toml doesn't list in [dependencies]. Add it there to use it
-  |
-4 |   import { duty } from Tariffs.Customs
-  |                        ^
+error: `tariffs.customs` is in a package that this project's croft.toml doesn't list in [dependencies]. Add it there to use it
 ```
 
 A package fetched with git can't name its own packages by `path`, since nobody else has that folder.
@@ -223,9 +209,15 @@ A package fetched with git can't name its own packages by `path`, since nobody e
 A `path` in the program's croft.toml stands in for every copy of that package, including the ones other packages fetch with git. To change `tariffs` and try it in `shipping` straight away, point `shipping` at your checkout:
 
 ```toml
+[package]
+name = "shipping"
+version = "0.1.0"
+
 [dependencies]
 tariffs = { path = "../tariffs" }
 ledger = { git = "https://github.com/croftlang/ledger", version = "0.1.0" }
+
+[target.desktop]
 ```
 
 `ledger` now uses `../tariffs` too. When you're done, publish a new version of `tariffs` and put the `git` line back.
@@ -257,81 +249,56 @@ tariffs = { path = "../.." }
 [target.desktop]
 ```
 
-`croft run` in `examples/invoice` builds the example with the package's contexts in it. `croft check` and `croft fmt` in `tariffs` leave the example's files out, so the package never reads them as its own. The editor does the same, and checks a file in `examples/invoice` with the example's program.
+`croft run` in `examples/invoice` builds the example with the package's modules in it. `croft check` and `croft fmt` in `tariffs` leave the example's files out, so the package never reads them as its own. The editor does the same, and checks a file in `examples/invoice` with the example's program.
 
-## Packages with native C
+## Packages with ports and native C
 
-Croft code can only reach the outside world through [ports](25-ports.md), and the program picks the adapter for each one. Native C can do anything. A package can carry native C for an adapter, with an [`[adapter]` table](38-native-c.md#c-for-one-adapter) in its croft.toml:
+A package can declare ports, as any module can, and carry adapter modules that fill them. A program lists a package's adapter module in a target's `adapters` with the package's name in front, as it lists the standard library's. Here `beeper` has a `sound` module with a port, and a `native_beeper` module that fills it with C. Inside the package, the adapter names the port as `sound.beep`, without the package's name, as its modules name each other:
 
-```toml
-[package]
-name = "postgres"
-version = "0.1.0"
+```croft
+module sound
 
-[adapter.PostgresVoyages]
-native = ["c/voyages.c", "c/voyages.h"]
-libraries = ["pq"]
+@export
+@port
+fn beep(pitch: Int & Range(0, 99))
 ```
 
-A target only compiles that C, and links libpq, when it binds `PostgresVoyages`. The same program can use the package on the desktop and bind a different adapter on the ZX Spectrum, which never sees libpq.
+```croft
+module native_beeper
 
-Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/voyages.c` becomes `postgres_voyages.c`. They get those names in a program that uses the package and in the package's own targets alike, so `voyages.c` includes its header as `#include "postgres_voyages.h"`, and builds both ways.
+@adapter(sound.beep)
+fn beep(pitch: Int & Range(0, 99)) {
+  native beeper_beep(pitch)
+}
+```
 
-A package that works on several machines can keep one adapter, and give it C for each machine in a table of its own:
+Its C goes in an [`[adapter]` table](23-native-c-and-extern.md#c-for-one-adapter) in the package's croft.toml, so it's only built where a target lists the adapter module:
 
 ```toml
 [package]
-name = "displays"
+name = "beeper"
 version = "0.1.0"
 
-[adapter.NativeDisplay]
-native = ["c/display.c", "c/display.h"]
-
-[adapter.NativeDisplay.spectrum]
-native = ["c/spectrum.c"]
-
-[adapter.NativeDisplay.desktop]
-native = ["c/desktop.c"]
+[adapter.native_beeper]
+native = ["c/beeper.c"]
 libraries = ["SDL2"]
 ```
 
-Every target that binds `NativeDisplay` builds `c/display.c`, and adds the C for its machine. The program's target says which machine that is:
+A target only compiles that C, and links SDL2, when it lists `beeper.native_beeper`. The same program can use the package on the desktop and list a different adapter module on the ZX Spectrum, which never sees SDL2. A package that works on several machines can keep one adapter module, and give it C for each machine in a table of its own, as [C for each machine](23-native-c-and-extern.md#c-for-each-machine) shows.
 
-```toml
-[target.spectrum_48k]
-machine = "spectrum"
-cc = "zcc +zx -compiler=sdcc"
-
-[target.spectrum_48k.adapters]
-Display = "NativeDisplay"
-```
-
-`croft check` reports a target that binds `NativeDisplay` without a `machine`, or with one the adapter has no C for. See [C for each machine](38-native-c.md#c-for-each-machine).
+Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/beeper.c` becomes `beeper_beeper.c`. They get those names in a program that uses the package and in the package's own targets alike.
 
 `croft add` says when a package, or any package it uses, has native C, and which C libraries it links:
 
 ```
-postgres has native C for these adapters: `PostgresVoyages`, linking pq. Native C can do anything the program can, so read it before you bind one.
+beeper has native C for these adapters: `native_beeper`, linking SDL2. Native C can do anything the program can, so read it before you bind one.
 ```
 
-Croft never downloads or builds C libraries. They have to be installed on the machine already, from apt, Homebrew or similar. Native function names are shared by the whole program, so put the package's name at the front of yours, as in `postgres_voyages_load`.
+Croft never downloads or builds C libraries. They have to be installed on the machine already, from apt, Homebrew or similar. Native function names are shared by the whole program, so put the package's name at the front of yours, as in `beeper_beep`.
 
-## Strings and bytes in a package
+## Sizes in a package
 
-A `String` or `Bytes` with no `Length` of its own takes its room from the target's `strings_length` or `bytes_length` (see [Room for bytes and strings](30-project-file.md#room-for-bytes-and-strings)). In a package, that means the room depends on the program using it, so the same value keeps 32 characters in one program and 24 in another.
-
-So when a package exports a value with a string in it, give that string a `Length` of its own, and it keeps the same room in every program:
-
-```croft
-context Customs {
-  export { Tariff }
-
-  value Tariff {
-    code: String where Length(0, 10)
-    percent: Int
-  }
-}
-```
+A package's structs say the `Length` of every string, `Bytes`, list, map or set their fields hold, as any program's do, so a value keeps the same room in every program that uses it. A constant the package exports can give a program's target a say, as `std.console.TEXT_LENGTH` does: the target sets it under `[target.<name>.constants]` with the package's name in front, such as `"tariffs.customs.MOST_LINES" = 40`. [Sizes and Length](18-sizes-and-length.md) has the rules.
 
 ## The playground
 
