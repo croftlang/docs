@@ -43,7 +43,7 @@ fn main() {
 
 `game` is a `let mut`, so the loop can give it the next game on each turn. `break` ends the loop it's in, and goes on a line of its own, usually inside a guard or a match arm.
 
-A loop gives back `Unit`. A `?` inside it leaves the whole function, not only the loop.
+A loop gives back `Unit`. A `?` inside it leaves the whole function as well as the loop.
 
 ## Reading until there's nothing left
 

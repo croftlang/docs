@@ -159,7 +159,7 @@ The hash is worked out from the files as git stores them, so Windows line ending
 
 ## Which version a program gets
 
-The `version` in `[dependencies]` is the lowest version the program will take, not the only one. A program uses one version of each package. When it asks for `tariffs` 0.1.0 and another package it uses asks for 0.1.1, both get 0.1.1, even if 0.1.5 is out.
+The `version` in `[dependencies]` is the lowest version the program will take, and it may get a later one. A program uses one version of each package. When it asks for `tariffs` 0.1.0 and another package it uses asks for 0.1.1, both get 0.1.1, even if 0.1.5 is out.
 
 So a new release never changes a build by itself. The version only moves when someone asks for it, in croft.toml or with `croft update`.
 

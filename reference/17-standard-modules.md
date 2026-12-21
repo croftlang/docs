@@ -316,7 +316,7 @@ fn keep(): Result<String, FileError> {
 - `remove(path)` deletes a file.
 - `list(folder)` gives the names in a folder in byte order, with a `/` on the end of each folder's name.
 - `make_folder(path)` makes the folder, and each folder on the way that isn't there yet.
-- `copy(from, to)` copies a file of any size, not only what a `Bytes` holds.
+- `copy(from, to)` copies a file of any size, even one larger than a `Bytes` can hold.
 - `rename(from, to)` moves a file on the same disk.
 
 To read a large file in parts, open it once with `open`, which gives back a `File`. Each `read_from` gives the next part, up to a length you choose, and nothing once the file has ended. `close` lets it go:
@@ -421,7 +421,7 @@ fn timed(): Int {
 
 `wait` waits a number of milliseconds before carrying on. In a [task](20-tasks-and-channels.md), only that task waits, and the others get turns. Anywhere else the whole program waits.
 
-`elapsed` gives the milliseconds since the program first used the clock. It's for measuring how long something took, not for telling the time: it runs on a steady clock that changes to the time of day don't move, and it starts again from 0 after about 24 days.
+`elapsed` gives the milliseconds since the program first used the clock. It's for measuring how long something took, and can't tell the time: it runs on a steady clock that changes to the time of day don't move, and it starts again from 0 after about 24 days.
 
 ### Dates
 
