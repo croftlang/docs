@@ -190,7 +190,7 @@ fn column_at(column: Int & Range(0, LAST_COLUMN) or OffGrid { column }): Result<
 
 The error can use the parameter's value, as `OffGrid { column }` does. So `croft check` accepts a call it knows will fail, such as `column_at(12)`, and the call gives back `Err(OffGrid { column: 12 })`. A constraint with `or` is always checked while the program runs.
 
-The `or` belongs to the constraint just before it, so in `Int & Even & Range(0, LAST_COLUMN) or OffGrid { column }`, only a broken `Range` fails with `OffGrid`, and an odd column is still a mistake. A constraint inside a parameter's angle brackets can have one too: `steps: List<Int & Even or OddStep>`.
+The `or` belongs to the constraint just before it, so in `Int & Range(0, LAST_COLUMN) or OffGrid { column } & Even`, only a broken `Range` fails with `OffGrid`, and an odd column is still a mistake. A constraint inside a parameter's angle brackets can have one too: `steps: List<Int & Even or OddStep>`.
 
 Only a parameter's constraints can have `or`. A field, a result, a `let`, a loop counter or a constant has nowhere to fail, so its constraints must hold, and so must a struct's invariants:
 
