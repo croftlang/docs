@@ -137,10 +137,9 @@ fn pressed(): Key
 - `@io` says it reaches outside its arguments, as above.
 - `@port` says it has no body, and an adapter fills it on each target. `@adapter(snake.pressed)` marks a function that fills `pressed`. See [Ports and adapters](16-ports-and-adapters.md).
 - `@task` lets it run beside the function that started it. See [Tasks and channels](20-tasks-and-channels.md).
-- `@signature` makes it a type that holds functions. See [Named signatures](22-named-signatures.md).
 - `@extern` lets C outside the program call it. See [Native C and @extern](23-native-c-and-extern.md).
 
-A function with no body must have `@port` or `@signature` above it.
+A function with no body must have `@port` above it. A type that holds functions has no body either, and it's written with `signature` in place of `fn`, as in `signature Controls(game: Game, key: Key): Game`. See [Named signatures](22-named-signatures.md).
 
 ## No calling itself
 

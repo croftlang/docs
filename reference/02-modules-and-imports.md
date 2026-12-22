@@ -97,7 +97,7 @@ struct Position {
 }
 ```
 
-`Position` can be used by every module, while `LAST_COLUMN` and `LAST_ROW` in `grid.croft` above stay inside `snake`. `@export` is a decorator, a line starting with `@` that says something about the declaration below it. A declaration can have several decorators, one to a line, in any order. Croft has seven, and the chapters that use them describe each one:
+`Position` can be used by every module, while `LAST_COLUMN` and `LAST_ROW` in `grid.croft` above stay inside `snake`. `@export` is a decorator, a line starting with `@` that says something about the declaration below it. A declaration can have several decorators, one to a line, in any order. Croft has six, and the chapters that use them describe each one:
 
 | Decorator | What it says |
 | --- | --- |
@@ -106,10 +106,11 @@ struct Position {
 | `@port` | the function has no body, and an adapter fills it ([Ports and adapters](16-ports-and-adapters.md)) |
 | `@adapter(port)` | the function fills that port ([Ports and adapters](16-ports-and-adapters.md)) |
 | `@task` | the function can run as a task of its own ([Tasks and channels](20-tasks-and-channels.md)) |
-| `@signature` | the function is a type that holds functions ([Named signatures](22-named-signatures.md)) |
 | `@extern` | C outside the program may call it ([Native C and @extern](23-native-c-and-extern.md)) |
 
 Any other name after `@` is an error that lists these.
+
+A keyword makes a kind of declaration, and a decorator adds to one without changing what kind it is. So `@io` on a function still leaves it a function, while a type that holds functions is a declaration of its own, written with the `signature` keyword ([Named signatures](22-named-signatures.md)). It takes `@export` and `@io` above it like a function does.
 
 ## Importing
 
