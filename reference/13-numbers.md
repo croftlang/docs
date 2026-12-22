@@ -34,6 +34,24 @@ fn arrow(direction: Direction): String {
 
 A `let mut` that's assigned to takes no `Range` from its value, so it can be given any whole number. To keep it to a `Range`, write one, as in `let mut points: Int & Range(0, 999) = game.score`, and each assignment is checked against it.
 
+A parameter without a `Range` holds only what its calls pass it. So when every call passes a number the compiler knows the values of, it knows the parameter's too, and works with it as it would with a `Range`:
+
+```croft
+import { min } from std.numbers
+
+// Every call passes a `from` from 0 to 752 and a `step` from 1 to 4, so
+// `from + step` isn't checked, and it's added up in 16 bits.
+fn towards(from: Int, to: Int, step: Int): Int {
+  min(from + step, to)
+}
+
+fn walked(x: Int & Range(0, 752), passed: Int & Range(1, 4)): Int {
+  towards(x, 752, passed)
+}
+```
+
+`@export` doesn't change this, since a call from another module is in sight too. An `@extern` function can be called from C outside the program, so its parameters only get the `Range`s written on them. So do the parameters of a function used as a value, a `@task` function and a function taking a `Next`, since some of their calls can't be seen.
+
 When every value fits in 16 bits, the arithmetic is done in 16 bits, which is what 8-bit machines do fastest. The answer is always the one 32 bits would give.
 
 ## Dividing
