@@ -66,11 +66,12 @@ A `Result`'s error type takes none, since each error is checked by its own field
 
 ## Declaring a constraint
 
-A named constraint is a pure check that gives back `Bool`, declared with `constraint` and a body in braces. Its first parameter is the value being checked:
+Besides `Range` and `Length`, a constraint is a function with `@constraint` above it. Its first parameter is the value being checked, and it gives back a `Bool` that's `true` when the value keeps the rule:
 
 ```croft
 // The cell is on the grid this game is played on.
-constraint OnGrid(position: Position) {
+@constraint
+fn OnGrid(position: Position): Bool {
   position.column < COLUMNS && position.row < ROWS
 }
 ```
@@ -80,11 +81,13 @@ It's used by its name after `&`, with the first argument left out, since that's 
 Any parameters after the first are settings, given where it's used:
 
 ```croft
-constraint Even(number: Int) {
+@constraint
+fn Even(number: Int): Bool {
   number % 2 == 0
 }
 
-constraint Inside(position: Position, columns: Int, rows: Int) {
+@constraint
+fn Inside(position: Position, columns: Int, rows: Int): Bool {
   Range(position.column, 0, columns - 1) && Range(position.row, 0, rows - 1)
 }
 
@@ -94,6 +97,41 @@ fn corner(position: Position & Inside(4, 4)): Position {
 ```
 
 `Inside` calls `Range` as a function, with the value it checks as the first argument. Any constraint can be called that way from another.
+
+A constraint function is an ordinary pure function too, so any body can call it with all its arguments, the value first:
+
+```croft
+@constraint
+fn AtLeast(value: Int, low: Int): Bool {
+  value >= low
+}
+
+fn passed(score: Int): String {
+  if AtLeast(score, 10) {
+    "passed"
+  }
+
+  "try again"
+}
+```
+
+Its name is written in PascalCase, since it's used in types beside `Range` and `Length`. Every other function's name is in snake_case, and the compiler says which a name should be:
+
+```
+error: constraint function `at_least` should be written in PascalCase, since it's used in types beside `Range` and `Length`
+```
+
+Its body is pure. The compiler runs a constraint to check the values it already knows, so it can't be `@io`, and it can't call a port or a function that's `@io`, read or change a module's `let mut`, or use a channel:
+
+```
+error: `@io` can't go on constraint function `Loud`: the compiler runs a constraint to check the values it already knows, so its body must be pure
+```
+
+For the same reason it can't be a `@port`, an `@adapter`, a `@task` or `@extern`. `@export` shares it with other modules, as it does any function, and another module imports it by name: `import { AtLeast } from std.numbers`. It gives back a `Bool` and nothing else:
+
+```
+error: constraint function `Even` gives back `Int`, but a constraint gives back a `Bool`, which is true when the value keeps the rule: write `@constraint fn Even(number: Int): Bool { ... }`
+```
 
 A constraint's arguments are given by place or all by name, as a function's are, and their names leave out the value it checks: `Range(low: 0, high: 99)`.
 

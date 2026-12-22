@@ -138,12 +138,13 @@ fn pressed(): Key
 - `@port` says it has no body, and an adapter fills it on each target. `@adapter(snake.pressed)` marks a function that fills `pressed`. See [Ports and adapters](16-ports-and-adapters.md).
 - `@task` lets it run beside the function that started it. See [Tasks and channels](20-tasks-and-channels.md).
 - `@extern` lets C outside the program call it. See [Native C and @extern](23-native-c-and-extern.md).
+- `@constraint` makes it a constraint, which a type uses after `&` and the checker calls on each value. See [Constraints](07-constraints.md#declaring-a-constraint).
 
 A function with no body must have `@port` above it. A type that holds functions has no body either, and it's written with `signature` in place of `fn`, as in `signature Controls(game: Game, key: Key): Game`. See [Named signatures](22-named-signatures.md).
 
 ## No calling itself
 
-A function can't call itself, directly or through other functions or constraints. Each call needs room on the stack until it ends, and a call that can come back round to where it started needs room no one can work out. Without one, every program's stack has a known size, which is how [`croft size`](19-project-file.md) can tell you whether a program fits the machine.
+A function can't call itself, directly or through other functions or constraint functions. Each call needs room on the stack until it ends, and a call that can come back round to where it started needs room no one can work out. Without one, every program's stack has a known size, which is how [`croft size`](19-project-file.md) can tell you whether a program fits the machine.
 
 So this doesn't compile:
 

@@ -167,7 +167,8 @@ A path that comes from a request needs checking before it reaches `send_file`, o
 import { contains, ends_with, starts_with } from std.text
 
 // A request's path that stays inside the folder.
-constraint SafePath(path: String) {
+@constraint
+fn SafePath(path: String): Bool {
   path.starts_with("/") && !path.contains("..") && !path.contains("\\")
 }
 

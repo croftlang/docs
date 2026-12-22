@@ -194,7 +194,8 @@ Keep the structs in one list instead, and hold their places in it.
 An invariant is a [constraint](07-constraints.md) on a struct as a whole, which can relate its fields. Every struct made, or copied, must keep it.
 
 ```croft
-constraint TopLeftFirst(area: Area) {
+@constraint
+fn TopLeftFirst(area: Area): Bool {
   area.from.column <= area.to.column && area.from.row <= area.to.row
 }
 
