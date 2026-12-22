@@ -208,6 +208,8 @@ optimise = "size"
 
 With GCC and Clang, `"speed"` builds with `-O3` and `"size"` with `-Os`, where a target without `optimise` gets `-O2`. z88dk has options of its own: `"speed"` builds with `-SO3`, its most thorough tidying of the finished code, and `"size"` adds `--opt-code-size` to that. A target without `optimise` gets neither, and z88dk uses whatever its `cc` says.
 
+`"speed"` also changes how Croft builds text. On a target with `"speed"`, a string like `"Frame {n}"` gets its words and small numbers written straight onto its end, which on the Z80 takes about a third of the time. It needs a bigger number-writing function in the runtime, so most programs grow by about 100 bytes, while those that build a lot of text get smaller. Without `"speed"`, text is built the smaller way.
+
 Here's what each one did to a few programs:
 
 - An n-body simulation on a Mac took 0.56 seconds with `"speed"`, where it took 1.06 seconds without `optimise`. With `"size"` its code was a quarter smaller and it took 1.16 seconds.

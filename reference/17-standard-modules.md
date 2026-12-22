@@ -187,7 +187,7 @@ fn worked_out() {
 
 A `clamp` whose low is above its high, a `pow` with an exponent below zero or an answer past 32 bits, and the `sqrt` of a number below zero are mistakes. `checked_add`, `checked_subtract` and `checked_multiply` give `None` where `+`, `-` and `*` would stop the program. [Numbers](13-numbers.md) says what happens to the mistakes.
 
-`std.numbers` also has the constraints `AtLeast(low)` and `AtMost(high)`, which keep a number at or above `low` and at or below `high`:
+`std.numbers` also has the constraint functions `AtLeast(low)` and `AtMost(high)`, which keep a number at or above `low` and at or below `high`:
 
 ```croft
 import { AtMost } from std.numbers
@@ -447,7 +447,8 @@ A date past either end is an error from `croft check` when the date and the days
 ```croft
 import { is_leap_year } from std.time
 
-constraint LeapYear(year: Int) {
+@constraint
+fn LeapYear(year: Int): Bool {
   is_leap_year(year)
 }
 

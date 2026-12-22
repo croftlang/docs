@@ -6,8 +6,7 @@ Snake could be steered two ways. With absolute controls, Up, Down, Left and Righ
 
 ```croft
 // How a key turns the snake.
-@signature
-fn Controls(game: Game, key: Key): Game
+signature Controls(game: Game, key: Key): Game
 
 // Up, Down, Left and Right point the snake that way, as Snake's own
 // `steer_by` does.
@@ -39,7 +38,7 @@ fn turned(game: Game, key: Key, controls: Controls): Game {
 }
 ```
 
-A named signature is a function with `@signature` above it and no body. It's a type, named in PascalCase like other types, so `turned` takes a `Controls` the way it takes a `Game`. Inside `turned`, the parameter is called like a function. Each caller passes the function it wants by writing its name without brackets, as in `turned(game, key, relative)`.
+A named signature is written as a `fn` line with the `signature` keyword in place of `fn`, and no body. It's a type, named in PascalCase like other types, so `turned` takes a `Controls` the way it takes a `Game`. Inside `turned`, the parameter is called like a function. Each caller passes the function it wants by writing its name without brackets, as in `turned(game, key, relative)`.
 
 ## What fits
 
@@ -48,8 +47,7 @@ A function fits a named signature when its parameters have the same types, with 
 One that doesn't fit stops the program from compiling, and the message says which part is different:
 
 ```croft
-@signature
-fn Scored(points: Int & Range(0, 999)): Int
+signature Scored(points: Int & Range(0, 999)): Int
 
 fn any_points(points: Int): Int {
   points
@@ -81,8 +79,7 @@ error: `new_game` is a function, so it's called, as in `new_game(...)`. To hold 
 A named signature is pure unless it's marked `@io`, as a function is. A pure one holds only pure functions and lambdas, and any code can call through it. Snake's `draw` calls ports, so it doesn't fit a pure one:
 
 ```croft
-@signature
-fn Drawing(game: Game)
+signature Drawing(game: Game)
 
 fn draw_with(drawing: Drawing) {
   drawing(new_game())
@@ -97,12 +94,11 @@ fn shown() {
 error: `draw` doesn't fit `Drawing`: it's `@io`, and `Drawing` isn't, so it holds only pure functions: write `@io` above `Drawing`, or make `draw` pure
 ```
 
-An `@io` one holds pure and `@io` functions alike, and a lambda given as one may call ports, but only `@io` code can call through it:
+`@io` goes on the line above `signature`, as it does above `fn`. An `@io` one holds pure and `@io` functions alike, and a lambda given as one may call ports, but only `@io` code can call through it:
 
 ```croft
 @io
-@signature
-fn Drawing(game: Game)
+signature Drawing(game: Game)
 
 @io
 fn draw_with(drawing: Drawing) {
@@ -223,11 +219,9 @@ Here Snake's `tick` ends a chain of house rules:
 ```croft
 import { min } from std.numbers
 
-@signature
-fn Step(game: Game): Result<Game, Crash>
+signature Step(game: Game): Result<Game, Crash>
 
-@signature
-fn Rule(game: Game, next: Next<Step>): Result<Game, Crash>
+signature Rule(game: Game, next: Next<Step>): Result<Game, Crash>
 
 // The snake stays put until there's food to go for.
 fn wait_for_food(game: Game, next: Next<Step>): Result<Game, Crash> {

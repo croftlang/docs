@@ -339,7 +339,7 @@ points: eaten must satisfy Range(0, 60)
 
 C's calls are out of the compiler's sight, so an `@extern` function's parameters and result keep the sizes written on them rather than ones worked out from Croft's calls. When Croft calls it with arguments it has already checked, those calls go to a second version that doesn't check them again, and takes each number in the narrowest C type that fits.
 
-`@extern` goes on a function with a body and no type parameters, and not on a `@port`, `@adapter`, `@signature` or `@task` function:
+`@extern` goes on a function with a body and no type parameters, and not on a `@port`, `@adapter` or `@task` function or a [named signature](22-named-signatures.md):
 
 ```
 error: `@extern` can't go on a `@port` function: C outside the program can only call a plain function with a body, such as `fn beep(...) { ... }`
