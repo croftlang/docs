@@ -210,7 +210,7 @@ fn main() {
 
 Some values are only known while the program runs, such as a key the player pressed or a number from a [port](16-ports-and-adapters.md). These are checked when they reach the constraint. A broken one stops the program with exit code 1 and a message on standard error naming it, such as `half: steps must satisfy Range(0, 98)`.
 
-That happens on every target, and there's no setting that turns it off. A known value that keeps its constraints costs nothing while the program runs: when every call to a function gives a parameter values the compiler has worked out and found keep its constraints, the function doesn't check them again.
+That happens on every target, and there's no setting that turns it off. A known value that keeps its constraints costs nothing while the program runs: when every call to a function gives a parameter values the compiler has worked out and found keep its constraints, the function doesn't check them again. It's the same for a result: a function that gives back a value the compiler has worked out, such as `WIDTH - 8` for an `Int & Range(0, 255)`, doesn't check it. A copy that gives a field a known value, as in `{ ..spot, x: WIDTH - 8 }`, and a call such as `exit(0)` don't check it either.
 
 On a ZX Spectrum, a Commodore 64 or a Plus/4, the message is printed through the machine's own ROM rather than the C library's standard output, so a program doesn't need that just to say why it stopped. It appears where `print` would print. A Spectrum program that prints nothing through `std.console` or `debug` also leaves out z88dk's own console, which saves about 1.6 KB, and the ROM prints the message in 32 columns. If your [native C](23-native-c-and-extern.md) prints through z88dk's console, see there how to keep it.
 
