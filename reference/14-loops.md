@@ -45,6 +45,48 @@ fn main() {
 
 A loop gives back `Unit`. A `?` inside it leaves the whole function as well as the loop.
 
+## Loops that never end
+
+A `loop` with no `break` of its own never ends, so nothing after it can run. A line after one is an error:
+
+```croft
+import { print } from std.console
+
+fn main() {
+  loop {
+    print("again")
+  }
+
+  print("done")
+}
+```
+
+```
+error: this line is never reached, since the `loop` before it never ends: give the loop a `break`, or take this line out
+```
+
+A `break` inside a loop of its own, or inside a lambda, ends only that one, so it doesn't count. A `loop` inside a guard can still be skipped, so the lines after the guard are fine.
+
+A function that ends in a loop like this never gives anything back, so it can have any return type. This one stops the whole program through `exit` instead:
+
+```croft
+import { exit, print } from std.console
+
+@io
+fn count_to(last: Int): Int {
+  let mut count = 0
+
+  loop {
+    count = count + 1
+    print("{count}")
+
+    if count == last {
+      exit(0)
+    }
+  }
+}
+```
+
 ## Reading until there's nothing left
 
 A port that hands things over one at a time, such as [std.console](17-standard-modules.md#stdconsole)'s `read_line`, gives back an `Option`: `Some` with the next one, or `None` once there's nothing left. To read them all, `match` on each one inside the loop and `break` in the `None` arm:
