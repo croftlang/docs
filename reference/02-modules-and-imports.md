@@ -97,7 +97,7 @@ struct Position {
 }
 ```
 
-`Position` can be used by every module, while `LAST_COLUMN` and `LAST_ROW` in `grid.croft` above stay inside `snake`. `@export` is a decorator, a line starting with `@` that says something about the declaration below it. A declaration can have several decorators, one to a line, in any order. Croft has seven, and the chapters that use them describe each one:
+`Position` can be used by every module, while `LAST_COLUMN` and `LAST_ROW` in `grid.croft` above stay inside `snake`. `@export` is a decorator, a line starting with `@` that says something about the declaration below it. A declaration can have several decorators on the lines above it, and those sharing a line have commas between them, as in `@export, @io`. Croft has seven, and the chapters that use them describe each one:
 
 | Decorator | What it says |
 | --- | --- |

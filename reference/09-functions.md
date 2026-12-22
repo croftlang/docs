@@ -125,11 +125,10 @@ So an `@io` function can call pure ones, but a pure one can't call an `@io` one.
 
 ## Decorators
 
-`@io` is one of the decorators a function can have above it, each on a line of its own, in any order:
+`@io` is one of the decorators a function can have above it. They go on the lines above the `fn`, and several on one line have commas between them, as fields do. `croft fmt` puts them in the order `@export`, `@extern`, `@constraint`, `@port`, `@adapter`, `@task`, `@io`:
 
 ```croft
-@export
-@port
+@export, @port
 fn pressed(): Key
 ```
 

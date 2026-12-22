@@ -130,7 +130,7 @@ error: `@io` can't go on constraint function `Loud`: the compiler runs a constra
 For the same reason it can't be a `@port`, an `@adapter`, a `@task` or `@extern`. `@export` shares it with other modules, as it does any function, and another module imports it by name: `import { AtLeast } from std.numbers`. It gives back a `Bool` and nothing else:
 
 ```
-error: constraint function `Even` gives back `Int`, but a constraint gives back a `Bool`, which is true when the value keeps the rule: write `@constraint fn Even(number: Int): Bool { ... }`
+error: constraint function `Even` gives back `Int`, but a constraint gives back a `Bool`, which is true when the value keeps the rule: write `fn Even(number: Int): Bool { ... }` with `@constraint` on the line above
 ```
 
 A constraint's arguments are given by place or all by name, as a function's are, and their names leave out the value it checks: `Range(low: 0, high: 99)`.
