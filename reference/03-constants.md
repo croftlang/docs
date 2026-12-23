@@ -69,9 +69,6 @@ const GREETING: String & Length(0, 10) = "Welcome to Snake"
 A target can give an exported constant a value of its own in croft.toml, under `[target.<name>.constants]`. The code is unchanged, and every other target keeps its value. This target plays Snake on a grid eight cells across and four down:
 
 ```toml
-[target.small]
-native = ["platform/terminal.c"]
-
 [target.small.adapters]
 snake.clear = "text_screen.clear"
 snake.tile = "text_screen.tile"

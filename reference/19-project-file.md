@@ -9,7 +9,8 @@ Snake's croft.toml has its package, then two targets:
 ```toml
 # Snake: the example game the compiler's tests, the glossary and the docs
 # use. The game is in snake/, and the modules in platform/ fill its ports.
-# Each target's adapters table says which adapter fills each port there.
+# Each target's adapters table says which adapter fills each port there,
+# and a target builds the C its adapters name, platform/terminal.c here.
 
 [package]
 name = "snake"
@@ -18,7 +19,6 @@ version = "0.1.0"
 # Played in a terminal: w, a, s and d turn the snake, q stops, and Enter
 # moves it on a step.
 [target.desktop]
-native = ["platform/terminal.c"]
 
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
@@ -35,7 +35,6 @@ std.random.between = "std.seeded_random.between"
 # Played through from a script with food in fixed places, so every run
 # prints the same frames.
 [target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake.clear = "text_screen.clear"
@@ -49,16 +48,16 @@ std.random.between = "fixed_random.between"
 
 `[package]` gives the program's `name` and `version`. The name is also the name of its [root module](02-modules-and-imports.md), so Snake's other modules import from it with `import { Key } from snake`.
 
-Each `[target.<name>]` table is a machine to build for. Snake's both list the C file that holds their natives, and each has a `[target.<name>.adapters]` table saying which [adapter](16-ports-and-adapters.md) fills each of the game's ports.
+Each `[target.<name>]` table is a machine to build for. Snake's each have a `[target.<name>.adapters]` table saying which [adapter](16-ports-and-adapters.md) fills each of the game's ports. The C a target builds isn't listed here, since each adapter names its own, and a target builds the C of the adapters it takes.
 
-The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name. A native C file's name follows the same rule, with `.` allowed too.
+The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name.
 
 ## What a target can say
 
 - `[target.<name>.adapters]`, the adapter that fills each port, [The adapters table](#the-adapters-table)
-- `native`, the C files holding the adapters' natives, and `libraries`, `include_folders` and `library_folders` for the C libraries they call, [Native C and @extern](23-native-c-and-extern.md)
+- `include_folders` and `library_folders`, where to find the C libraries its adapters link, [Native C and @extern](23-native-c-and-extern.md#c-libraries)
 - `main`, where the program starts, when it isn't the root module's `main`
-- `machine`, for an adapter with C of its own for each machine, [Native C and @extern](23-native-c-and-extern.md)
+- `machine`, the name of the machine it builds for, such as `"spectrum"`
 - `[target.<name>.constants]`, values of its own for exported constants, [Sizes and Length](18-sizes-and-length.md#sizes-a-target-sets)
 - `tasks`, how many [tasks](20-tasks-and-channels.md) can run at once, 16 unless it says
 - `[target.<name>.server]`, a server's timeouts, sizes and processes, [Serving HTTP](21-serving-http.md#settings)
@@ -158,9 +157,6 @@ A third target starts there:
 name = "snake"
 version = "0.1.0"
 
-[target.desktop]
-native = ["platform/terminal.c"]
-
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
 snake.tile = "text_screen.tile"
@@ -169,9 +165,6 @@ snake.show = "text_screen.show"
 snake.over = "text_screen.over"
 snake.pressed = "keyboard_controls.pressed"
 std.random.between = "std.seeded_random.between"
-
-[target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake.clear = "text_screen.clear"
@@ -319,9 +312,6 @@ error: `optimise` is "fast" under `[target.test]`, but it's "speed" for faster c
 name = "snake"
 version = "0.1.0"
 
-[target.desktop]
-native = ["platform/terminal.c"]
-
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
 snake.tile = "text_screen.tile"
@@ -332,7 +322,6 @@ snake.pressed = "keyboard_controls.pressed"
 std.random.between = "std.seeded_random.between"
 
 [target.test]
-native = ["platform/terminal.c"]
 debug = false
 
 [target.test.adapters]
@@ -502,6 +491,14 @@ error: this copies `weights`, which takes 400004 bytes. Target `desktop` doesn't
 
 Here `let count = weights.length()`, before the assignment, keeps all that `main` needs in 4 bytes. On a Spectrum or an ST, where lengths take 2 bytes, every value stays on the stack, and values are copied as before.
 
-## Adapters with C of their own
+## Where the C is named
 
-An `[adapter.<name>]` table gives the C that one adapter module needs, built only on the targets that take an adapter from it, and a table for each machine with the C it needs there. [Native C and @extern](23-native-c-and-extern.md) covers it, and how a package uses it.
+croft.toml doesn't list C files or C libraries. Each adapter names its own in its decorator, as in `@adapter(snake.clear, native: "terminal.c")`, and a target builds the C of the adapters it takes, which [Naming the C](23-native-c-and-extern.md#naming-the-c) covers. A target still says where its C libraries are installed, with `include_folders` and `library_folders`, since that depends on the machine that builds the program.
+
+A target's old `native` and `libraries` settings are errors that show the line to write, built from your own files:
+
+```
+error: `native` and `libraries` don't go under `[target.desktop]` any more: an adapter names its own C, and a target builds the C of the adapters it takes. Put each file on the adapters that call its natives, such as `@adapter(snake.clear, native: ["terminal.c"])` above `fn clear` in `platform/text_screen.croft`, since a path is read from the folder of the adapter's file.
+```
+
+So are the old `[adapter.<name>]` tables, and the tables for each machine inside them, in a program or a package. [Where C used to go](23-native-c-and-extern.md#where-c-used-to-go) shows each message.
