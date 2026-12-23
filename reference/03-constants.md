@@ -71,7 +71,15 @@ A target can give an exported constant a value of its own in croft.toml, under `
 ```toml
 [target.small]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+
+[target.small.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 
 [target.small.constants]
 COLUMNS = 8

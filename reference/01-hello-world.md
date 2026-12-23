@@ -49,7 +49,7 @@ Source files end in `.croft`. On machines whose file names are limited to 8.3, t
 
 The compiler reads either ending in capitals too, as in `SNAKE.CRO`.
 
-Without a croft.toml, the program runs on the `desktop` target. Add one to name the program, add targets or list the modules that fill its ports. The [project file](19-project-file.md) explains how.
+Without a croft.toml, the program runs on the `desktop` target. Add one to name the program, add targets or say which adapters fill its ports. The [project file](19-project-file.md) explains how.
 
 ## Comments
 

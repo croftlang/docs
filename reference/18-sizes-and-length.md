@@ -186,7 +186,15 @@ version = "0.1.0"
 
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 
 [target.desktop.constants]
 COLUMNS = 40
@@ -194,7 +202,15 @@ ROWS = 24
 
 [target.test]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 ```
 
 Then the snake's body has room for 960 cells on the desktop and 60 in the test, and `croft size` shows a `Snake` of 1928 bytes on one and 128 on the other. `croft check` checks the program again with each target's values, and a value that breaks the constant's own constraints is an error:

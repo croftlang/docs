@@ -52,7 +52,7 @@ fn page(request: Request): Response {
 }
 ```
 
-The [project file](19-project-file.md) lists `std.socket_server`, the adapter module that uses the machine's sockets, and says how many connections to serve at once with `tasks`:
+A target built for the machine Croft runs on fills these ports with `std.socket_server`, the adapter module that uses the machine's sockets, so its adapters table needs no line for them. The [project file](19-project-file.md) says how many connections to serve at once with `tasks`:
 
 ```toml
 [package]
@@ -61,7 +61,6 @@ version = "0.1.0"
 
 [target.desktop]
 tasks = 64
-adapters = ["std.socket_server"]
 ```
 
 ```
@@ -220,7 +219,6 @@ version = "0.1.0"
 
 [target.desktop]
 tasks = 64
-adapters = ["std.socket_server"]
 
 [target.desktop.server]
 request_timeout = 30
@@ -253,7 +251,6 @@ version = "0.1.0"
 
 [target.desktop]
 tasks = 64
-adapters = ["std.socket_server"]
 
 [target.desktop.constants]
 "std.http.REQUEST_BODY_LENGTH" = 4096
@@ -272,7 +269,6 @@ version = "0.1.0"
 
 [target.desktop]
 tasks = 64
-adapters = ["std.socket_server"]
 
 [target.desktop.server]
 processes = "cores"
