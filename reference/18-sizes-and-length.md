@@ -184,9 +184,6 @@ A program's own exported constants work the same way, so its sizes can follow th
 name = "snake"
 version = "0.1.0"
 
-[target.desktop]
-native = ["platform/terminal.c"]
-
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
 snake.tile = "text_screen.tile"
@@ -199,9 +196,6 @@ std.random.between = "std.seeded_random.between"
 [target.desktop.constants]
 COLUMNS = 40
 ROWS = 24
-
-[target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake.clear = "text_screen.clear"

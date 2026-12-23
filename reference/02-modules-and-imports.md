@@ -49,27 +49,27 @@ module text_screen
 
 import { Tile } from snake
 
-@adapter(snake.clear)
+@adapter(snake.clear, native: "terminal.c")
 fn clear() {
   native text_clear()
 }
 
-@adapter(snake.tile)
+@adapter(snake.tile, native: "terminal.c")
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
   native text_tile(column, row, tile)
 }
 
-@adapter(snake.score)
+@adapter(snake.score, native: "terminal.c")
 fn score(points: Int & Range(0, 999)) {
   native text_score(points)
 }
 
-@adapter(snake.show)
+@adapter(snake.show, native: "terminal.c")
 fn show() {
   native text_show()
 }
 
-@adapter(snake.over)
+@adapter(snake.over, native: "terminal.c")
 fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
   native text_over(message, points)
 }
@@ -152,13 +152,13 @@ import { pad_left as padded } from std.text
 A name can also be written with its module in front, as in `snake.Tile` or `std.time.Date`. It needs no import, as long as the module exports the name, so `text_screen` could leave out its import and write the type in full:
 
 ```croft
-@adapter(snake.tile)
+@adapter(snake.tile, native: "terminal.c")
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: snake.Tile) {
   native text_tile(column, row, tile)
 }
 ```
 
-`@adapter(snake.tile)` names the port the same way.
+`@adapter(snake.tile, native: "terminal.c")` names the port the same way.
 
 ## No circles
 

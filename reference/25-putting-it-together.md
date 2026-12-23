@@ -28,7 +28,8 @@ The game is in `snake/`, and none of its files has a header line, so they're all
 ```toml
 # Snake: the example game the compiler's tests, the glossary and the docs
 # use. The game is in snake/, and the modules in platform/ fill its ports.
-# Each target's adapters table says which adapter fills each port there.
+# Each target's adapters table says which adapter fills each port there,
+# and a target builds the C its adapters name, platform/terminal.c here.
 
 [package]
 name = "snake"
@@ -37,7 +38,6 @@ version = "0.1.0"
 # Played in a terminal: w, a, s and d turn the snake, q stops, and Enter
 # moves it on a step.
 [target.desktop]
-native = ["platform/terminal.c"]
 
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
@@ -54,7 +54,6 @@ std.random.between = "std.seeded_random.between"
 # Played through from a script with food in fixed places, so every run
 # prints the same frames.
 [target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake.clear = "text_screen.clear"
@@ -434,27 +433,27 @@ module text_screen
 
 import { Tile } from snake
 
-@adapter(snake.clear)
+@adapter(snake.clear, native: "terminal.c")
 fn clear() {
   native text_clear()
 }
 
-@adapter(snake.tile)
+@adapter(snake.tile, native: "terminal.c")
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
   native text_tile(column, row, tile)
 }
 
-@adapter(snake.score)
+@adapter(snake.score, native: "terminal.c")
 fn score(points: Int & Range(0, 999)) {
   native text_score(points)
 }
 
-@adapter(snake.show)
+@adapter(snake.show, native: "terminal.c")
 fn show() {
   native text_show()
 }
 
-@adapter(snake.over)
+@adapter(snake.over, native: "terminal.c")
 fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
   native text_over(message, points)
 }
@@ -469,7 +468,7 @@ module keyboard_controls
 
 import { Key } from snake
 
-@adapter(snake.pressed)
+@adapter(snake.pressed, native: "terminal.c")
 fn pressed(): Key {
   native keyboard_key()
 }

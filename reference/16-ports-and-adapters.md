@@ -84,33 +84,33 @@ module text_screen
 
 import { Tile } from snake
 
-@adapter(snake.clear)
+@adapter(snake.clear, native: "terminal.c")
 fn clear() {
   native text_clear()
 }
 
-@adapter(snake.tile)
+@adapter(snake.tile, native: "terminal.c")
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
   native text_tile(column, row, tile)
 }
 
-@adapter(snake.score)
+@adapter(snake.score, native: "terminal.c")
 fn score(points: Int & Range(0, 999)) {
   native text_score(points)
 }
 
-@adapter(snake.show)
+@adapter(snake.show, native: "terminal.c")
 fn show() {
   native text_show()
 }
 
-@adapter(snake.over)
+@adapter(snake.over, native: "terminal.c")
 fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
   native text_over(message, points)
 }
 ```
 
-`native` calls a C function, and only an adapter can use it, so every call to C goes through a port. [Native C and @extern](23-native-c-and-extern.md) covers how the C side looks.
+`native` calls a C function, and only an adapter can use it, so every call to C goes through a port. `native: "terminal.c"` after the port names the C file that holds the function, and a target builds that file when it takes the adapter. [Native C and @extern](23-native-c-and-extern.md) covers how the C side looks.
 
 An adapter's parameters and result have the port's types, and `croft check` names the one that doesn't:
 
@@ -138,7 +138,6 @@ version = "0.1.0"
 # Played in a terminal: w, a, s and d turn the snake, q stops, and Enter
 # moves it on a step.
 [target.desktop]
-native = ["platform/terminal.c"]
 
 [target.desktop.adapters]
 snake.clear = "text_screen.clear"
@@ -152,7 +151,6 @@ std.random.between = "std.seeded_random.between"
 # Played through from a script with food in fixed places, so every run
 # prints the same frames.
 [target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake.clear = "text_screen.clear"
@@ -314,16 +312,10 @@ Since the game only reaches the world through its ports, moving it to another ma
 name = "snake"
 version = "0.1.0"
 
-[target.desktop]
-native = ["platform/terminal.c"]
-
 [target.desktop.adapters]
 snake."*" = "text_screen.*"
 snake.pressed = "keyboard_controls.pressed"
 std.random.between = "std.seeded_random.between"
-
-[target.test]
-native = ["platform/terminal.c"]
 
 [target.test.adapters]
 snake."*" = "text_screen.*"
@@ -333,14 +325,13 @@ std.random.between = "fixed_random.between"
 [target.spectrum]
 machine = "spectrum"
 cc = "zcc +zx -compiler=sdcc"
-native = ["platform/spectrum.c"]
 
 [target.spectrum.adapters]
 snake."*" = "spectrum_screen.*"
 snake.pressed = "spectrum_keys.pressed"
 ```
 
-The Spectrum has no random numbers of its own to give, so `std.random` takes `std.seeded_random` there by default, and the target needs no line for it.
+The Spectrum's adapters name their own C, as in `@adapter(snake.clear, native: "spectrum.c")`, so the Spectrum target builds `spectrum.c` and the other two never see it. The Spectrum has no random numbers of its own to give, so `std.random` takes `std.seeded_random` there by default, and the target needs no line for it.
 
 
 `croft check` checks the program for every target at once, so a port that one of them leaves unfilled shows up straight away, whichever target you happen to be running.

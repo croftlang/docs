@@ -263,25 +263,15 @@ module sound
 fn beep(pitch: Int & Range(0, 99))
 ```
 
+The adapter names its C in its decorator, and the path is read from the folder of `native_beeper.croft` in the package. So the package's croft.toml needs no line for its C:
+
 ```croft
 module native_beeper
 
-@adapter(sound.beep)
+@adapter(sound.beep, native: "c/beeper.c", libraries: "SDL2")
 fn beep(pitch: Int & Range(0, 99)) {
   native beeper_beep(pitch)
 }
-```
-
-Its C goes in an [`[adapter]` table](23-native-c-and-extern.md#c-for-one-adapter) in the package's croft.toml, so it's only built where a target takes an adapter from that module:
-
-```toml
-[package]
-name = "beeper"
-version = "0.1.0"
-
-[adapter.native_beeper]
-native = ["c/beeper.c"]
-libraries = ["SDL2"]
 ```
 
 A program that uses `beeper` fills the port with a line under its target's adapters table:
@@ -291,9 +281,25 @@ A program that uses `beeper` fills the port with a line under its target's adapt
 beeper.sound.beep = "beeper.native_beeper.beep"
 ```
 
-A target only compiles that C, and links SDL2, when it takes an adapter from `beeper.native_beeper`. The same program can use the package on the desktop and fill `beeper.sound.beep` from a different adapter module on the ZX Spectrum, which never sees SDL2. A package that works on several machines can keep one adapter module, and give it C for each machine in a table of its own, as [C for each machine](23-native-c-and-extern.md#c-for-each-machine) shows.
+A target only compiles that C, and links SDL2, when it takes `beeper.native_beeper.beep`. The same program can use the package on the desktop and fill `beeper.sound.beep` from a different adapter on the ZX Spectrum, which never sees SDL2. A package that works on several machines gives each machine's C an adapter of its own, as [C for one machine](23-native-c-and-extern.md#c-for-one-machine) shows.
 
-Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/beeper.c` becomes `beeper_beeper.c`. They get those names in a program that uses the package and in the package's own targets alike.
+Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/beeper.c` becomes `beeper_beeper.c`, and two packages can each have a `rates.c`. A file whose name starts with the package's name and `_` already keeps its name. When the package is built with its own targets it's the program, so there its files keep their own names.
+
+Headers are copied the same way, so name the package's own headers with its name in front, such as `c/beeper_tones.h`. Then one `#include` finds the header in a program that uses the package and in the package's own build:
+
+```c
+#include <SDL.h>
+#include "program.h"
+#include "beeper_tones.h"
+```
+
+A header called `tones.h` would be copied as `beeper_tones.h` into a program that uses the package, so `#include "tones.h"` would only build in the package's own targets.
+
+A package can't give its C in an `[adapter.<module>]` table in its croft.toml any more. A program that uses one written that way gets an error from `croft check`:
+
+```
+error: package `beeper` names its C in `[adapter.native_beeper]` in its croft.toml, which Croft doesn't read any more: an adapter names its own C now, as in `@adapter(<module>.<port>, native: ["<file>.c"])` in the package's source, with paths read from the folder of the adapter's file. C for one machine goes on an adapter of its own, which the adapters table of that machine's target takes. Use a version of `beeper` written that way
+```
 
 `croft add` says when a package, or any package it uses, has native C, which C libraries it links, and the lines that take its adapters:
 

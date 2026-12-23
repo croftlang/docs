@@ -1,6 +1,6 @@
 # Native C and @extern
 
-Croft code reaches the outside world through [ports](16-ports-and-adapters.md), and an adapter can fill a port with C written by hand. This chapter covers both directions: Croft calling C with `native`, and C calling Croft through `@extern`. It also covers the C side of croft.toml: the C files a target builds, the C libraries they call, and C that belongs to one adapter or to one machine.
+Croft code reaches the outside world through [ports](16-ports-and-adapters.md), and an adapter can fill a port with C written by hand. This chapter covers both directions: Croft calling C with `native`, and C calling Croft through `@extern`. It also covers the C an adapter names in its decorator: the files a target builds, the C libraries they call, and C for one machine.
 
 ## Calling C
 
@@ -12,33 +12,33 @@ module text_screen
 
 import { Tile } from snake
 
-@adapter(snake.clear)
+@adapter(snake.clear, native: "terminal.c")
 fn clear() {
   native text_clear()
 }
 
-@adapter(snake.tile)
+@adapter(snake.tile, native: "terminal.c")
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
   native text_tile(column, row, tile)
 }
 
-@adapter(snake.score)
+@adapter(snake.score, native: "terminal.c")
 fn score(points: Int & Range(0, 999)) {
   native text_score(points)
 }
 
-@adapter(snake.show)
+@adapter(snake.show, native: "terminal.c")
 fn show() {
   native text_show()
 }
 
-@adapter(snake.over)
+@adapter(snake.over, native: "terminal.c")
 fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
   native text_over(message, points)
 }
 ```
 
-Anywhere else, `native` is an error:
+Each adapter names the C file that holds its native, `terminal.c` here, which [Naming the C](#naming-the-c) covers. Anywhere else, `native` is an error:
 
 ```
 error: only an adapter can call native code such as `text_show`
@@ -137,34 +137,80 @@ void text_over(croft_string_view message, text_over_points points, croft_unit *o
 A native giving back `Bytes`, alone or in a `Result`, is given a `croft_bytes_writer *` before that last pointer. The writer says where the values go, where their length goes, and how many there's room for, which is as many as the result keeps. The last pointer is then for the `Result` without the bytes. `std.stdio_files` reads a file this way:
 
 ```c
-void croft_files_read(croft_string_view, croft_files_read_most, croft_bytes_writer *, croft_result_unit_error *);
+void croft_files_read(croft_string_view, croft_files_read_most, crof## Naming the C
+
+An adapter that calls a native names the C file holding it with `native:`, after the port. Snake's `clear` calls `text_clear`, which is in `terminal.c`:
+
+```croft
+@adapter(snake.clear, native: "terminal.c")
+fn clear() {
+  native text_clear()
+}
 ```
 
-Read `program.h` after `croft compile` for the exact prototypes, and include it in the native's C file, so the C compiler reports a type that doesn't match.
+Every adapter of `text_screen` names `terminal.c` the same way, and so does `keyboard_controls`, since `keyboard_key` is in there too. A target that takes several of them builds the file once.
 
-## Native C files
+### Paths
 
-`native` lists a target's own C files, and `croft compile` copies them beside the generated C:
+A path is read from the folder of the `.croft` file the adapter is in. Snake's adapters are in `platform/text_screen.croft`, so `"terminal.c"` is `platform/terminal.c`, and C kept in a `c` folder beside `platform` would be named like this:
 
-```toml
-[package]
-name = "snake"
-version = "0.1.0"
-
-[target.desktop]
-native = ["platform/terminal.c"]
-
-[target.desktop.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
-snake.pressed = "keyboard_controls.pressed"
-std.random.between = "std.seeded_random.between"
+```croft
+@adapter(snake.clear, native: "../c/terminal.c")
+fn clear() {
+  native text_clear()
+}
 ```
 
-A native file can't share a name with a file Croft writes there, such as `program.c`, `program.h`, `croft.h` or `croft_runtime.c`, whatever its case. `croft check` reports one that would replace one of Croft's own, on its line in croft.toml. Two native files in one target can't share a file name either, even in different folders, since they'd overwrite each other.
+The path has to stay inside the project, so the C goes wherever the project does. `croft check` reports one that leaves it, at its string:
+
+```
+error: native file `../../outside.c` isn't inside the project: an adapter's C files must be, so they go wherever the project does. The path is read from the folder of `platform/text_screen.croft`, the file the adapter is in
+```
+
+A file that isn't there is an error from `croft check` too, so a misspelt name shows up before anything's built:
+
+```
+error: native file `platform/termnal.c` doesn't exist: `termnal.c` is read from the folder of `platform/text_screen.croft`, the file the adapter is in
+```
+
+A file's name is made of ASCII letters, digits, `_`, `-` and `.`, and doesn't start with `-` or `.`. It can't share a name with a file Croft writes beside it, such as `program.c`, `program.h`, `croft.h` or `croft_runtime.c`, whatever its case:
+
+```
+error: native file `program.c` would replace Croft's own `program.c` in each target's folder: rename it
+```
+
+Two C files that one target builds can't share a name either, even in different folders, since they'd overwrite each other. `croft compile` says which two they are.
+
+### Helper C
+
+C that an adapter's C calls goes in the same list, so the target builds it as well. When Snake's `text_show` prints each row with `show_row` from `rows.c`, `show` names both files:
+
+```croft
+@adapter(snake.show, native: ["terminal.c", "rows.c"])
+fn show() {
+  native text_show()
+}
+```
+
+`native:` takes one path in quotes or a list of them. A helper left out of the list isn't built, and the linker then stops at the call it can't find.
+
+### Headers
+
+Only `.c` files go in `native:`. Croft copies every `.h` in the folder of each C file a target builds beside the generated C, so `terminal.c` can include `rows.h` with no line of its own:
+
+```c
+#include <stdio.h>
+#include "program.h"
+#include "rows.h"
+```
+
+A header in the list is an error that says so:
+
+```
+error: native file `terminal.h` is a header: `native:` names only `.c` files, and Croft copies every `.h` in the folder of a C file it builds
+```
+
+### Building the C
 
 `croft run` builds everything with the target's `cc`, or else the compiler named by `CC`, or else `cc`, as optimised strict C89:
 
@@ -178,7 +224,19 @@ On a ZX Spectrum, a program that prints nothing through `std.console` or `debug`
 
 ## C libraries
 
-Native C can call a C library, such as libpq for Postgres. List it in the target's `libraries`, by the name the linker uses for it, so `pq` for libpq:
+Native C can call a C library, such as libpq for Postgres. The adapter names it with `libraries:`, by the name the linker uses for it, so `pq` for libpq:
+
+```croft
+// Saves each score in Postgres, through libpq.
+module postgres_scores
+
+@adapter(storage.save, native: "postgres.c", libraries: "pq")
+fn save(points: Int & Range(0, 999)) {
+  native postgres_save(points)
+}
+```
+
+`libraries:` takes one name in quotes or a list of them, such as `libraries: ["sdl3", "m"]`, and `native:` and `libraries:` can come in either order after the port. Where the library is installed depends on the machine that builds the program, so the target says that, with `include_folders` and `library_folders`:
 
 ```toml
 [package]
@@ -186,10 +244,11 @@ name = "scores"
 version = "0.1.0"
 
 [target.desktop]
-native = ["postgres.c"]
-libraries = ["pq"]
 include_folders = ["/opt/homebrew/opt/libpq/include"]
 library_folders = ["/opt/homebrew/opt/libpq/lib"]
+
+[target.desktop.adapters]
+storage.save = "postgres_scores.save"
 ```
 
 The library has to be installed already, from Homebrew, apt or similar. Croft doesn't download or build it. Croft finds each library in one of three ways:
@@ -202,100 +261,96 @@ Libraries are linked after the program's own files, which is the order the linke
 
 pkg-config only knows about this machine's libraries, so Croft doesn't ask it when a target builds with a cross-compiler such as `m68k-atari-mint-gcc` or z88dk's `zcc`. Give those targets their folders. If the build fails after a library was linked by name alone, the error says which one Croft didn't find and suggests setting the folders. The standard adapters find their libraries the same way: `std.curl_http` links `curl`.
 
-## C for one adapter
+## What a target builds
 
-A target's `native` and `libraries` are built into every program for that target. When C belongs to one adapter module, give it an `[adapter.<module>]` table instead, and a target builds and links it only when it takes an adapter from that module. Snake's `terminal.c` belongs to its terminal screen:
+A target builds the C files of the adapters it takes, the ones on its `[target.<name>.adapters]` lines and the standard adapters it has by default, and links their libraries. It builds each file once, however many of those adapters name it, and links each library once. An adapter the target doesn't take builds nothing, even when another target takes it.
 
-```toml
-[package]
-name = "snake"
-version = "0.1.0"
+So Snake's desktop target builds `terminal.c` once for `text_screen` and `keyboard_controls`. Its test target builds `terminal.c` for `text_screen` alone, since `scripted_controls` is all Croft. The C files keep their own names beside the generated C, and a [package's](24-packages.md#packages-with-ports-and-native-c) are copied with the package's name in front.
 
-# The terminal's C, built only on targets that take adapters from
-# `text_screen`.
-[adapter.text_screen]
-native = ["platform/terminal.c"]
+## C for one machine
 
-[target.desktop.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
-snake.pressed = "keyboard_controls.pressed"
-std.random.between = "std.seeded_random.between"
+C that only one machine needs goes on an adapter of its own, which that machine's target takes. A ZX Spectrum draws Snake with a `spectrum_screen` module whose adapters name `spectrum.c`:
 
-[target.test.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
-snake.pressed = "scripted_controls.pressed"
-std.random.between = "fixed_random.between"
+```croft
+// Draws each frame on the Spectrum's screen, a character for each cell.
+module spectrum_screen
+
+import { Tile } from snake
+
+@adapter(snake.clear, native: "spectrum.c")
+fn clear() {
+  native zx_clear()
+}
+
+@adapter(snake.tile, native: "spectrum.c")
+fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
+  native zx_tile(column, row, tile)
+}
+
+@adapter(snake.score, native: "spectrum.c")
+fn score(points: Int & Range(0, 999)) {
+  native zx_score(points)
+}
+
+@adapter(snake.show, native: "spectrum.c")
+fn show() {
+  native zx_show()
+}
+
+@adapter(snake.over, native: "spectrum.c")
+fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
+  native zx_over(message, points)
+}
 ```
 
-`terminal.c` also holds `keyboard_controls`'s native, which works here because every target that reads the keyboard draws on the terminal too. The C files must be inside the project folder, and `croft check` reports a table that names no adapter module of the program.
-
-Croft copies the files in an `[adapter]` table beside the generated C with the package's name in front, so Snake's `terminal.c` becomes `snake_terminal.c`. Two packages can then each have a `storage.c`. A [package's](24-packages.md) `[adapter]` tables travel with it, and its files get the same names whether a program that uses it is built or the package is built with its own targets. So when one of those C files includes another, it uses that name: `#include "snake_terminal.h"`. The files in a target's own `native` list keep their names.
-
-The program's own targets still say where libraries are, with `include_folders` and `library_folders`, since where a library is installed depends on the machine that builds the program.
-
-Native function names are shared by the whole program, so a package and the program, or two packages, can't call native functions of the same name. `croft check` reports the second one. Package authors should put the package's name in front of theirs, as in `air_draw_sprite`.
-
-## C for each machine
-
-An adapter's C is often mostly the same on every machine, with a part that isn't, such as the code that draws on the screen. Rather than writing an adapter for each machine, give the adapter's table a table for each machine, and say in each target which machine it's for with `machine`:
+The Spectrum's target takes those adapters, and a `spectrum_keys` module that reads its keyboard from the same file. It builds `spectrum.c` alone, and Snake's other two targets never build it:
 
 ```toml
-[package]
-name = "snake"
-version = "0.1.0"
-
-[adapter.text_screen.terminal]
-native = ["platform/terminal.c"]
-
-[adapter.text_screen.spectrum]
-native = ["platform/spectrum.c"]
-
-[target.desktop]
-machine = "terminal"
-
-[target.desktop.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
-snake.pressed = "keyboard_controls.pressed"
-std.random.between = "std.seeded_random.between"
-
-[target.spectrum_48k]
+[target.spectrum]
 machine = "spectrum"
 cc = "zcc +zx -compiler=sdcc"
 
-[target.spectrum_48k.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
-snake.pressed = "keyboard_controls.pressed"
+[target.spectrum.adapters]
+snake."*" = "spectrum_screen.*"
+snake.pressed = "spectrum_keys.pressed"
 ```
 
-The Spectrum target needs no line for `std.random`, since `std.seeded_random` is the default there. A machine's table takes `native` and `libraries`, like the adapter's own table. A target that takes an adapter from the module builds the C in the adapter's own table on every machine, and adds the C for its machine. A machine's name is made of ASCII letters, digits, `_` and `-`, like a target's.
+C that two machines share goes in both adapters' lists, such as `native: ["board.c", "spectrum.c"]` on the Spectrum's and `native: ["board.c", "terminal.c"]` on the terminal's. Each target builds `board.c` with its own machine's file.
 
-When a target takes an adapter from a module that has machine tables, it has to say which machine it's for, and the adapter needs a table for that machine. Otherwise `croft check` reports it:
+## C in a package
+
+A [package's](24-packages.md#packages-with-ports-and-native-c) adapters name their C the same way, with paths read from the package's own `.croft` files, and a program builds that C on the targets that take those adapters.
+
+Native function names are shared by the whole program, so a package and the program, or two packages, can't call native functions of the same name. `croft check` reports the second one. Package authors should put the package's name in front of theirs, as in `air_draw_sprite`.
+
+## Where C used to go
+
+Before 0.19, a target listed its C under `native` and `libraries`, and croft.toml gave an adapter module's C in an `[adapter.<module>]` table, with a table for each machine. Each of those is now an error from `croft check` that shows the `@adapter(...)` line to write, built from your own files:
 
 ```
-error: `text_screen` has C for the machines `spectrum` and `terminal`, but target `test` doesn't say which machine it's for: add one under `[target.test]`, such as `machine = "spectrum"`
+error: `native` and `libraries` don't go under `[target.desktop]` any more: an adapter names its own C, and a target builds the C of the adapters it takes. Put each file on the adapters that call its natives, such as `@adapter(snake.clear, native: ["terminal.c"])` above `fn clear` in `platform/text_screen.croft`, since a path is read from the folder of the adapter's file.
+```
+
+An `[adapter.<module>]` table gets the same kind of line:
+
+```
+error: croft.toml doesn't take `[adapter.text_screen]` any more: an adapter names its own C, as in `@adapter(snake.clear, native: ["terminal.c"])` above `fn clear` in `platform/text_screen.croft`, since a path is read from the folder of the adapter's file. A target builds that C when it takes the adapter, and Croft copies every `.h` beside it.
+```
+
+A table for one machine says to give that machine an adapter of its own:
+
+```
+error: croft.toml doesn't take `[adapter.text_screen.spectrum]` any more: C for one machine goes on an adapter of its own, such as one in a module `text_screen_spectrum` that names `native: ["spectrum.c"]`, and the adapters table of the machine's target takes that adapter.
+```
+
+`test` doesn't say which machine it's for: add one under `[target.test]`, such as `machine = "spectrum"`
 ```
 
 An adapter with no machine tables builds the same C on every target, whatever its `machine` says.
 
 ## Leaving out natives the program doesn't call
 
-Croft leaves out the C for an adapter that nothing in the program can call, but it builds native C files whole. So a package's native C is in every program that uses the package, even the natives that program never calls. On an 8-bit machine that can cost more than the program has room for.
+A target builds each C file its adapters name whole, so every native in the file is in the program, even the ones the program never calls. A package's C file is in every program whose target takes one of its adapters. On an 8-bit machine that can cost more than the program has room for.
 
 To help with that, `program.h` defines `CROFT_USES_` followed by the native's name for each native the program calls. Snake's desktop target calls them all:
 
