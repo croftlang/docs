@@ -34,7 +34,7 @@ fn due(): std.time.Date {
 }
 ```
 
-Some standard modules have ports, such as `std.files` and `std.random`. Their ports are imported like any other function, and each target lists the adapter module that fills them in [croft.toml](19-project-file.md), as [Ports and adapters](16-ports-and-adapters.md) explains. These are the standard adapter modules:
+Some standard modules have ports, such as `std.files` and `std.random`. Their ports are imported like any other function, and a standard adapter module fills them on every target without a line in [croft.toml](19-project-file.md), as [Ports and adapters](16-ports-and-adapters.md#standard-ports) explains. These are the standard adapter modules:
 
 - `std.stdio_files`, for `std.files`, on any machine with C's stdio
 - `std.curl_http`, for `std.http`'s requests, wherever libcurl is, which also brings HTTPS
@@ -43,13 +43,17 @@ Some standard modules have ports, such as `std.files` and `std.random`. Their po
 - `std.system_random`, for `std.random`, wherever the operating system has random numbers to give
 - `std.system_clock`, for `std.time`, wherever C's `time` and `localtime` are
 
+Which ones a target takes depends on the machine its `cc` builds for. On the machine Croft runs on, which is what a target with no `cc` builds for, it takes `std.stdio_files`, `std.system_clock`, `std.system_random`, `std.curl_http` and `std.socket_server`. On WASI it takes `std.stdio_files`, `std.system_clock` and `std.system_random`, and on any other machine `std.stdio_files`, `std.system_clock` and `std.seeded_random`.
+
+No standard adapter fills `std.http`'s ports on those other machines, so a target there that calls one names an adapter of the program's own. A line in a target's adapters table takes another adapter in place of a default:
+
 ```toml
 [package]
 name = "notes"
 version = "0.1.0"
 
-[target.desktop]
-adapters = ["std.stdio_files", "std.curl_http", "std.seeded_random", "std.system_clock"]
+[target.desktop.adapters]
+std.random.between = "std.seeded_random.between"
 ```
 
 `std.console` needs no adapter: every target fills its ports itself.
@@ -357,7 +361,7 @@ fn upload(manifest: Bytes): Result<Int, HttpError> {
 }
 ```
 
-A program that lists `std.curl_http` is linked with `-lcurl`. It speaks only http and https, redirects included, and follows at most 10 redirects (301, 302, 303, 307 and 308), giving the last answer's status, headers, cookies and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect. A 303 turns any request into a `get`, and a 301 or 302 turns a `post` into one, each leaving the body behind. A 307 or 308 keeps the method and the body.
+`std.curl_http` fills these ports on a target built for the machine Croft runs on, and only a program that calls one of them is linked with `-lcurl`. It speaks only http and https, redirects included, and follows at most 10 redirects (301, 302, 303, 307 and 308), giving the last answer's status, headers, cookies and body. Any other URL, such as `file:///etc/passwd`, fails with `Unreachable`, and so does an eleventh redirect. A 303 turns any request into a `get`, and a 301 or 302 turns a `post` into one, each leaving the body behind. A 307 or 308 keeps the method and the body.
 
 Each request takes a URL of up to 1024 characters and up to 8 headers, which are sent only to the origin you named: once a redirect leads to another scheme, host or port, none of them are sent again. A header fails the request with `Unreachable` before anything is sent if its name or value holds a carriage return, a line feed or a NUL, or if its name is empty or holds a colon.
 
@@ -397,7 +401,7 @@ A `low` above `high` breaks the port's `AtLeast(low)`, which [Ports and adapters
 
 `std.seeded_random` is a xorshift32 generator. It's seeded the first time it's used from C's `time` and, where there are processes, the process id, so two runs in the same second still give different numbers. A machine with neither gives the same ones every run. It's fine for games and test data, and never for anything secret.
 
-`std.system_random` reads the operating system's own random numbers, the ones its keys and passwords come from: `arc4random_buf` on macOS and the BSDs, `getrandom` on Linux, `random_get` on WASI, and the file `/dev/urandom` anywhere else. Pick it when a number mustn't be guessed, such as a token. A machine with none of those, such as a ZX Spectrum, stops the program the first time it draws a number, so list `std.seeded_random` on those targets.
+`std.system_random` reads the operating system's own random numbers, the ones its keys and passwords come from: `arc4random_buf` on macOS and the BSDs, `getrandom` on Linux, `random_get` on WASI, and the file `/dev/urandom` anywhere else. Pick it when a number mustn't be guessed, such as a token. A machine with none of those, such as a ZX Spectrum, would stop the program the first time it drew a number, so a target for any machine other than the one Croft runs on or WASI takes `std.seeded_random` by default.
 
 ## std.time
 

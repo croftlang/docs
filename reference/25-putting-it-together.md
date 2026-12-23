@@ -28,7 +28,7 @@ The game is in `snake/`, and none of its files has a header line, so they're all
 ```toml
 # Snake: the example game the compiler's tests, the glossary and the docs
 # use. The game is in snake/, and the modules in platform/ fill its ports.
-# Each target lists the modules whose adapters it uses.
+# Each target's adapters table says which adapter fills each port there.
 
 [package]
 name = "snake"
@@ -38,13 +38,32 @@ version = "0.1.0"
 # moves it on a step.
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+
+# Food comes from the xorshift generator in `std.seeded_random`, in
+# place of the random numbers a desktop takes from its system by default.
+std.random.between = "std.seeded_random.between"
 
 # Played through from a script with food in fixed places, so every run
 # prints the same frames.
 [target.test]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 ```
 
 Two targets play the same game. `desktop` reads keys from the terminal and puts food at random, and `test` plays a fixed route with food in fixed places, so every run prints the same frames. [Project file](19-project-file.md) covers the rest of what a target can say.

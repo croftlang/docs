@@ -84,7 +84,7 @@ $ croft run
 Duty: 600
 ```
 
-Croft only reads the package modules the program reaches: the ones it imports from or names in full, the ones holding an adapter its croft.toml lists, and whatever those use in turn. A module of the program can't have the package's name, since a name like `tariffs.customs` would then mean two things:
+Croft only reads the package modules the program reaches: the ones it imports from or names in full, the ones holding an adapter its croft.toml names, and whatever those use in turn. A module of the program can't have the package's name, since a name like `tariffs.customs` would then mean two things:
 
 ```
 error: a module can't be called `tariffs`, because the program uses a package by that name
@@ -253,7 +253,7 @@ tariffs = { path = "../.." }
 
 ## Packages with ports and native C
 
-A package can declare ports, as any module can, and carry adapter modules that fill them. A program lists a package's adapter module in a target's `adapters` with the package's name in front, as it lists the standard library's. Here `beeper` has a `sound` module with a port, and a `native_beeper` module that fills it with C. Inside the package, the adapter names the port as `sound.beep`, without the package's name, as its modules name each other:
+A package can declare ports, as any module can, and carry adapter modules that fill them. A target's adapters table names the package's ports and adapters in full, with the package's name in front. Here `beeper` has a `sound` module with a port, and a `native_beeper` module that fills it with C. Inside the package, the adapter names the port as `sound.beep`, without the package's name, as its modules name each other:
 
 ```croft
 module sound
@@ -272,7 +272,7 @@ fn beep(pitch: Int & Range(0, 99)) {
 }
 ```
 
-Its C goes in an [`[adapter]` table](23-native-c-and-extern.md#c-for-one-adapter) in the package's croft.toml, so it's only built where a target lists the adapter module:
+Its C goes in an [`[adapter]` table](23-native-c-and-extern.md#c-for-one-adapter) in the package's croft.toml, so it's only built where a target takes an adapter from that module:
 
 ```toml
 [package]
@@ -284,14 +284,22 @@ native = ["c/beeper.c"]
 libraries = ["SDL2"]
 ```
 
-A target only compiles that C, and links SDL2, when it lists `beeper.native_beeper`. The same program can use the package on the desktop and list a different adapter module on the ZX Spectrum, which never sees SDL2. A package that works on several machines can keep one adapter module, and give it C for each machine in a table of its own, as [C for each machine](23-native-c-and-extern.md#c-for-each-machine) shows.
+A program that uses `beeper` fills the port with a line under its target's adapters table:
+
+```toml
+[target.desktop.adapters]
+beeper.sound.beep = "beeper.native_beeper.beep"
+```
+
+A target only compiles that C, and links SDL2, when it takes an adapter from `beeper.native_beeper`. The same program can use the package on the desktop and fill `beeper.sound.beep` from a different adapter module on the ZX Spectrum, which never sees SDL2. A package that works on several machines can keep one adapter module, and give it C for each machine in a table of its own, as [C for each machine](23-native-c-and-extern.md#c-for-each-machine) shows.
 
 Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/beeper.c` becomes `beeper_beeper.c`. They get those names in a program that uses the package and in the package's own targets alike.
 
-`croft add` says when a package, or any package it uses, has native C, and which C libraries it links:
+`croft add` says when a package, or any package it uses, has native C, which C libraries it links, and the lines that take its adapters:
 
 ```
-beeper has native C for these adapters: `native_beeper`, linking SDL2. Native C can do anything the program can, so read it before you bind one.
+beeper has native C for these modules of adapters: `native_beeper`, linking SDL2. Native C can do anything the program can, so read it before a target takes an adapter from one. A target takes them with lines such as these under `[target.<name>.adapters]`:
+  beeper.sound.beep = "beeper.native_beeper.beep"
 ```
 
 Croft never downloads or builds C libraries. They have to be installed on the machine already, from apt, Homebrew or similar. Native function names are shared by the whole program, so put the package's name at the front of yours, as in `beeper_beep`.

@@ -153,7 +153,15 @@ version = "0.1.0"
 
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 ```
 
 A native file can't share a name with a file Croft writes there, such as `program.c`, `program.h`, `croft.h` or `croft_runtime.c`, whatever its case. `croft check` reports one that would replace one of Croft's own, on its line in croft.toml. Two native files in one target can't share a file name either, even in different folders, since they'd overwrite each other.
@@ -196,22 +204,35 @@ pkg-config only knows about this machine's libraries, so Croft doesn't ask it wh
 
 ## C for one adapter
 
-A target's `native` and `libraries` are built into every program for that target. When C belongs to one adapter module, give it an `[adapter.<module>]` table instead, and a target builds and links it only when it lists that module. Snake's `terminal.c` belongs to its terminal screen:
+A target's `native` and `libraries` are built into every program for that target. When C belongs to one adapter module, give it an `[adapter.<module>]` table instead, and a target builds and links it only when it takes an adapter from that module. Snake's `terminal.c` belongs to its terminal screen:
 
 ```toml
 [package]
 name = "snake"
 version = "0.1.0"
 
-# The terminal's C, built only on targets that list `text_screen`.
+# The terminal's C, built only on targets that take adapters from
+# `text_screen`.
 [adapter.text_screen]
 native = ["platform/terminal.c"]
 
-[target.desktop]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 
-[target.test]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 ```
 
 `terminal.c` also holds `keyboard_controls`'s native, which works here because every target that reads the keyboard draws on the terminal too. The C files must be inside the project folder, and `croft check` reports a table that names no adapter module of the program.
@@ -239,17 +260,32 @@ native = ["platform/spectrum.c"]
 
 [target.desktop]
 machine = "terminal"
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 
 [target.spectrum_48k]
 machine = "spectrum"
 cc = "zcc +zx -compiler=sdcc"
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.spectrum_48k.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
 ```
 
-A machine's table takes `native` and `libraries`, like the adapter's own table. A target that lists the adapter module builds the C in the adapter's own table on every machine, and adds the C for its machine. A machine's name is made of ASCII letters, digits, `_` and `-`, like a target's.
+The Spectrum target needs no line for `std.random`, since `std.seeded_random` is the default there. A machine's table takes `native` and `libraries`, like the adapter's own table. A target that takes an adapter from the module builds the C in the adapter's own table on every machine, and adds the C for its machine. A machine's name is made of ASCII letters, digits, `_` and `-`, like a target's.
 
-When a target lists an adapter module that has machine tables, it has to say which machine it's for, and the adapter needs a table for that machine. Otherwise `croft check` reports it:
+When a target takes an adapter from a module that has machine tables, it has to say which machine it's for, and the adapter needs a table for that machine. Otherwise `croft check` reports it:
 
 ```
 error: `text_screen` has C for the machines `spectrum` and `terminal`, but target `test` doesn't say which machine it's for: add one under `[target.test]`, such as `machine = "spectrum"`

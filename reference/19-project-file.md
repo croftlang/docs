@@ -1,6 +1,6 @@
 # Project file
 
-croft.toml sits beside the .croft files, like Cargo.toml in Rust. It holds what's about the build rather than the program: its name, the packages it uses, and for each target the adapter modules that fill its ports, the C it builds with and how much memory it has. The code never has to mention a particular machine.
+croft.toml sits beside the .croft files, like Cargo.toml in Rust. It holds what's about the build rather than the program: its name, the packages it uses, and for each target the adapters that fill its ports, the C it builds with and how much memory it has. The code never has to mention a particular machine.
 
 ## An example
 
@@ -9,7 +9,7 @@ Snake's croft.toml has its package, then two targets:
 ```toml
 # Snake: the example game the compiler's tests, the glossary and the docs
 # use. The game is in snake/, and the modules in platform/ fill its ports.
-# Each target lists the modules whose adapters it uses.
+# Each target's adapters table says which adapter fills each port there.
 
 [package]
 name = "snake"
@@ -19,24 +19,43 @@ version = "0.1.0"
 # moves it on a step.
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+
+# Food comes from the xorshift generator in `std.seeded_random`, in
+# place of the random numbers a desktop takes from its system by default.
+std.random.between = "std.seeded_random.between"
 
 # Played through from a script with food in fixed places, so every run
 # prints the same frames.
 [target.test]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 ```
 
 `[package]` gives the program's `name` and `version`. The name is also the name of its [root module](02-modules-and-imports.md), so Snake's other modules import from it with `import { Key } from snake`.
 
-Each `[target.<name>]` table is a machine to build for. Snake's both list the C file that holds their natives, and the modules whose [adapters](16-ports-and-adapters.md) fill the game's ports.
+Each `[target.<name>]` table is a machine to build for. Snake's both list the C file that holds their natives, and each has a `[target.<name>.adapters]` table saying which [adapter](16-ports-and-adapters.md) fills each of the game's ports.
 
 The package name and each target name are made of ASCII letters, digits, `_` and `-`, and don't start with `-`. They end up in file names and on the command line that builds the C, so `croft check` reports any other name. A native C file's name follows the same rule, with `.` allowed too.
 
 ## What a target can say
 
-- `adapters`, the modules whose adapters fill the ports, [Ports and adapters](16-ports-and-adapters.md#choosing-adapters-for-a-target)
+- `[target.<name>.adapters]`, the adapter that fills each port, [The adapters table](#the-adapters-table)
 - `native`, the C files holding the adapters' natives, and `libraries`, `include_folders` and `library_folders` for the C libraries they call, [Native C and @extern](23-native-c-and-extern.md)
 - `main`, where the program starts, when it isn't the root module's `main`
 - `machine`, for an adapter with C of its own for each machine, [Native C and @extern](23-native-c-and-extern.md)
@@ -51,6 +70,63 @@ The package name and each target name are made of ASCII letters, digits, `_` and
 - `max_length`, [the most a value holds](#the-most-a-value-holds)
 
 Some settings ask more of the program on their target, such as `debug = false`, `stack` and `max_length`. `croft check` checks them on every target, and each error names the target it's for.
+
+## The adapters table
+
+A target's `[target.<name>.adapters]` table has a line for each port it fills. The key is the port's full name, its module and then the port, written as a TOML dotted key. The value is the full name of the adapter function that fills it, in quotes:
+
+```toml
+[target.test.adapters]
+snake.pressed = "scripted_controls.pressed"
+```
+
+The adapter's own `@adapter(...)` has to name that port. Every port the target reaches needs a line, apart from the standard ones, and a port it never reaches needs none.
+
+The last part of a key can hold one `*`, which stands for any text in the names of that module's ports. The adapter's last part then holds one too, standing for the same text, and the key's part goes in quotes, since TOML doesn't allow a `*` in a bare key:
+
+```toml
+[target.test.adapters]
+snake."*" = "text_screen.*"
+snake.pressed = "scripted_controls.pressed"
+```
+
+That fills `snake.clear` with `text_screen.clear`, and each of Snake's other ports with the `text_screen` adapter of the same name. `snake.pressed` matches the `*` as well, but a line naming one port wins over a line with a `*`.
+
+Every port a `*` matches needs its adapter, whether the target reaches it or not. A `*` that matches no port is an error, and so are two lines with a `*` that match the same port, since neither would win. [Many ports in one line](16-ports-and-adapters.md#many-ports-in-one-line) shows each error.
+
+The standard library's ports need no line, since each one has a standard adapter for the kind of machine the target's `cc` builds for. A target for the machine Croft runs on, which is what a target with no `cc` builds for, takes `std.stdio_files`, `std.system_clock`, `std.system_random`, `std.curl_http` and `std.socket_server`. A target for WASI takes `std.stdio_files`, `std.system_clock` and `std.system_random`, and one for any other machine, such as the ZX Spectrum or the Atari ST, takes `std.stdio_files`, `std.system_clock` and `std.seeded_random`.
+
+Once the program reaches one port of a standard module, its default fills all of that module's ports, and a line in the table fills a port with another adapter instead. Snake's desktop target fills `std.random.between` from `std.seeded_random`:
+
+```toml
+[target.desktop.adapters]
+std.random.between = "std.seeded_random.between"
+```
+
+`std.console`'s ports have adapters built into every target, so they need no line either, though a line can fill one with an adapter of the program's own.
+
+A module whose adapters share a module `let mut` fills all of its ports on a target or none of them, and so do `std.stdio_files` and `std.socket_server`, whose C keeps the files and connections they have open. A line that fills one of their ports from another module is an error that gives the line to swap them all, as [Modules that keep state](16-ports-and-adapters.md#modules-that-keep-state) shows.
+
+The old list of modules under `adapters` is an error at that line. It gives the table to write instead:
+
+```
+error: `adapters = [...]` was removed from Croft: a target names the adapter that fills each port in a table of its own. Delete this line and add this table:
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
+```
+
+A list that only named standard adapter modules the target has by default just has to go:
+
+```
+error: `adapters = [...]` was removed from Croft, and the standard adapters it lists are the ones target `desktop` uses by default: delete this line
+```
 
 ## Where a program starts
 
@@ -84,31 +160,45 @@ version = "0.1.0"
 
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 
 [target.test]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
+
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 
 # Checks the game's rules on their own.
 [target.rules]
 main = "rules.run"
-native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
 ```
 
-`croft run . --target rules` prints `Moved, with a score of 0`.
+It reaches no ports, so it needs no adapters table and no C. `croft run . --target rules` prints `Moved, with a score of 0`.
 
 ## Without a project file
 
-A project doesn't need one. Without croft.toml, the program's root module is called `main`, and it runs `main` on one `desktop` target that lists no adapters. A program that calls a port then has nothing to fill it, and `croft check` says so:
+A project doesn't need one. Without croft.toml, the program's root module is called `main`, and it runs `main` on one `desktop` target whose adapters table is empty. A program that calls a port of its own then has nothing to fill it, and `croft check` says so:
 
 ```
-error: target `desktop` has no adapter for port `main.roll`: list a module with an `@adapter(main.roll)` function in its `adapters`
-  note: there's no croft.toml, so the program has one `desktop` target that lists no adapters and starts at `main`; add a croft.toml to change that
+error: target `desktop` doesn't say what fills port `main.roll`: add a line such as `main.roll = "<module>.<adapter>"` under `[target.desktop.adapters]`
+  note: there's no croft.toml, so the program has one `desktop` target that starts at `main` and fills standard ports with the standard adapters; add a croft.toml to change that
 ```
 
-`std.console`'s ports need no adapter, so a program that only prints and reads lines runs with no croft.toml at all.
+The standard ports need no line, so a program that only prints, reads lines, uses files or asks the time runs with no croft.toml at all.
 
 ## Which files it reads
 
@@ -231,12 +321,28 @@ version = "0.1.0"
 
 [target.desktop]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "keyboard_controls", "std.seeded_random"]
+
+[target.desktop.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "keyboard_controls.pressed"
+std.random.between = "std.seeded_random.between"
 
 [target.test]
 native = ["platform/terminal.c"]
-adapters = ["text_screen", "scripted_controls", "fixed_random"]
 debug = false
+
+[target.test.adapters]
+snake.clear = "text_screen.clear"
+snake.tile = "text_screen.tile"
+snake.score = "text_screen.score"
+snake.show = "text_screen.show"
+snake.over = "text_screen.over"
+snake.pressed = "scripted_controls.pressed"
+std.random.between = "fixed_random.between"
 ```
 
 and a `debug` left in `tick`, `croft check` reports it once for each target that turns it off, at the call:
@@ -398,4 +504,4 @@ Here `let count = weights.length()`, before the assignment, keeps all that `main
 
 ## Adapters with C of their own
 
-An `[adapter.<name>]` table gives the C that one adapter module needs, built only on the targets that list it, and a table for each machine with the C it needs there. [Native C and @extern](23-native-c-and-extern.md) covers it, and how a package uses it.
+An `[adapter.<name>]` table gives the C that one adapter module needs, built only on the targets that take an adapter from it, and a table for each machine with the C it needs there. [Native C and @extern](23-native-c-and-extern.md) covers it, and how a package uses it.
