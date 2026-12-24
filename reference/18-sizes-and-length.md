@@ -119,7 +119,44 @@ An adapter makes a port's result out of the compiler's sight, so the result says
 fn read_line(): Option<String & Length(0, TEXT_LENGTH)>
 ```
 
-A port's own parameters borrow, as any function's do, so they need none. Each item inside one does, such as the names in `names: List<String & Length(0, 8)>`, since the adapter may keep them.
+A port's own parameters borrow, as any function's do, so they need none. Each item inside one does, such as the names in `names: List<String & Length(0, 8)>`, since the adapter may keep them. So does a string that an adapter passes to C, which Croft copies into room for its most length and a NUL, as [Native C and @extern](23-native-c-and-extern.md#strings-and-their-length) shows.
+
+### A result as long as a parameter
+
+A port's result can take its `Length` from one of its parameters, as `std.files`'s `read` does:
+
+```croft
+@export
+@port
+fn read(path: String, most: Int & Range(1, 65535)): Result<Bytes, FileError> & Length(0, most)
+```
+
+The result keeps room for the most that any call asks for, so each call gives `most` a number or a constant that the compiler can work out. A value only known while the program runs is an error:
+
+```
+error: `most` must be known when the program is compiled, since it says how much room `read` keeps for its result: use a number or a constant
+```
+
+A `let` in an adapter for that port can name the same parameter in its `Length`, and it then gets as much room as the result. That's how `std.stdio_files` keeps the bytes C reads while it asks C how the read went, before it gives back `Ok(data)` or an `Err`:
+
+```croft
+@adapter(std.files.read)
+fn read(path: String, most: Int & Range(1, 65535)): Result<Bytes, FileError> & Length(0, most) {
+  let data: Bytes & Length(0, most) = native croft_files_read(path.to_bytes(), path.length())
+  let code: Int = native croft_files_failure()
+
+  match code {
+    0 -> Ok(data)
+    _ -> Err(failure(code))
+  }
+}
+```
+
+C is given no more room than `most`, so `data` can't be longer than its `Length`, and it's made in the result itself, so its bytes are never copied. A `let` whose `Length` names a parameter that the result's `Length` doesn't, such as a second parameter `least`, is an error, since its room has to be known when the program is compiled:
+
+```
+error: the `Length` of `data` must be known when the program is compiled, since it says how much room to keep: use a number or a constant. It can name the parameter `least` only in an adapter whose result has `Length(0, least)` too, and then `data` gets as much room as the result
+```
 
 ### Built-up values
 

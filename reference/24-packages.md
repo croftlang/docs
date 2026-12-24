@@ -285,15 +285,27 @@ A target only compiles that C, and links SDL2, when it takes `beeper.native_beep
 
 Croft copies the package's C files beside the program's generated C with the package's name in front, so `c/beeper.c` becomes `beeper_beeper.c`, and two packages can each have a `rates.c`. A file whose name starts with the package's name and `_` already keeps its name. When the package is built with its own targets it's the program, so there its files keep their own names.
 
-Headers are copied the same way, so name the package's own headers with its name in front, such as `c/beeper_tones.h`. Then one `#include` finds the header in a program that uses the package and in the package's own build:
+Headers are copied the same way, so name the package's own headers with its name in front, such as `c/beeper_sound.h`, which declares the native the adapter calls:
+
+```c
+/* The native that beeper's adapter calls. */
+#ifndef BEEPER_SOUND_H
+#define BEEPER_SOUND_H
+
+void beeper_beep(int pitch);
+
+#endif
+```
+
+Then one `#include` finds the header in a program that uses the package and in the package's own build, and `program.c` includes it in both:
 
 ```c
 #include <SDL.h>
 #include "program.h"
-#include "beeper_tones.h"
+#include "beeper_sound.h"
 ```
 
-A header called `tones.h` would be copied as `beeper_tones.h` into a program that uses the package, so `#include "tones.h"` would only build in the package's own targets.
+A header called `sound.h` would be copied as `beeper_sound.h` into a program that uses the package, so `#include "sound.h"` would only build in the package's own targets.
 
 A package can't give its C in an `[adapter.<module>]` table in its croft.toml any more. A program that uses one written that way gets an error from `croft check`:
 
