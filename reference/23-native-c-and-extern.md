@@ -246,6 +246,81 @@ const char *player_name(void)
 }
 ```
 
+### Keeping a string from C
+
+An adapter can keep a string from C in a `let` with a `Length` of its own before it makes the result. The `let` gets room for its whole `Length`, so `text` holds all of the 95-character message of the day:
+
+```croft
+@adapter(arcade.motd, native: "cabinet.c")
+fn motd(): Option<String & Length(0, 120)> {
+  let text: String & Length(0, 120) = native motd_text()
+
+  if native motd_off() {
+    None
+  }
+
+  Some(text)
+}
+```
+
+```c
+static const char motd[] = "Free play all weekend on every cabinet in the hall, and the high score table is wiped on Monday";
+
+const char *motd_text(void)
+{
+    return motd;
+}
+```
+
+A program that prints `motd()` prints the whole line:
+
+```
+Free play all weekend on every cabinet in the hall, and the high score table is wiped on Monday
+```
+
+The same goes for any place with a `Length` of its own: an argument whose parameter has one, a field of a record, a single-value type or an enum's variant, `Some`, `Ok` and a list item. Passed to a function whose parameter is `String & Length(0, 120)`, the string arrives whole:
+
+```croft
+fn length_of(text: String & Length(0, 120)): Int {
+  text.length()
+}
+
+@adapter(arcade.motd_length, native: "cabinet.c")
+fn motd_length(): Int {
+  length_of(native motd_text())
+}
+```
+
+`motd_length()` gives back 95:
+
+```
+95
+```
+
+A string longer than the place's `Length` is cut at it, as a port's result is. A `let` of `Length(0, 20)` keeps the first 20 characters:
+
+```croft
+@adapter(arcade.headline, native: "cabinet.c")
+fn headline(): String & Length(0, 20) {
+  let text: String & Length(0, 20) = native motd_text()
+  text
+}
+```
+
+```
+Free play all weeken
+```
+
+Only the most length cuts a string. A string shorter than the least length stops the program with the place's message, so C that gives back `"SM"` for a `let text: String & Length(3, 3)` in the adapter for `initials` prints:
+
+```
+initials: let text must satisfy Length(3, 3)
+```
+
+### Strings from C in 0.20.0
+
+Croft 0.20.0 kept a string from C anywhere but the port's result in a shared buffer of 32 characters, so `motd()` above printed `Free play all weekend on every c`. A program written for 0.20.0 that keeps a string or `Bytes` from C in a `let`, an argument, a field, `Some`, `Ok` or a list needs Croft 0.20.1, which gives each the room of its own `Length`.
+
 ## Bytes
 
 `Bytes` don't end with anything, so C needs their length as well as their first byte. The adapter passes it with `length()`:
@@ -293,6 +368,43 @@ long tape_header(unsigned char *out, long room)
     return count;
 }
 ```
+
+`Bytes` from C kept in a `let`, an argument, a field, `Some`, `Ok` or a list item get the room of that place's `Length`, and `room` is that `Length` too. Here `room` is 120, so `tape_motd` writes all 95 bytes of the message:
+
+```croft
+@adapter(arcade.header, native: "cabinet.c")
+fn header(): Option<Bytes & Length(0, 120)> {
+  let data: Bytes & Length(0, 120) = native tape_motd()
+
+  if native motd_off() {
+    None
+  }
+
+  Some(data)
+}
+```
+
+```c
+long tape_motd(unsigned char *out, long room)
+{
+    long count = (long) strlen(motd);
+
+    if (count > room) {
+        count = room;
+    }
+
+    memcpy(out, motd, (size_t) count);
+    return count;
+}
+```
+
+A program that prints how many bytes the `Some` holds prints:
+
+```
+95 bytes
+```
+
+Croft 0.20.0 gave these only 64 bytes of room, so the same program printed `64 bytes` there.
 
 ## Records
 
