@@ -657,6 +657,8 @@ Two files of your own that would build to one object file, such as `c64.c` and `
 
 `croft compile` copies the assembly of every adapter the target takes into `target/croft/<target>/`, beside the C, along with every `.h` and `.inc` in the folder of each assembly file, so an `.s` can include a file of shared names. A build script can then build everything in that one folder, without knowing where a [package](24-packages.md) that holds the assembly was fetched to.
 
+A package's assembly and `.inc` files are copied with the package's name in front, as [its C and headers are](24-packages.md#packages-with-ports-and-native-c), and Croft doesn't change the names a file includes. So a package names its `.inc` files with its name in front too. A file called `beeper_names.inc` keeps its name, and `.include "beeper_names.inc"` finds it in a program that uses `beeper` and in the package's own build. A file called `names.inc` would be copied as `beeper_names.inc`, so `.include "names.inc"` would only build in the package's own targets. `croft_uses.inc` is Croft's own, so it's always included by that name.
+
 `croft run` and `croft size` give the assembly files to the target's `cc` along with the C. Each compiler Croft builds with hands a file like that to its machine's assembler: `cl65` runs ca65 on a `.s`, `zcc` runs z80asm on a `.asm`, and gcc, clang and `m68k-atari-mint-gcc` run gas on a `.s`, or on a `.S` after C's preprocessor. So the target's `cc` stays the one place that says how its machine is built. `croft check` doesn't read the assembly, and the assembler says whether a file suits its machine.
 
 ### Calling the assembly
