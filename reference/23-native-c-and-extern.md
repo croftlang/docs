@@ -509,6 +509,8 @@ text_tile(v_column, v_row, t_2);
 
 An adapter that copies a string stays a function, since the copy would grow every place that calls it. So does one that gives back a string or `Bytes`, or that has more in its body than the call.
 
+A call that leaves the adapter something to check, such as a column that may be past its `Range`, keeps the adapter's function for that check. Then every call to it calls the function, even one whose arguments need no check, since writing the `native` call in place takes each string apart and reads each field again at every call, which costs more than calling the function that's there anyway.
+
 ## Names in C
 
 A native keeps its own name in C, so Croft keeps its own C names clear of yours. Croft names an adapter in C after its module and itself, so the adapter `setup` in a module `screen` is `screen_setup`. When that's also a native the program calls, or a name that a header `program.c` includes declares, as a function, a variable, a type, a macro or an enum's constant, Croft calls its own `croft_own_screen_setup` instead:
