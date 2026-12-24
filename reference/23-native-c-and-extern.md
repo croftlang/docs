@@ -4,7 +4,7 @@ Croft code reaches the outside world through [ports](16-ports-and-adapters.md), 
 
 ## Calling C
 
-`native` calls a C function, and only an [adapter](16-ports-and-adapters.md#filling-a-port) can use it, so every call to C goes through a port. Snake's terminal screen hands each of its ports to C:
+`native` calls a C function by its own name, and only an [adapter](16-ports-and-adapters.md#filling-a-port) can use it, so every call to C goes through a port. Snake's terminal screen hands each of its ports to C:
 
 ```croft
 // Draws each frame as lines of text, a character for each cell.
@@ -44,100 +44,364 @@ Each adapter names the C file that holds its native, `terminal.c` here, which [N
 error: only an adapter can call native code such as `text_show`
 ```
 
-## What C is given
+## The header
 
-`croft compile` writes `program.h` beside the C, declaring every native the adapters call. Its prototypes come from the calls. A native gets:
-
-- each whole number by value, as a `croft_int` unless it has a narrow `Range`
-- each plain enum, whose variants carry no fields, as its variant's number
-- each string as a `croft_string_view`, its characters and length, borrowed for the call
-- each `Bytes` as a `croft_bytes_view`, its values and length, borrowed the same way
-- anything else by pointer
-- a pointer for its result, last
-
-So Snake's `program.h` has:
+Croft calls each native by its own name, as plain C, so you declare it yourself in a header beside the C file the adapter names. Croft copies every `.h` in that folder beside the C it writes, and `program.c` includes each one after `program.h`. Snake's `terminal.h` declares the natives its adapters call:
 
 ```c
-void keyboard_key(snake_Key *);
-void text_clear(croft_unit *);
-typedef croft_ranged_i16 text_over_points;
-void text_over(croft_string_view, text_over_points, croft_unit *);
-typedef croft_ranged_i16 text_score_points;
-void text_score(text_score_points, croft_unit *);
-void text_show(croft_unit *);
-typedef croft_ranged_u8 text_tile_column;
-typedef croft_ranged_u8 text_tile_row;
-void text_tile(text_tile_column, text_tile_row, snake_Tile, croft_unit *);
+/* The natives the snake's adapters call, in terminal.c. A tile is its
+   number in `Tile`, and a key is its number in `Key`. */
+#ifndef SNAKE_TERMINAL_H
+#define SNAKE_TERMINAL_H
+
+void text_clear(void);
+void text_tile(int column, int row, int tile);
+void text_score(int points);
+void text_show(void);
+void text_over(const char *message, int points);
+int keyboard_key(void);
+
+#endif
 ```
 
-A function with no result, such as `text_clear`, still gets a `croft_unit *` last, which it can ignore.
+`terminal.c` includes it too, so the C compiler checks that each function matches its declaration:
+
+```c
+#include <stdio.h>
+#include "program.h"
+#include "terminal.h"
+```
+
+C only needs `program.h` when it uses one of Croft's names, such as an enum's numbers or a record's struct, and a header that names one includes `program.h` itself. Keep headers to portable C89, with types such as `int`, `long`, `double`, `char` and `unsigned char` and no `<stdint.h>`, so the same header builds on every machine.
+
+A native that no header declares is an error from `croft check`, which says where it looked and gives a line to paste:
+
+```
+error: no header declares `native keyboard_key`: Croft looked in `terminal.h`, beside the C files the adapter names. Declare it in a header beside its C file, such as `int keyboard_key(void);`
+```
+
+## What C is given
+
+Each value reaches C as a plain C value, and C gives its result back the way any C function does. Snake only needs a few kinds, so some of the examples below fill the ports of an `arcade` module, whose adapters call C in `cabinet.c`.
+
+### Nothing
+
+A port that gives nothing back is a `void` function in C, and one that takes nothing has `void` in its brackets:
+
+```c
+void text_clear(void);
+```
+
+### Flags
+
+A `Bool` goes either way as an `int`. Any number but 0 that C gives back is `true`:
+
+```c
+int keyboard_ready(void);
+```
 
 ### Whole numbers
 
-`column` is a parameter with the port's `Range(0, 39)`, which fits in a byte, so it comes as a `croft_ranged_u8`. `points` has `Range(0, 999)`, which needs 16 bits, so it comes as a `croft_ranged_i16`. Each whole number with a `Range` comes as the first of `croft_ranged_u8`, `croft_ranged_i8`, `croft_ranged_i16` and `croft_ranged_u16` that holds all of it, and as a `croft_int` when none does or it has no `Range`. A whole number has a `Range` here when it names a parameter, `let` or loop counter written with one, reads a field written with one, or calls a function whose result is written with one. Arithmetic such as `row + 1` has no `Range` of its own, so give it a `let` with one first if the native should take it narrow.
+A whole number goes as whatever type the header gives it, since C converts what Croft passes, so one header builds for every target. `int` holds -32768 to 32767 on every machine, and `long` holds any `Int`:
 
-Where `int` has 16 bits, as on the Z80 and the 6502, the `croft_ranged_*` types are that narrow, so the call passes one or two bytes where a `croft_int` takes four. Everywhere else they're a `croft_int`. The number has always been checked against its `Range` before the call, so it fits.
+```c
+void text_score(int points);
+long clock_ticks(void);
+```
 
-Each whole number also has a type name of its own, made of the native's name and the argument's, such as `text_tile_column`. An argument that isn't a name is named after its place instead, counted from 1, such as `zx_print_at_argument_2`. Declare the native's parameters with these names, since a `Range` can read a constant that a target [sets in croft.toml](18-sizes-and-length.md#sizes-a-target-sets), and the C type can then change from target to target. With Snake's grid and screen made constants, a Spectrum target could have its `column` in a byte where a desktop needs 16 bits, and C that declares `text_tile_column column` builds for both.
+Pick a type that holds all of the port's `Range`, which is `Range(0, 999)` for `points` here. Croft doesn't check that the header's type is wide enough, and C turns a number that doesn't fit into a different one without any warning.
+
+### Floats
+
+A `Float` is a `double`:
+
+```c
+double sound_fade(double level);
+```
 
 ### Enums
 
-A plain enum comes as its variant's number, 0 for the first, in the enum's own C type, a `croft_u8`. `program.h` names each number with a `#define`, the module's name, the enum's and the variant's joined by `_`:
+A plain enum, whose variants carry no fields, goes as its variant's number, 0 for the first, and C gives one back the same way. `program.h` names each number with a `#define` of the module's name, the enum's and the variant's joined by `_`, such as `snake_Key_Up`, which `keyboard_key` gives back:
 
 ```c
-typedef croft_u8 snake_Tile;
-#define snake_Tile_Empty 0
-#define snake_Tile_Body 1
-#define snake_Tile_Head 2
-#define snake_Tile_Food 3
-```
-
-A native giving back such an enum writes its number the same way. Snake's terminal C uses both, drawing a tile by its number and reading a key:
-
-```c
-void text_tile(text_tile_column column, text_tile_row row, snake_Tile tile, croft_unit *out)
-{
-    static const char shown[] = ".o@*";
-
-    (void) out;
-    cells[row][column] = shown[tile];
-    /* ... */
-}
-
-void keyboard_key(snake_Key *out)
+int keyboard_key(void)
 {
     int c = getchar();
-    /* ... */
+    int rest = c;
+
+    while (rest != '\n' && rest != EOF) {
+        rest = getchar();
+    }
     switch (c) {
-    case 'w': *out = snake_Key_Up; break;
-    case 's': *out = snake_Key_Down; break;
-    case 'a': *out = snake_Key_Left; break;
-    case 'd': *out = snake_Key_Right; break;
-    case 'q': case EOF: *out = snake_Key_Quit; break;
-    default: *out = snake_Key_Nothing; break;
+    case 'w': return snake_Key_Up;
+    case 's': return snake_Key_Down;
+    case 'a': return snake_Key_Left;
+    case 'd': return snake_Key_Right;
+    case 'q': case EOF: return snake_Key_Quit;
+    default: return snake_Key_Nothing;
     }
 }
 ```
 
-`shown` keeps the same order as `Tile`'s variants, so a tile's number picks its character. An enum whose variants carry fields comes by pointer, like any other value.
-
-### Strings and Bytes
-
-A `croft_string_view` isn't ended with a NUL, so read its `length`. Snake prints the message the game ended with this way:
+`text_tile` takes a `Tile` the same way, and its `shown` keeps the order of `Tile`'s variants, so a tile's number picks its character:
 
 ```c
-void text_over(croft_string_view message, text_over_points points, croft_unit *out)
+void text_tile(int column, int row, int tile)
 {
-    (void) out;
-    fwrite(message.text, 1, (size_t) message.length, stdout);
-    printf(". Final score %ld\n", (long) points);
+    static const char shown[] = ".o@*";
+
+    cells[row][column] = shown[tile];
+    if (column + 1 > used_columns) {
+        used_columns = column + 1;
+    }
+    if (row + 1 > used_rows) {
+        used_rows = row + 1;
+    }
 }
 ```
 
-A native giving back `Bytes`, alone or in a `Result`, is given a `croft_bytes_writer *` before that last pointer. The writer says where the values go, where their length goes, and how many there's room for, which is as many as the result keeps. The last pointer is then for the `Result` without the bytes. `std.stdio_files` reads a file this way:
+An enum whose variants carry fields goes by pointer, as a record does.
+
+### Strings
+
+A string goes as a C string, ended with a NUL. A string C gives back is a `const char *`:
 
 ```c
-void croft_files_read(croft_string_view, croft_files_read_most, crof## Naming the C
+void text_over(const char *message, int points);
+const char *player_name(void);
+```
+
+[Strings and their Length](#strings-and-their-length) says how Croft copies them each way.
+
+### Bytes
+
+`Bytes` go as a pointer to their first byte, and the adapter passes how many there are as an argument of its own. C gives `Bytes` back by writing them at `out`, which has room for `room`, and saying how many it wrote:
+
+```c
+long tape_sum(const unsigned char *data, long length);
+long tape_header(unsigned char *out, long room);
+```
+
+### Records, lists and maps
+
+A record, list, map or set goes as a `const` pointer to its type in `program.h`. One that C gives back is written through a pointer called `out`, after the other parameters:
+
+```c
+long screen_area(const arcade_Box *box);
+void screen_grown(const arcade_Box *box, arcade_Box *out);
+```
+
+## Strings and their Length
+
+A Croft string keeps its length beside its characters, with no NUL after them, so Croft copies each string it passes into room for its most length and a NUL. The most length comes from the `Length` on the port's parameter, as on Snake's `over`:
+
+```croft
+@adapter(snake.over, native: "terminal.c")
+fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
+  native text_over(message, points)
+}
+```
+
+So `text_over` is given its message in room for 41 characters, and prints it as it would any C string:
+
+```c
+void text_over(const char *message, int points)
+{
+    printf("%s. Final score %d\n", message, points);
+}
+```
+
+The copy only lasts for the call, so C that wants the string afterwards copies it again. When the port's parameter has no `Length`, `croft check` asks for one:
+
+```
+error: `message` is passed to `native text_over` as a C string, so Croft needs its most length to copy it: write `message: String & Length(0, 64)` on the port `snake.over`
+```
+
+A string literal written in the call is passed as it is, with no copy:
+
+```croft
+@adapter(arcade.title, native: "cabinet.c")
+fn title() {
+  native screen_title("Sam and the Scientists")
+}
+```
+
+A Croft string can hold a NUL, which would end a C string early. When C must see every byte, as it must for a file's path, the adapter passes the string's bytes and its length instead, as `std.files` does with `native croft_files_exists(path.to_bytes(), path.length())`.
+
+A string C gives back is copied into the port's result, up to the result's `Length`, and cut there. A null pointer gives the empty string. The text has to stay where it is until the native returns, so give back a literal or a `static` buffer, never a local array:
+
+```croft
+@adapter(arcade.player, native: "cabinet.c")
+fn player(): String & Length(0, 8) {
+  native player_name()
+}
+```
+
+```c
+const char *player_name(void)
+{
+    return "Sam";
+}
+```
+
+## Bytes
+
+`Bytes` don't end with anything, so C needs their length as well as their first byte. The adapter passes it with `length()`:
+
+```croft
+@adapter(arcade.checksum, native: "cabinet.c")
+fn checksum(data: Bytes): Int {
+  native tape_sum(data, data.length())
+}
+```
+
+```c
+long tape_sum(const unsigned char *data, long length)
+{
+    long total = 0;
+    long index;
+
+    for (index = 0; index < length; index++) {
+        total += data[index];
+    }
+    return total;
+}
+```
+
+A native that gives back `Bytes` takes two more parameters after the others: where the bytes go and how much room there is, which is as much as the port's result keeps. It gives back how many it wrote, and a number below 0 gives no bytes. It must never write past `room`:
+
+```croft
+@adapter(arcade.header, native: "cabinet.c")
+fn header(): Bytes & Length(0, 17) {
+  native tape_header()
+}
+```
+
+```c
+/* A tape's header is 17 bytes: its type, its name and three numbers. */
+long tape_header(unsigned char *out, long room)
+{
+    long count = 0;
+
+    while (count < 17 && count < room) {
+        out[count] = (unsigned char) tape_next();
+        count++;
+    }
+
+    return count;
+}
+```
+
+## Records
+
+A record goes to C as a pointer to its struct in `program.h`, named after its module and itself, so `arcade`'s `Box` is an `arcade_Box`. C reads its fields by their Croft names:
+
+```croft
+@adapter(arcade.area, native: "cabinet.c")
+fn area(box: Box): Int {
+  native screen_area(box)
+}
+
+@adapter(arcade.grown, native: "cabinet.c")
+fn grown(box: Box): Box {
+  native screen_grown(box)
+}
+```
+
+```c
+long screen_area(const arcade_Box *box)
+{
+    return box->wide * box->high;
+}
+
+void screen_grown(const arcade_Box *box, arcade_Box *out)
+{
+    out->wide = box->wide * 2;
+    out->high = box->high * 2;
+}
+```
+
+A list, map or set goes the same way, as the struct `program.h` has for it.
+
+## Making a Result
+
+C has no way to make a `Result` or an `Option`, so a native can't give one back. C gives back a plain value, and the adapter's body makes the `Result` from it. A `native` call whose value would be a `Result` is an error that shows how:
+
+```
+error: `native clock_ticks` can't give back `Result<Int, NoCard>`: C gives back a plain value, and the adapter's body makes the `Result` from it, such as `let value: Int = native clock_ticks()` followed by `Ok(value)`
+```
+
+C can give back a number that says how it went, which the adapter turns into the error:
+
+```c
+/* 0 when it worked, or 1 when the card is missing. */
+int disk_save(const char *name)
+{
+    return name[0] == '\0';
+}
+```
+
+```croft
+@adapter(arcade.save, native: "cabinet.c")
+fn save(name: String & Length(0, 12)): Result<Unit, NoCard> {
+  let code: Int = native disk_save(name)
+
+  match code {
+    0 -> Ok(Unit)
+    _ -> Err(NoCard)
+  }
+}
+```
+
+### Bytes in a Result
+
+When C gives back something else as well, such as the bytes it read, the adapter keeps that in a `let` and asks a second native how it went. A `let` in an adapter can take its `Length` from a parameter when the adapter's result takes its `Length` from the same one, as [Sizes and Length](18-sizes-and-length.md#a-result-as-long-as-a-parameter) explains, and it then gets as much room as the result:
+
+```croft
+@adapter(arcade.load, native: "cabinet.c")
+fn load(most: Int & Range(1, 64)): Result<Bytes, Silent> & Length(0, most) {
+  let data: Bytes & Length(0, most) = native tape_read(most)
+
+  if native tape_silent() {
+    Err(Silent)
+  }
+
+  Ok(data)
+}
+```
+
+```c
+long tape_read(long most, unsigned char *out, long room);
+int tape_silent(void);
+```
+
+C's `room` is never more than `most`, and `data` is made in the result itself, so its bytes are never copied. `std.files`'s `read`, `read_part` and `read_from` keep what they read the same way.
+
+## Adapters written where they're called
+
+An adapter whose body is one `native` call, passing numbers, flags, enums, records and literal strings and giving back no string or `Bytes`, costs no function of its own. Croft writes the call to C where the port is called, so Snake's `draw` calls `text_tile` itself:
+
+```c
+text_tile(v_column, v_row, t_2);
+```
+
+An adapter that copies a string stays a function, since the copy would grow every place that calls it. So does one that gives back a string or `Bytes`, or that has more in its body than the call.
+
+## Names in C
+
+A native keeps its own name in C, so Croft keeps its own C names clear of yours. Croft names an adapter in C after its module and itself, so the adapter `setup` in a module `screen` is `screen_setup`. When that's also a native the program calls, or a name that a header `program.c` includes declares, as a function, a variable, a type, a macro or an enum's constant, Croft calls its own `croft_own_screen_setup` instead:
+
+```croft
+// Copies its string, so it stays a function, which would be `screen_setup`.
+@adapter(main.setup, native: "screen.c")
+fn setup(name: String & Length(0, 32)) {
+  native screen_setup(name)
+}
+```
+
+The same goes for a module's constants, state and types. Only an [`@extern`](#c-that-calls-the-program) function keeps its C name whatever a header declares, since C outside the program calls it by that name.
+
+## Naming the C
 
 An adapter that calls a native names the C file holding it with `native:`, after the port. Snake's `clear` calls `text_clear`, which is in `terminal.c`:
 
@@ -203,6 +467,8 @@ Only `.c` files go in `native:`. Croft copies every `.h` in the folder of each C
 #include "program.h"
 #include "rows.h"
 ```
+
+`program.c` includes each of them as well, so a header that only one machine can build, such as one that includes `<SDL.h>`, goes in a folder of its own, beside that machine's C.
 
 A header in the list is an error that says so:
 
@@ -343,10 +609,17 @@ A table for one machine says to give that machine an adapter of its own:
 error: croft.toml doesn't take `[adapter.text_screen.spectrum]` any more: C for one machine goes on an adapter of its own, such as one in a module `text_screen_spectrum` that names `native: ["spectrum.c"]`, and the adapters table of the machine's target takes that adapter.
 ```
 
-`test` doesn't say which machine it's for: add one under `[target.test]`, such as `machine = "spectrum"`
+An adapter with no machine tables builds the same C on every target, whatever its `machine` says.
+
+### Natives written before 0.20
+
+Before 0.20, `program.h` declared each native from the calls, with Croft's own types such as `croft_int` and `croft_string_view`, and a native wrote its result through a last `out` pointer even when it had none to give, as `croft_unit *out`. `program.h` also named a type for each whole number, such as `text_tile_column`. Those names are gone, and a header that still declares a native that way is an error that quotes it and shows the plain declaration:
+
+```
+error: `terminal.h` declares `text_over` the way natives were written before Croft 0.20: `void text_over(croft_string_view message, text_over_points points, croft_unit *out);`. A native now takes plain C values and gives back its result, so declare it as `void text_over(const char *message, long points);` and change its C to match
 ```
 
-An adapter with no machine tables builds the same C on every target, whatever its `machine` says.
+The parameter names come from the adapter's arguments. Use any whole-number type that holds the port's `Range`, as Snake's `int points` does.
 
 ## Leaving out natives the program doesn't call
 
@@ -369,7 +642,7 @@ Wrap a native in `#ifdef` with its name, and a program that doesn't call it leav
 
 ```c
 #ifdef CROFT_USES_keyboard_key
-void keyboard_key(snake_Key *out)
+int keyboard_key(void)
 {
     /* ... */
 }
@@ -429,6 +702,12 @@ points: eaten must satisfy Range(0, 60)
 `program.c` has a `main` of its own, which starts the program, so a host with its own `main` builds `program.c` with `-Dmain=croft_program_main` and calls that first if the program needs starting.
 
 C's calls are out of the compiler's sight, so an `@extern` function's parameters and result keep the sizes written on them rather than ones worked out from Croft's calls. When Croft calls it with arguments it has already checked, those calls go to a second version that doesn't check them again, and takes each number in the narrowest C type that fits.
+
+Since C calls it by that name, Croft can't give it another one. A header beside an adapter's C that declares the same name is an error from `croft check`:
+
+```
+error: `points` is `@extern`, so C outside the program calls it by its C name, `scoring_points`, and `host.h` declares `scoring_points` too. Croft can't give an `@extern` function another C name, so rename `points` or the `scoring_points` in `host.h`
+```
 
 `@extern` goes on a function with a body and no type parameters, and not on a `@port`, `@adapter` or `@task` function or a [named signature](22-named-signatures.md):
 

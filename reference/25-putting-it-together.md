@@ -517,7 +517,7 @@ fn between(low: Int, high: Int): Int {
 }
 ```
 
-`terminal.c` holds the natives, a few lines of C each, which [Native C and @extern](23-native-c-and-extern.md) walks through.
+`terminal.c` holds the natives, a few lines of C each, and `terminal.h` beside it declares them. [Native C and @extern](23-native-c-and-extern.md) walks through both.
 
 ## Running it
 

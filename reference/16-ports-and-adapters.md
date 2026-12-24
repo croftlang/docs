@@ -110,7 +110,7 @@ fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
 }
 ```
 
-`native` calls a C function, and only an adapter can use it, so every call to C goes through a port. `native: "terminal.c"` after the port names the C file that holds the function, and a target builds that file when it takes the adapter. [Native C and @extern](23-native-c-and-extern.md) covers how the C side looks.
+`native` calls a C function, and only an adapter can use it, so every call to C goes through a port. `native: "terminal.c"` after the port names the C file that holds the function, and a target builds that file when it takes the adapter. The function is plain C, declared in a header beside it, `terminal.h`. [Native C and @extern](23-native-c-and-extern.md) covers how the C side looks.
 
 An adapter's parameters and result have the port's types, and `croft check` names the one that doesn't:
 
@@ -363,7 +363,7 @@ error: `between` is given `1` for `high`, which breaks `AtLeast(low)`, with `low
 
 Otherwise the program stops when the port is called. The message names the port and uses its names for the parameters, whatever the adapter calls them: `between: high must satisfy AtLeast(low)`.
 
-A port's parameters borrow what they're given, as any function's do, so a string or list parameter needs no `Length`. One written there is checked like any other constraint, as `over` does for its message.
+A port's parameters borrow what they're given, as any function's do, so a string or list parameter needs no `Length`. One written there is checked like any other constraint. `over` has one on its message because its adapter passes the message to C, and Croft copies it into room that long first.
 
 A port has nowhere to fail with a constraint's `or`, so a port that can fail gives back a `Result`, as `std.files`'s `read` does.
 
