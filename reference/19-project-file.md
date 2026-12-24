@@ -493,7 +493,7 @@ Here `let count = weights.length()`, before the assignment, keeps all that `main
 
 ## Where the C is named
 
-croft.toml doesn't list C files or C libraries. Each adapter names its own in its decorator, as in `@adapter(snake.clear, native: "terminal.c")`, and a target builds the C of the adapters it takes, which [Naming the C](23-native-c-and-extern.md#naming-the-c) covers. A target still says where its C libraries are installed, with `include_folders` and `library_folders`, since that depends on the machine that builds the program.
+croft.toml doesn't list C files, assembly files or C libraries. Each adapter names its own in its decorator, as in `@adapter(snake.clear, native: "terminal.c")`, and a target builds the C of the adapters it takes, which [Naming the C](23-native-c-and-extern.md#naming-the-c) covers. An adapter names its assembly files the same way, with `assembly:`, which [Naming the assembly](23-native-c-and-extern.md#naming-the-assembly) covers. A target still says where its C libraries are installed, with `include_folders` and `library_folders`, since that depends on the machine that builds the program.
 
 A target's old `native` and `libraries` settings are errors that show the line to write, built from your own files:
 

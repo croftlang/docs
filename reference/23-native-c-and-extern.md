@@ -1,6 +1,6 @@
 # Native C and @extern
 
-Croft code reaches the outside world through [ports](16-ports-and-adapters.md), and an adapter can fill a port with C written by hand. This chapter covers both directions: Croft calling C with `native`, and C calling Croft through `@extern`. It also covers the C an adapter names in its decorator: the files a target builds, the C libraries they call, and C for one machine.
+Croft code reaches the outside world through [ports](16-ports-and-adapters.md), and an adapter can fill a port with C written by hand. This chapter covers both directions: Croft calling C with `native`, and C calling Croft through `@extern`. It also covers the C an adapter names in its decorator: the files a target builds, the assembly it builds with them, the C libraries they call, and C for one machine.
 
 ## Calling C
 
@@ -611,6 +611,115 @@ cc -std=c89 -pedantic -Wall -Wextra -Wdeclaration-after-statement -O2
 Every warning is an error in the C Croft writes, standard adapters included. In native files the warnings are shown, but don't stop the build. z88dk's `zcc` takes its own options, so it gets none of these.
 
 On a ZX Spectrum, a program that prints nothing through `std.console` or `debug` has z88dk's console sent through the ROM, which prints in 32 columns, so that z88dk's own console, with its 64-column font, isn't built in. If your native C prints through z88dk's console itself, with `printf` for example, add `-DCROFT_Z88DK_CONSOLE` to the target's `cc` to keep it.
+
+## Naming the assembly
+
+An adapter names its assembly files with `assembly:`, the way it names its C with `native:`. Air's map on the Commodore 64 is drawn by C that calls routines in three `.s` files:
+
+```croft
+@adapter(screen.draw_map,
+  native: ["core.c", "c64.c", "c64_colours.c"],
+  assembly: ["c64_cells.s", "c64_sprites.s", "c64_map.s"])
+fn draw_map(view: MapView, map: String) {
+  native air_draw_map(
+    view.area.column,
+    view.area.row,
+    view.area.width,
+    view.area.height,
+    view.map_columns,
+    view.camera_x,
+    view.camera_y,
+    map.to_bytes(),
+    map.length()
+  )
+}
+```
+
+`assembly:` takes one path in quotes or a list of them, and the paths follow the same [rules](#paths) as those in `native:`. Each is read from the folder of the adapter's `.croft` file, has to stay inside the project, and has to be there, or `croft check` says so at its string. A file ends in `.s`, `.S` or `.asm`. A file in the wrong list is an error that says which list it goes in:
+
+```
+error: native file `beep.s` is assembly: `native:` names only `.c` files, so put it in `assembly:`, as in `@adapter(sound.beep, assembly: "beep.s")`
+```
+
+```
+error: assembly file `beep.c` is C: `assembly:` names only `.s`, `.S` and `.asm` files, so put it in `native:`, as in `@adapter(sound.beep, native: "beep.c")`
+```
+
+An assembly file can't share its name without the ending with a C file the target builds, since both would build to the same object file. That goes for Croft's own C too, and cc65 and z88dk write `program.s` from `program.c` on the way:
+
+```
+error: assembly file `program.s` has the same name as Croft's own `program.c`, and both would build to `program.o` in each target's folder: rename it
+```
+
+Two files of your own that would build to one object file, such as `c64.c` and `c64.s`, are reported by `croft compile`, which says which two they are.
+
+### Building the assembly
+
+`croft compile` copies the assembly of every adapter the target takes into `target/croft/<target>/`, beside the C, along with every `.h` and `.inc` in the folder of each assembly file, so an `.s` can include a file of shared names. A build script can then build everything in that one folder, without knowing where a [package](24-packages.md) that holds the assembly was fetched to.
+
+`croft run` and `croft size` give the assembly files to the target's `cc` along with the C. Each compiler Croft builds with hands a file like that to its machine's assembler: `cl65` runs ca65 on a `.s`, `zcc` runs z80asm on a `.asm`, and gcc, clang and `m68k-atari-mint-gcc` run gas on a `.s`, or on a `.S` after C's preprocessor. So the target's `cc` stays the one place that says how its machine is built. `croft check` doesn't read the assembly, and the assembler says whether a file suits its machine.
+
+### Calling the assembly
+
+An adapter's body is the same whatever a native is written in. It calls `native some_function()`, Croft writes an ordinary C call, and the linker finds the function by its name. The header that declares the native says how it's called, so Croft doesn't need to know which language its body is in. There are two ways to use that.
+
+The first is for C to call the assembly. The native is a C function, and its C calls routines in the `.s`. Air does this: `air_draw_map` in `c64.c` sets the variables that `c64_map.s` reads and calls `air_c64_fill_letters` in it. It's the easier way when a routine needs a lot of setting up, or shares variables with the C.
+
+The second is for the native to be the assembly. The routine follows the C compiler's calling convention, and a header beside the assembly declares it. An adapter can name only `assembly:`, as this one does:
+
+```croft
+@adapter(sound.beep, assembly: "beep.s")
+fn beep(pitch: Int & Range(0, 255)) {
+  native beep_now(pitch)
+}
+```
+
+```c
+/* beep.h, beside beep.s */
+void __fastcall__ beep_now(unsigned char pitch);
+```
+
+Croft copies the headers beside each assembly file as it does those beside C, so `program.c` includes `beep.h`, and the call to `beep_now` builds. For cc65, the routine is the C name with `_` in front, and `__fastcall__` brings the last argument in A:
+
+```asm
+; beep.s: plays a note on the SID's first voice.
+        .include "croft_uses.inc"
+
+.ifdef CROFT_USES_beep_now
+        .export _beep_now
+_beep_now:
+        sta $d401       ; the pitch, as the voice's frequency
+        lda #$0f
+        sta $d418       ; full volume
+        lda #$09
+        sta $d405       ; a short attack and decay
+        lda #$11
+        sta $d404       ; a triangle wave, with the gate on
+        rts
+.endif
+```
+
+Each compiler has its own convention. cc65 passes the last argument in A and X with `__fastcall__`, and the rest on its own stack. zsdcc passes arguments on the stack, or one in HL, or DEHL for a `long`, with `__z88dk_fastcall`, and gives the result back in L, HL or DEHL. gcc on the ST passes them on the stack and gives the result back in d0. Bytes and whole numbers are easy to take straight in assembly. Strings, `Bytes` and records arrive as pointers to Croft's own layout, so they're usually easier to take in C first.
+
+### Leaving out routines the program doesn't call
+
+A target builds each assembly file its adapters name whole, as it does each C file, so a routine is in the program whether it calls it or not. To leave out the routines a program doesn't call, a target that builds assembly gets a file called `croft_uses.inc` beside its C. It names each native the program calls, like the [`CROFT_USES_` defines](#leaving-out-natives-the-program-doesnt-call) in `program.h`, but in the syntax of the assembler the target's `cc` runs. For the program above, built with `cc = "cl65 -t c64"`, it's this:
+
+```asm
+; The natives the program calls, so assembly can leave out the rest with `.ifdef`.
+CROFT_USES_air_draw_map = 1
+CROFT_USES_beep_now = 1
+```
+
+Croft tells the assembler from the first word of `cc`:
+
+| `cc` | Assembler | A line in `croft_uses.inc` | Including it |
+|---|---|---|---|
+| `cl65` | ca65 | `CROFT_USES_beep_now = 1` | `.include "croft_uses.inc"`, then `.ifdef` and `.endif` |
+| `zcc` | z80asm | `DEFC CROFT_USES_beep_now = 1` | `INCLUDE "croft_uses.inc"`, then `IFDEF` and `ENDIF` |
+| gcc, clang, a cross-compiler such as `m68k-atari-mint-gcc`, or no `cc` | gas | `.set CROFT_USES_beep_now, 1` | `.include "croft_uses.inc"`, then `.ifdef` and `.endif` |
+
+A target whose `cc` is a compiler Croft doesn't know gets no `croft_uses.inc`, since Croft can't tell which syntax its assembler takes, so an assembly file that includes it stops at the missing file. A target that builds no assembly gets none either. A native counts as called in the same way as for `program.h`, so a routine that only another routine calls has to be kept outside every `.ifdef`, or inside those of all the natives that call it.
 
 ## C libraries
 
