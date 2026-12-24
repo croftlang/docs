@@ -121,6 +121,12 @@ fn read_line(): Option<String & Length(0, TEXT_LENGTH)>
 
 A port's own parameters borrow, as any function's do, so they need none. Each item inside one does, such as the names in `names: List<String & Length(0, 8)>`, since the adapter may keep them. So does a string that an adapter passes to C, which Croft copies into room for its most length and a NUL, as [Native C and @extern](23-native-c-and-extern.md#strings-and-their-length) shows.
 
+A string or `Bytes` from C kept in a `let`, an argument, a field, `Some`, `Ok` or a list item gets the room of that place's own `Length`, and is cut at it. Croft 0.20.0 gave these 32 characters or 64 bytes whatever the `Length` said, as [Keeping a string from C](23-native-c-and-extern.md#keeping-a-string-from-c) shows:
+
+```croft
+let text: String & Length(0, 120) = native motd_text()
+```
+
 ### A result as long as a parameter
 
 A port's result can take its `Length` from one of its parameters, as `std.files`'s `read` does:
