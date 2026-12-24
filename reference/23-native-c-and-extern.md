@@ -160,6 +160,8 @@ void text_tile(int column, int row, int tile)
 }
 ```
 
+A number C gives back is checked to be one of the enum's variants, so a `match` on it can't be handed one that isn't. When it isn't, the program stops and says which native gave it back.
+
 An enum whose variants carry fields goes by pointer, as a record does.
 
 ### Strings
@@ -323,6 +325,14 @@ void screen_grown(const arcade_Box *box, arcade_Box *out)
 
 A list, map or set goes the same way, as the struct `program.h` has for it.
 
+A record C writes is checked once C has written it, against every constraint its fields have, as a value made in Croft would be. `Box`'s `high` is `Int & Range(0, 191)`, so if `screen_grown` writes 200 into it, the program stops there and says which field:
+
+```
+Box: high must satisfy Range(0, 191)
+```
+
+`high` is held in an `unsigned char`, since its `Range` fits one, so C can't write anything past 255 into it at all. The same goes for the records in a list, map or set C writes.
+
 ## Making a Result
 
 C has no way to make a `Result` or an `Option`, so a native can't give one back. C gives back a plain value, and the adapter's body makes the `Result` from it. A `native` call whose value would be a `Result` is an error that shows how:
@@ -468,7 +478,7 @@ Only `.c` files go in `native:`. Croft copies every `.h` in the folder of each C
 #include "rows.h"
 ```
 
-`program.c` includes each of them as well, so a header that only one machine can build, such as one that includes `<SDL.h>`, goes in a folder of its own, beside that machine's C.
+`program.c` includes the ones that declare a native the program calls. So a header that only one machine can build, such as one that includes `<SDL.h>`, can sit beside C for other machines, and their builds leave it out.
 
 A header in the list is an error that says so:
 
