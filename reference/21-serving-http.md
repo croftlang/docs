@@ -1,6 +1,6 @@
 # Serving HTTP
 
-[std.http](17-standard-modules.md#stdhttp) has ports for answering requests, beside the ones for making them. A server listens on a port and starts a [task](20-tasks-and-channels.md) for each connection, so one slow client never holds up the rest.
+You can write a web server in Croft with the ports in [std.http](17-standard-modules.md#stdhttp), the same module you use to make requests. The server listens on a port and starts a [task](20-tasks-and-channels.md) for each connection, so one slow client doesn't hold up the rest.
 
 ## A server
 
@@ -37,12 +37,8 @@ fn serve(connection: Connection) {
   }
 }
 
-// The page for `request`: the best score, or 404 for any other path.
+// The page for `request`: the best score.
 fn page(request: Request): Response {
-  if request.path != "/" {
-    Response { status: 404, headers: [:], cookies: [], body: "No such page\n".to_bytes() }
-  }
-
   Response {
     status: 200,
     headers: ["content-type": "text/plain"],
@@ -52,94 +48,28 @@ fn page(request: Request): Response {
 }
 ```
 
-A target built for the machine Croft runs on fills these ports with `std.socket_server`, the adapter module that uses the machine's sockets, so its adapters table needs no line for them. The [project file](19-project-file.md) says how many connections to serve at once with `tasks`:
+On a desktop target, `std.socket_server` fills these ports using the machine's sockets, so you don't need any lines for them in the adapters table. You can set how many connections to serve at once with `tasks = 64` under `[target.desktop]` in the [project file](19-project-file.md).
 
-```toml
-[package]
-name = "scores"
-version = "0.1.0"
-
-[target.desktop]
-tasks = 64
-```
-
-```
-$ curl -i localhost:8080/
-HTTP/1.1 200 OK
-content-type: text/plain
-content-length: 14
-
-Best score: 2
-```
-
-The page itself is a pure [function](09-functions.md). It can't call ports, so it can't pause, and it's easy to test on its own.
+`page` is a pure [function](09-functions.md). It can't call ports, so it's easy to test on its own.
 
 ## Listening and accepting
 
-`listen(port_number)` starts listening on a port, on every network interface. It fails with `PortInUse` when another program has the port, or `CantListen` for any other reason, such as a port below 1024 without the rights for it.
-
-`accept()` waits for the next connection and gives it back as a `Connection`. It gives back `None` when the server isn't listening, so the loop above ends straight away if `listen` failed.
+`listen(port_number)` starts listening on every network interface. It returns `PortInUse` when another program already has the port, or `CantListen` for anything else. `accept()` waits for the next connection and returns `None` when the server isn't listening, so the loop above ends straight away if `listen` failed.
 
 ## Reading requests
 
-`read(connection)` waits for the next request on a connection and gives it back as a `Request`. It gives back `None` once the client has closed the connection, which is when the task's loop ends.
-
-A `Request` has the `connection` it came on, its `method`, its `path` and `query`, its `headers` and its `body`. The method is a `Method`: `Get`, `Head`, `Post`, `Put`, `Patch`, `Delete` or `Options`:
-
-```croft
-import { Method, Request } from std.http
-
-// Whether `request` asks for the table of best scores.
-fn wants_scores(request: Request): Bool {
-  request.method == Method.Get && request.path == "/scores"
-}
-
-// Who's asking, from the `user-agent` header.
-fn agent(request: Request): String {
-  request.headers.get("user-agent").unwrap_or("someone")
-}
-```
-
-The query is everything after the `?`, as the client sent it. Header names are in lower case, and a header sent more than once is kept once, with its values joined by `, `. A request keeps up to 16 headers, and leaves out one whose name is longer than 64 characters or whose value is longer than `HEADER_LENGTH`.
+`read(connection)` waits for the next request on a connection and returns `None` once the client has closed it. A `Request` has the `connection` it came on, its `method`, `path`, `query`, `headers` and `body`. The method is a `Method`: `Get`, `Head`, `Post`, `Put`, `Patch`, `Delete` or `Options`. Header names are always lower case.
 
 ## Answering
 
-`respond(request, response)` answers a request with a `Response`: its `status`, its `headers`, its `cookies`, each sent as a `set-cookie` header, and its `body`. The status must be from 100 to 599, and `std.socket_server` adds the `content-length` itself. A `head` request gets the headers without the body.
-
-A connection stays open for the next request unless the client asks to close it. Each request on it gets its answer in turn.
-
-## A body in parts
-
-A `Response`'s body holds up to `BODY_LENGTH` bytes, 16384 unless the target says otherwise. A longer body goes out in parts. `begin` sends the status, headers and cookies with the response's body as the first part, and says how long the whole body will be. Each `send` sends the next part:
-
-```croft
-import { to_bytes } from std.text
-import { Request, Response, begin, send } from std.http
-
-// Sends the moves of a game, 31 bytes in three parts.
-@io
-fn moves(request: Request) {
-  let first = Response {
-    status: 200,
-    headers: ["content-type": "text/plain"],
-    cookies: [],
-    body: "Right, right\n".to_bytes()
-  }
-
-  begin(request, first, 31)
-  send(request, "Down, down\n".to_bytes())
-  send(request, "Left\n".to_bytes())
-}
-```
-
-Other tasks get a turn between parts, and the task only ever holds one part. The parts must add up to the length you gave. A body that ends up longer or shorter than that closes the connection once it's sent, since the client can't tell where the next answer would start.
+`respond(request, response)` answers a request with a `Response`, which has a `status`, `headers`, `cookies` and a `body`. `std.socket_server` adds `content-length` for you, and the connection stays open for the next request unless the client asks to close it. A `Response` body holds up to `BODY_LENGTH` bytes, 16384 unless the target changes it. For a longer body, `begin(request, response, length)` sends the first part and the whole body's length, and each `send(request, bytes)` sends the next part. The parts must add up to the length you gave `begin`.
 
 ## Sending a file
 
-`send_file(request, response, path)` sends a response's status, headers and cookies, then a file as the body. The file's bytes never pass through the program: `std.socket_server` uses the machine's own `sendfile` where it has one, so a large file costs no more memory than a small one. The response's own body must be empty:
+`send_file(request, response, path)` sends the response's status, headers and cookies, then a file as the body, without the file's bytes passing through your program. The response's own body must be empty.
 
 ```croft
-import { NoFile, NotAFile, Request, Response, respond, send_file } from std.http
+import { Request, Response, respond, send_file } from std.http
 
 // Sends the rules straight from their file, or 404 when they're missing.
 @io
@@ -148,45 +78,16 @@ fn rules(request: Request) {
 
   match send_file(request, found, "public/rules.txt") {
     Ok(_) -> Unit
-    Err(NoFile) -> respond(request, missing())
-    Err(NotAFile) -> respond(request, missing())
+    Err(_) -> respond(request, Response { status: 404, headers: [:], cookies: [], body: [] })
   }
-}
-
-fn missing(): Response {
-  Response { status: 404, headers: [:], cookies: [], body: [] }
 }
 ```
 
-It fails with `NoFile` when there's no file the program may read at the path, and with `NotAFile` for a folder or anything else that isn't a file. Either way it fails before anything is sent, so you can still answer some other way.
-
-A path that comes from a request needs checking before it reaches `send_file`, or `/../../etc/passwd` walks out of your folder. A [constraint](07-constraints.md) keeps the check in one place, and `or` turns a broken one into an error the caller handles:
-
-```croft
-import { contains, ends_with, starts_with } from std.text
-
-// A request's path that stays inside the folder.
-@constraint
-fn SafePath(path: String): Bool {
-  path.starts_with("/") && !path.contains("..") && !path.contains("\\")
-}
-
-// A path that would leave the folder.
-error UnsafePath
-
-// The file a request's path names, with `index.html` added after a `/`.
-fn file_for(path: String & Length(1, 1024) & SafePath or UnsafePath): Result<String, UnsafePath> {
-  if path.ends_with("/") {
-    Ok(path + "index.html")
-  }
-
-  Ok(path)
-}
-```
+It returns `NoFile` when there's no file your program can read at that path, and `NotAFile` for a folder. Either way nothing has been sent yet, so you can still answer some other way. If the path comes from a request, check it first, or `/../../etc/passwd` walks out of your folder. A [constraint](07-constraints.md) keeps that check in one place.
 
 ## What the adapter answers for you
 
-Some requests never reach your code. `std.socket_server` answers them itself, then closes the connection.
+Some requests never reach your code. `std.socket_server` answers them itself, then closes the connection:
 
 | Status | When |
 | ------ | ---- |
@@ -198,38 +99,11 @@ Some requests never reach your code. `std.socket_server` answers them itself, th
 | 501 | Its method isn't one Croft knows, or its body is sent in chunks. |
 | 505 | It isn't HTTP/1.0 or 1.1. |
 
-So a request with a 100-byte body, more than the 64 that `REQUEST_BODY_LENGTH` allows unless the target raises it, gets:
-
-```
-HTTP/1.1 413 Content Too Large
-content-length: 0
-connection: close
-```
-
-When a check fails inside a task, that task ends and its connection gets a 500 if nothing was sent yet. A connection whose task never reads from it, because the task failed first, is closed once the request timeout has passed. The other connections carry on either way.
+If a check fails inside a task, that task ends and its client gets a 500, as long as nothing was sent yet. The other connections carry on.
 
 ## Settings
 
-A target's `server` table sets how patient the server is and how large its responses and requests can be:
-
-```toml
-[package]
-name = "scores"
-version = "0.1.0"
-
-[target.desktop]
-tasks = 64
-
-[target.desktop.server]
-request_timeout = 30
-idle_timeout = 60
-send_timeout = 30
-body_length = 16384
-path_length = 1024
-query_length = 1024
-header_length = 256
-processes = 1
-```
+You can set how patient the server is, and how large requests and responses can be, in the target's `server` table, such as `[target.desktop.server]`:
 
 | Setting | Default | What it sets |
 | ------- | ------- | ------------ |
@@ -239,43 +113,16 @@ processes = 1
 | `body_length` | 16384 | Bytes a `Response`'s body holds, the value of `BODY_LENGTH`. |
 | `path_length` | 1024 | Characters a `Request`'s path holds, the value of `PATH_LENGTH`. |
 | `query_length` | 1024 | Characters a `Request`'s query holds, the value of `QUERY_LENGTH`. |
-| `header_length` | 256 | Characters a header's value holds, in a request, a response or the client's requests, the value of `HEADER_LENGTH`. |
+| `header_length` | 256 | Characters a header's value holds, the value of `HEADER_LENGTH`. |
 | `processes` | 1 | How many processes serve, or `"cores"` for one on each core. |
 
-How much a request's body holds is a constant of `std.http` that the target sets with its other [constants](18-sizes-and-length.md#sizes-a-target-sets), 64 bytes unless it says:
+A request's body is 64 bytes unless you raise `std.http.REQUEST_BODY_LENGTH` with the target's other [constants](18-sizes-and-length.md#sizes-a-target-sets):
 
 ```toml
-[package]
-name = "scores"
-version = "0.1.0"
-
-[target.desktop]
-tasks = 64
-
 [target.desktop.constants]
 "std.http.REQUEST_BODY_LENGTH" = 4096
 ```
 
-A task that serves a connection keeps its request and its response in its slot, so these sizes are paid once for each slot. A server that only needs short URLs and small pages can lower them and serve more connections in the same memory. `croft size` shows what they come to: the server above takes 1883749 bytes of static data with a `body_length` of 16384, and 966245 with 2048.
+Each task keeps its request and response in its own slot, so you pay for these sizes once per slot. Run `croft size` to see what they come to.
 
-## Every core
-
-Tasks take turns on one core. To use more, set `processes`:
-
-```toml
-[package]
-name = "scores"
-version = "0.1.0"
-
-[target.desktop]
-tasks = 64
-
-[target.desktop.server]
-processes = "cores"
-```
-
-`listen` opens the port, then starts that many worker processes, which each carry on from there with their own tasks and memory. They share nothing, the same as tasks. On Linux, the kernel spreads connections between them. Other machines let them take turns at one listening socket.
-
-The process that started them stays in `listen` and only looks after them. When a worker ends because of a signal, such as a crash or being killed, it starts another in its place. When it's told to stop, it stops them all.
-
-Everything before `listen` runs once, and everything after it runs in each worker. So `Listening on port 8080` above is printed once by each.
+Tasks take turns on one core. To use more, set `processes = "cores"`. `listen` then starts a worker process for each core, each with its own tasks and memory. Everything before `listen` runs once, and everything after it runs in every worker. If a worker crashes, the first process starts another in its place.

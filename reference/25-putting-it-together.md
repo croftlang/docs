@@ -1,6 +1,6 @@
 # Putting it together
 
-Snake is the game the examples in this reference come from: a snake moves round a grid, eating food and growing until it hits a wall or itself. This chapter shows the whole program, file by file, so you can see how the parts sit together. Each part has its own chapter, linked as it comes up.
+Most of the examples in this reference come from Snake, a small game where a snake moves round a grid, eating food and growing until it hits a wall or itself. This chapter walks through the whole program, file by file, so you can see how the parts fit together. Each file is shown with its important parts, and `// ...` marks where the rest was. Each feature has its own chapter, linked as it comes up.
 
 ## The files
 
@@ -19,18 +19,14 @@ snake/
     scripted_controls.croft
     fixed_random.croft
     terminal.c
+    terminal.h
 ```
 
-The game is in `snake/`, and none of its files has a header line, so they're all the [root module](02-modules-and-imports.md), named `snake` after the package. Its files see each other's declarations without importing them. The modules in `platform/` fill the game's ports, one module to a file, and each starts with its header line.
+The game lives in `snake/`. None of its files has a `module` line, so together they make up the [root module](02-modules-and-imports.md), called `snake` after the package, and they can use each other's declarations without importing them. The modules in `platform/` fill the game's ports, one module to a file.
 
 ## The project file
 
 ```toml
-# Snake: the example game the compiler's tests, the glossary and the docs
-# use. The game is in snake/, and the modules in platform/ fill its ports.
-# Each target's adapters table says which adapter fills each port there,
-# and a target builds the C its adapters name, platform/terminal.c here.
-
 [package]
 name = "snake"
 version = "0.1.0"
@@ -46,32 +42,22 @@ snake.score = "text_screen.score"
 snake.show = "text_screen.show"
 snake.over = "text_screen.over"
 snake.pressed = "keyboard_controls.pressed"
-
-# Food comes from the xorshift generator in `std.seeded_random`, in
-# place of the random numbers a desktop takes from its system by default.
 std.random.between = "std.seeded_random.between"
 
-# Played through from a script with food in fixed places, so every run
-# prints the same frames.
+# Played through from a script with food in fixed places.
 [target.test]
 
 [target.test.adapters]
-snake.clear = "text_screen.clear"
-snake.tile = "text_screen.tile"
-snake.score = "text_screen.score"
-snake.show = "text_screen.show"
-snake.over = "text_screen.over"
+# ...
 snake.pressed = "scripted_controls.pressed"
 std.random.between = "fixed_random.between"
 ```
 
-Two targets play the same game. `desktop` reads keys from the terminal and puts food at random, and `test` plays a fixed route with food in fixed places, so every run prints the same frames. [Project file](19-project-file.md) covers the rest of what a target can say.
+Both targets play the same game. `desktop` reads keys from the terminal and puts food at random, while `test` plays a fixed route with food in fixed places, so every run prints the same frames. See [Project file](19-project-file.md) for everything else a target can set.
 
 ## The grid
 
 ```croft
-// The grid the snake moves on, and the ways it can move across it.
-
 @export
 const COLUMNS: Int & Range(4, 40) = 10
 @export
@@ -102,47 +88,20 @@ fn next_to(position: Position, direction: Direction): Option<Position> {
   Some(Position { column, row })
 }
 
-fn across(direction: Direction): Int & Range(-1, 1) {
-  match direction {
-    Direction.Left -> -1
-    Direction.Right -> 1
-    _ -> 0
-  }
-}
-
-fn down(direction: Direction): Int & Range(-1, 1) {
-  match direction {
-    Direction.Up -> -1
-    Direction.Down -> 1
-    _ -> 0
-  }
-}
-
-@export
-fn opposite(direction: Direction): Direction {
-  match direction {
-    Direction.Up -> Direction.Down
-    Direction.Down -> Direction.Up
-    Direction.Left -> Direction.Right
-    Direction.Right -> Direction.Left
-  }
-}
+// ...
 ```
 
-`COLUMNS` and `ROWS` are [constants](03-constants.md) with constraints of their own, and exported, so a target could set its own grid size. `Position` is a [struct](04-structs.md) whose fields can't leave the grid, and `Direction` an [enum](05-enums.md). `next_to` gives back an [`Option`](11-options.md): `None` past the edge, where the snake would hit the wall. `across` and `down` give back an `Int & Range(-1, 1)`, and their [matches](12-body-expressions.md) end with `_` for the directions that don't move that way.
+`COLUMNS` and `ROWS` are exported [constants](03-constants.md) with their own constraints, so a target can set its own grid size. `Position` is a [struct](04-structs.md) whose fields can't leave the grid, and `Direction` is an [enum](05-enums.md). `next_to` returns an [`Option`](11-options.md), with `None` past the edge, where the snake would hit the wall. The rest of the file has `across`, `down` and `opposite`, which [match](12-body-expressions.md) on a direction.
 
 ## The snake
 
 ```croft
-// The snake itself: how it turns, moves and grows.
-
 import { max, min } from std.numbers
 
 // The longest the snake can grow: every cell of the grid.
 const MOST_CELLS: Int = COLUMNS * ROWS
 
-// How many cells the snake grows by for each piece of food.
-const GROWTH: Int = 2
+// ...
 
 // The snake, head first.
 @export
@@ -165,29 +124,7 @@ error Crash {
   ..HitSelf
 }
 
-@export
-fn start(): Snake {
-  Snake {
-    body: [Position { column: 2, row: 2 }, Position { column: 1, row: 2 }],
-    heading: Direction.Right,
-    growing: 0
-  }
-}
-
-@export
-fn head(snake: Snake): Position {
-  snake.body.first().unwrap_or(Position { column: 0, row: 0 })
-}
-
-// Turns the snake, unless that would take it straight back into itself.
-@export
-fn turn(snake: Snake, direction: Direction): Snake {
-  if direction == opposite(snake.heading) {
-    snake
-  }
-
-  { ..snake, heading: direction }
-}
+// ...
 
 // Moves the snake one cell the way it's heading.
 @export
@@ -203,31 +140,16 @@ fn move(snake: Snake): Result<Snake, Crash> {
   Ok(Snake { body: [next] + kept, heading: snake.heading, growing: max(snake.growing - 1, 0) })
 }
 
-// The body behind the new head. The last cell moves away, unless the
-// snake is growing.
-fn tail_kept(snake: Snake): List<Position> {
-  if snake.growing > 0 {
-    snake.body
-  }
-
-  snake.body.take(snake.body.length() - 1)
-}
-
-@export
-fn grow(snake: Snake): Snake {
-  { ..snake, growing: min(snake.growing + GROWTH, 9) }
-}
+// ...
 ```
 
-`Snake`'s body is a list of positions with a `Length` from 1 to every cell of the grid, since a struct's fields say how much they hold ([Sizes and Length](18-sizes-and-length.md)). `HitWall` and `HitSelf` are [errors](10-errors.md), and `Crash` takes both in, so `move` can fail with either. `or HitWall { at: from }` turns `next_to`'s `None` into a failure, and `max` and `min` come from [std.numbers](17-standard-modules.md#stdnumbers).
+The snake's body is a list of positions with a `Length` from 1 up to every cell of the grid, because a struct's fields have to say how much they can hold (see [Sizes and Length](18-sizes-and-length.md)). `HitWall` and `HitSelf` are [errors](10-errors.md), and `Crash` includes both, so `move` can fail with either. `or HitWall { at: from }` turns `next_to`'s `None` into a failure, and `max` and `min` come from [std.numbers](17-standard-modules.md#stdnumbers). The rest of the file has `start`, `head`, `turn` and `grow`.
 
-Everything here is pure: `move` works out a new snake from the old one and changes nothing, so the compiler can run it while it compiles to check what it gives back.
+Everything in this file is pure. `move` builds a new snake from the old one and doesn't change anything.
 
 ## The game
 
 ```croft
-// A game in play: the snake, the food and the score, moved on a step at a time.
-
 @export
 struct Game {
   snake: Snake
@@ -240,19 +162,7 @@ struct Game {
 @export
 enum Tile { Empty, Body, Head, Food }
 
-@export
-fn new_game(): Game {
-  Game {
-    snake: start(),
-    food: Some(Position { column: 6, row: 2 }),
-    score: 0
-  }
-}
-
-@export
-fn steer(game: Game, direction: Direction): Game {
-  { ..game, snake: turn(game.snake, direction) }
-}
+// ...
 
 // Moves the game on one step. The snake moves, and eats the food when its
 // head lands on it.
@@ -267,38 +177,14 @@ fn tick(game: Game): Result<Game, Crash> {
   Ok({ ..game, snake: moved })
 }
 
-@export
-fn tile_at(game: Game, position: Position): Tile {
-  if head(game.snake) == position {
-    Tile.Head
-  }
-
-  if game.snake.body.contains(position) {
-    Tile.Body
-  }
-
-  if is_food(game.food, position) {
-    Tile.Food
-  }
-
-  Tile.Empty
-}
-
-fn is_food(food: Option<Position>, position: Position): Bool {
-  match food {
-    Some(spot) -> spot == position
-    None -> false
-  }
-}
+// ...
 ```
 
-`tick` moves the game on a step. `?` passes a `Crash` up from `move`, and a [copy](04-structs.md), `{ ..game, snake: moved }`, changes only the fields it names. The guard in `tick` gives back the game with the food eaten when the head lands on it, and the body carries on to its last line otherwise.
+The `?` passes a `Crash` from `move` up to the caller, and a [copy](04-structs.md) such as `{ ..game, snake: moved }` changes only the fields it names. When the head lands on the food, the `if` returns the game with the food eaten. Otherwise the function carries on to its last line. The rest of the file has `new_game`, `steer` and `tile_at`.
 
 ## The ports
 
 ```croft
-// What the game needs from the machine it runs on.
-
 // Draws one frame at a time: clear, draw, then show.
 @export
 @port
@@ -308,18 +194,7 @@ fn clear()
 @port
 fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile)
 
-@export
-@port
-fn score(points: Int & Range(0, 999))
-
-@export
-@port
-fn show()
-
-// Says how the game ended, with the final score.
-@export
-@port
-fn over(message: String & Length(0, 40), points: Int & Range(0, 999))
+// ...
 
 // A key pressed since the last frame.
 @export
@@ -330,13 +205,11 @@ enum Key { Nothing, Up, Down, Left, Right, Quit }
 fn pressed(): Key
 ```
 
-These are everything the game needs from the machine it runs on: a screen it draws a frame at a time, and the keys pressed. Each is a function with `@port` and no body. [Ports and adapters](16-ports-and-adapters.md) explains them.
+This is everything the game needs from the machine it runs on: a screen to draw on, a frame at a time, and the keys being pressed. The file also has `score`, `show` and `over`. Each port is a function with `@port` and no body. See [Ports and adapters](16-ports-and-adapters.md) for how they work.
 
 ## The game loop
 
 ```croft
-// The game loop: read the controls, move the game on a step, draw it.
-
 import { between } from std.random
 
 fn main() {
@@ -376,59 +249,21 @@ fn main() {
 // the snake. Then it tries again on the next step.
 @io
 fn with_food(game: Game): Game {
-  if game.food.is_some() {
-    game
-  }
-
-  let spot = Position {
-    column: between(0, COLUMNS - 1),
-    row: between(0, ROWS - 1)
-  }
-
-  if game.snake.body.contains(spot) {
-    game
-  }
-
-  { ..game, food: Some(spot) }
+  // ...
 }
 
-@io
-fn draw(game: Game) {
-  clear()
-
-  loop (let row: Int & Range(0, 23)) {
-    loop (let column: Int & Range(0, 39)) {
-      if row < ROWS && column < COLUMNS {
-        tile(column, row, tile_at(game, Position { column, row }))
-      }
-    }
-  }
-
-  score(game.score)
-  show()
-}
-
-fn steer_by(game: Game, key: Key): Game {
-  match key {
-    Key.Up -> steer(game, Direction.Up)
-    Key.Down -> steer(game, Direction.Down)
-    Key.Left -> steer(game, Direction.Left)
-    Key.Right -> steer(game, Direction.Right)
-    _ -> game
-  }
-}
+// ...
 ```
 
-`main` is where the program starts. It counts as `@io`, so it can call the ports, and its `let mut game` takes the next game on each turn of the [loop](14-loops.md) until a key or a crash ends it with `break`. `with_food` calls `std.random`'s `between`, a port, so it's marked `@io`, and so is `draw`, which calls the screen's ports for every cell in two counted loops. `steer_by` stays pure.
+`main` is where the program starts. It counts as `@io` without you writing it, so it can call the ports. Its `let mut game` holds the latest game on each pass of the [loop](14-loops.md), until a key or a crash ends it with `break`. `with_food` calls `between` from `std.random`, which is a port, so it needs `@io`, and so does `draw`. `steer_by` doesn't touch a port, so it stays pure.
 
-That's the whole game: pure rules in `grid`, `snake` and `game`, and an `@io` edge in `play` that reaches the world only through ports.
+That's the whole game. The rules in `grid`, `snake` and `game` are pure, and only `play` reaches the outside world, through the ports.
 
 ## The platform
 
-The terminal screen hands each call to C:
+The modules in `platform/` are the adapters. The terminal screen and the keyboard pass each call to C:
 
 ```croft
-// Draws each frame as lines of text, a character for each cell.
 module text_screen
 
 import { Tile } from snake
@@ -438,55 +273,18 @@ fn clear() {
   native text_clear()
 }
 
-@adapter(snake.tile, native: "terminal.c")
-fn tile(column: Int & Range(0, 39), row: Int & Range(0, 23), tile: Tile) {
-  native text_tile(column, row, tile)
-}
-
-@adapter(snake.score, native: "terminal.c")
-fn score(points: Int & Range(0, 999)) {
-  native text_score(points)
-}
-
-@adapter(snake.show, native: "terminal.c")
-fn show() {
-  native text_show()
-}
-
-@adapter(snake.over, native: "terminal.c")
-fn over(message: String & Length(0, 40), points: Int & Range(0, 999)) {
-  native text_over(message, points)
-}
+// ...
 ```
 
-The keyboard does too:
+The test target's adapters are written in Croft. Each one keeps what it needs between calls in a module-level `let mut`:
 
 ```croft
-// Reads a line from the keyboard for each step: w, a, s or d to turn, q
-// to stop, and anything else to carry on.
-module keyboard_controls
-
-import { Key } from snake
-
-@adapter(snake.pressed, native: "terminal.c")
-fn pressed(): Key {
-  native keyboard_key()
-}
-```
-
-The test target's adapters are written in Croft, each keeping what it needs between calls in a module `let mut`:
-
-```croft
-// A route round the grid that eats two pieces of food, then turns back
-// into itself.
 module scripted_controls
 
 import { Key } from snake
 
 let mut keys: List<Key> & Length(0, 16) = [
-  Key.Nothing, Key.Nothing, Key.Nothing, Key.Nothing,
-  Key.Down, Key.Down, Key.Left, Key.Left, Key.Left, Key.Up, Key.Right,
-  Key.Down
+  // ...
 ]
 
 @adapter(snake.pressed)
@@ -497,27 +295,7 @@ fn pressed(): Key {
 }
 ```
 
-```croft
-// Gives back the numbers in `numbers` in turn, so food lands in the same
-// places every run.
-module fixed_random
-
-let mut numbers: List<Int> & Length(0, 8) = [3, 4, 0, 0, 8, 5]
-
-@adapter(std.random.between)
-fn between(low: Int, high: Int): Int {
-  let next = numbers.first().unwrap_or(low)
-  numbers = numbers.drop(1) + [next]
-
-  if next < low || next > high {
-    low
-  }
-
-  next
-}
-```
-
-`terminal.c` holds the natives, a few lines of C each, and `terminal.h` beside it declares them. [Native C and @extern](23-native-c-and-extern.md) walks through both.
+`fixed_random` works the same way, handing out the numbers in its list in turn. `terminal.c` holds the native functions, a few lines of C each, and `terminal.h` declares them. [Native C and @extern](23-native-c-and-extern.md) walks through both files.
 
 ## Running it
 
@@ -528,38 +306,7 @@ $ croft check .
 Checked 10 files: 5 modules, no errors
 ```
 
-The desktop target is played a line at a time: `w`, `a`, `s` and `d` turn the snake, `q` stops, and Enter on its own moves it on a step. Given `s`, then Enter, then `q`:
-
-```
-$ croft run . --target desktop
-Score 0
-..........
-..........
-.o@...*...
-..........
-..........
-..........
-
-Score 0
-..........
-..........
-..o...*...
-..@.......
-..........
-..........
-
-Score 0
-..........
-..........
-......*...
-..o.......
-..@.......
-..........
-
-Stopped. Final score 0
-```
-
-The test target plays its fixed route, eats two pieces of food and turns back into itself:
+The test target plays its fixed route. The snake eats two pieces of food, then turns back into itself:
 
 ```
 $ croft run . --target test
@@ -584,4 +331,6 @@ Score 2
 Hit itself. Final score 2
 ```
 
-And `croft size . --target test` shows the whole game takes 1581 bytes of memory without its code, 136 of them for a `Game`, as [Sizes and Length](18-sizes-and-length.md#croft-size) shows in full.
+You play the desktop target a line at a time with `croft run . --target desktop`: `w`, `a`, `s` and `d` turn the snake, `q` stops, and Enter on its own moves it on a step.
+
+Finally, `croft size . --target test` shows that the whole game needs 1578 bytes of memory, not counting its code, and that a `Game` takes 136 of them. See [Sizes and Length](18-sizes-and-length.md#croft-size) for the full output.
